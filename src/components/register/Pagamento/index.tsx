@@ -2,7 +2,8 @@ import { IPagesRegister } from "@/pages/Register";
 import lybber from "../../../assets/LogoLarge.png"
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { useEffect, useState } from "react";
+import type { StripeCardElement, StripeCardElementOptions } from '@stripe/stripe-js';
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import { CheckoutCardService } from "../../../services/CheckoutCard";
@@ -50,10 +51,9 @@ interface RegisterResponse {
     status?: number;
 }
 
-// Inicializar Stripe para web
-const stripePromise = loadStripe(import.meta.env.VITE_PUBLIC_STRIPE_TOKEN_CLIENT || 'your-publishable-key');
+const stripeKey = import.meta.env.VITE_PUBLIC_STRIPE_TOKEN_CLIENT;
+const stripePromise = loadStripe(stripeKey);
 
-// Componente interno para usar hooks do Stripe
 function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) {
     const [paymentMethod, setPaymentMethod] = useState("");
     const [nomeTitular, setNomeTitular] = useState("");
@@ -61,10 +61,22 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     const sendEmailUserService = new SendEmailUserService(httpClientInstance)
     const checkoutCardService = new CheckoutCardService(httpClientInstance)
     const [isLoading, setIsLoading] = useState(false);
-
-    // Stripe para web
+    const acceptedCardBrands = ["Visa", "Mastercard", "Elo", "Amex"];
     const stripe = useStripe();
     const elements = useElements();
+    const cardElementRef = useRef<StripeCardElement | null>(null);
+
+    useEffect(() => {
+        return () => {
+            cardElementRef.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (paymentMethod !== "Cartao") {
+            cardElementRef.current = null;
+        }
+    }, [paymentMethod]);
 
     const [customerId, setCustomerId] = useState("");
     const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('idle');
@@ -79,6 +91,30 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
     const watchedFields = watch();
 
+    const cardElementOptions = useMemo<StripeCardElementOptions>(() => ({
+        style: {
+            base: {
+                fontSize: '16px',
+                color: '#1A1A1A',
+                fontFamily: '"Inter", "Helvetica Neue", Arial, sans-serif',
+                fontWeight: 500,
+                '::placeholder': {
+                    color: '#9CA3AF',
+                },
+                iconColor: '#1DC18B',
+                letterSpacing: '0.4px'
+            },
+            empty: {
+                color: '#1A1A1A'
+            },
+            invalid: {
+                color: '#D93025',
+                iconColor: '#D93025'
+            }
+        },
+        hidePostalCode: true
+    }), []);
+
     useEffect(() => {
         loadSavedData();
         const fetchData = async () => {
@@ -87,10 +123,17 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         fetchData();
     }, []);
 
-    // Nova função para processar pagamento com Stripe na web
     const processarPagamentoCartaoWeb = async (userId: string) => {
         if (!stripe || !elements) {
-            console.error("Stripe não carregado");
+            return false;
+        }
+
+        const cardElement = cardElementRef.current || elements.getElement(CardElement);
+
+        if (!cardElement) {
+            console.error("❌ Elemento do cartão não encontrado antes do processamento");
+            alert("Não conseguimos acessar o formulário do cartão. Recarregue a página e tente novamente.");
+            setPaymentStatus('error');
             return false;
         }
 
@@ -106,13 +149,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                 return false;
             }
 
-            // Criar payment intent no servidor
-            const paymentIntentResult = await createPaymentIntentOnServer(
-                "payment_sheet_method",
-                dadosPlano?.preco || 0,
-                storeData,
-                userId
-            );
+            const paymentIntentResult = await createPaymentIntentOnServer(userId);
 
             if (!paymentIntentResult?.clientSecret) {
                 console.error("❌ CLIENT SECRET INVÁLIDO OU NÃO ENCONTRADO");
@@ -121,48 +158,41 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                 return false;
             }
 
-            // Confirmar pagamento com Stripe Elements
-            const cardElement = elements.getElement(CardElement);
-
-            if (!cardElement) {
-                throw new Error('Elemento do cartão não encontrado');
-            }
+            const billingDetails = {
+                name: nomeTitular || storeData.fullName,
+                email: storeData.email,
+                phone: storeData.phoneNumber,
+                address: {
+                    city: storeData.endereco?.cidade || "",
+                    country: "BR",
+                    line1: storeData.endereco ? `${storeData.endereco.logradouro}, ${storeData.endereco.numero}` : "",
+                    postal_code: storeData.endereco?.cep?.replace(/[^0-9]/g, "") || "",
+                    state: storeData.endereco?.estado || ""
+                },
+            };
 
             const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(
                 paymentIntentResult.clientSecret,
                 {
                     payment_method: {
                         card: cardElement,
-                        billing_details: {
-                            name: nomeTitular || storeData.fullName,
-                            email: storeData.email,
-                            phone: storeData.phoneNumber,
-                            address: {
-                                city: storeData.endereco.cidade,
-                                country: "BR",
-                                line1: `${storeData.endereco.logradouro}, ${storeData.endereco.numero}`,
-                                postal_code: storeData.endereco.cep.replace(/[^0-9]/g, ""),
-                                state: storeData.endereco.estado
-                            },
-                        },
+                        billing_details: billingDetails,
                     },
                 }
             );
 
             if (stripeError) {
                 console.error("❌ Erro no pagamento:", stripeError);
-                alert("Erro ao processar pagamento");
+                alert(`Erro ao processar pagamento: ${stripeError.message}`);
                 setPaymentStatus('error');
                 return false;
             }
 
             if (paymentIntent?.status === 'succeeded') {
-                console.log('🎉 Pagamento realizado com sucesso!');
                 setPaymentStatus('success');
 
                 alert("Pagamento realizado com sucesso!");
 
-                // Enviar email com senha temporária
                 const senha = generateSecurePassword({
                     length: 8,
                     numbers: true,
@@ -176,7 +206,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                 const envioEmail = await sendEmailUserService.exec(storeData.email, senha);
 
                 if (envioEmail.sucesso) {
-                    console.log('✅ Email enviado com sucesso');
                     setShowSuccess(true);
 
                     const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
@@ -191,7 +220,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                     };
 
                     await rastreioUsuarioService.exec(dadosParaEnviar);
-                    // nextPage("screenChangePasswordFirstAccess");
+                     nextPage("screenChangePasswordFirstAccess");
                 } else {
                     console.error('❌ Erro ao enviar email:', envioEmail);
                     alert("Pagamento realizado, mas houve um erro ao enviar a senha temporária. Entre em contato com o suporte.");
@@ -206,7 +235,21 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
         } catch (err) {
             console.error("❌ Erro geral no processamento do pagamento:", err);
-            alert("Ocorreu um erro durante o pagamento. Tente novamente.");
+
+            if (err instanceof Error) {
+                if (err.message.includes('Elemento do cartão não encontrado')) {
+                    alert("O formulário de pagamento não está disponível. Por favor, recarregue a página e tente novamente.");
+                } else if (err.message.includes('Customer ID inválido')) {
+                    alert("Erro na identificação do cliente. Por favor, comece o cadastro novamente.");
+                } else if (err.message.includes('Cliente não encontrado')) {
+                    alert("Cliente não encontrado. Por favor, verifique seus dados e tente novamente.");
+                } else {
+                    alert(`Erro no pagamento: ${err.message}`);
+                }
+            } else {
+                alert("Ocorreu um erro durante o pagamento. Tente novamente.");
+            }
+
             setPaymentStatus('error');
             return false;
         } finally {
@@ -214,7 +257,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         }
     };
 
-    // Atualizar função principal de processamento
     const handleProcessPayment = async () => {
         if (!paymentMethod) {
             alert("Selecione o método de pagamento para continuar.");
@@ -242,7 +284,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
         const storeData = store.getDadosCompletos();
 
-        // CORREÇÃO: Criar registerData seguindo a interface correta
         const registerData = {
             nome: storeData.fullName,
             cpf: storeData.cpf,
@@ -258,7 +299,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
             try {
                 const response = await registerService.exec(registerData) as RegisterResponse;
 
-                // Verifique tanto response.sucesso quanto response.data.sucesso
                 if (!response?.sucesso || !response.data?.sucesso) {
                     console.error("❌ Erro ao criar usuário:", response);
                     alert("Erro ao criar usuário. Tente novamente.");
@@ -266,10 +306,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                     return;
                 }
 
-                // Acesse o customerIdStripe dentro de data
                 const createdCustomerId = response.data.customerIdStripe;
-
-                console.log("✅ Customer ID recebido:", createdCustomerId);
 
                 if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
                     console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
@@ -291,7 +328,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         await processarPagamentoCartaoWeb(activeCustomerId);
     };
 
-    // Manter funções que não dependem de plataforma
     const loadSavedData = async () => {
         try {
             const savedProgress = await persistenceService.loadProgress();
@@ -349,15 +385,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     };
 
     const createPaymentIntentOnServer = async (
-        paymentMethodId: string,
-        amount: number,
-        userData: any,
         customerStripeId?: string
     ): Promise<StripePaymentIntentResponse> => {
         try {
             const finalCustomerId = customerStripeId || customerId || "";
-
-            console.log('🔄 Customer ID para Payment Intent:', finalCustomerId);
 
             if (!finalCustomerId || finalCustomerId === "string" || !finalCustomerId.startsWith("cus_")) {
                 console.error("❌ INVALID CUSTOMER ID:", finalCustomerId);
@@ -373,38 +404,15 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                 setup_future_usage: 'on_session'
             };
 
-            console.log('🔄 Criando Payment Intent no servidor:', requestData);
             const checkoutResponse = await checkoutCardService.exec(requestData);
-            console.log("Resposta checkout-cartao", checkoutResponse);
 
-            // Fazer type assertion para any para acessar as propriedades reais
             const response = checkoutResponse as any;
 
-            // ADICIONE ESTE LOG PARA VER A ESTRUTURA COMPLETA
-            console.log("🔍 Estrutura COMPLETA da resposta:", {
-                respostaCompleta: response,
-                successo: response.successo,
-                sucesso: response.sucesso,
-                status: response.status,
-                data: response.data
-            });
-
-            // CORREÇÃO: Verificar tanto 'successo' quanto 'sucesso' no nível superior
             const isSuccess = response.successo === true || response.sucesso === true;
 
-            // CORREÇÃO: Tentar clientSecret em diferentes locais
             const clientSecret = response.data?.clientSecret ||
                 response.clientSecret ||
                 response.data?.ClientSecret;
-
-            console.log("🔍 Verificação:", {
-                isSuccess,
-                clientSecret,
-                temSuccesso: response.successo,
-                temSucesso: response.sucesso,
-                temClientSecret: !!clientSecret,
-                dataTemClientSecret: !!response.data?.clientSecret
-            });
 
             if (!isSuccess || !clientSecret) {
                 const serverMessage = response.data?.mensagem ||
@@ -420,8 +428,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                 });
                 throw new Error(serverMessage);
             }
-
-            console.log("✅ Checkout criado com sucesso, clientSecret:", clientSecret);
 
             return {
                 sucesso: true,
@@ -446,33 +452,35 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
     const getPaymentMethodText = () => "Cartão de crédito";
 
-    const getPaymentInfoText = () =>
-        "Ao clicar em 'Pagar', você será direcionado para uma tela segura onde poderá inserir os dados do seu cartão com total segurança.";
-
-    // Estilos para o CardElement do Stripe
-    const cardElementOptions = {
-        style: {
-            base: {
-                fontSize: '16px',
-                color: "#000000",
-                '::placeholder': {
-                    color: "#4F4F4F",
-                },
-            },
-        },
-    };
-
-    if (paymentStatus === 'processing') {
-        return <ProcessandoPagamento />;
-    }
-
     if (paymentStatus === 'success' && showSuccess) {
         const dadosCliente = useRegisterStore.getState().getDadosCompletos();
         return <ConfirmacaoPagamento email={dadosCliente.email} />;
     }
 
     return (
-        <div style={{ height: '100vh', overflow: 'auto' }}>
+        <div style={{
+            height: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden' 
+        }}>
+            {paymentStatus === 'processing' && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: 'rgb(0, 0, 0)',
+                        zIndex: 10,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        pointerEvents: 'all',
+                        flexDirection: 'column'
+                    }}
+                >
+                    <ProcessandoPagamento />
+                </div>
+            )}
             <S.ContentHeader>
                 <S.HeaderTop>
                     <S.LogoToGoBack onClick={onSubmitToGoBack}>
@@ -510,43 +518,78 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
                             message={`Esta é uma assinatura com cobrança recorrente mensal. O valor de R$ ${dadosPlano?.preco},00 será cobrado automaticamente no seu cartão de crédito todo mês. Você pode cancelar a qualquer momento na área 'Minha Conta'. Ao cancelar, a cobrança do mês atual será mantida e as futuras serão interrompidas`}
                         />
 
-                        <div style={{
-                            marginBottom: 5,
-                            padding: 20,
-                            backgroundColor: "#F2F2F2",
-                            borderRadius: 8,
-                            border: "1px solid #1DC18B",
-                            alignItems: 'center',
-                            marginTop: 5
-                        }}>
-                            <div style={{
-                                fontSize: 14,
-                                fontWeight: 600,
-                                marginBottom: 8,
-                                color: "#000000",
-                                textAlign: 'center'
-                            }}>
-                                💳 Pagamento Seguro com Cartão
-                            </div>
-                            <div style={{
-                                fontSize: 12,
-                                color: "#4F4F4F",
-                                textAlign: 'center',
-                                lineHeight: '18px'
-                            }}>
-                                {getPaymentInfoText()}
-                            </div>
-                        </div>
+                        <div style={{ marginTop: 20 }}>
+                            <div
+                                style={{
+                                    borderRadius: 16,
+                                    background: '#FFFFFF',
+                                    border: '1px solid #E5E7EB',
+                                    padding: 24,
+                                    boxShadow: '0 15px 35px rgba(15, 23, 42, 0.08)'
+                                }}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                                    <div style={{ fontSize: 16, fontWeight: 600, color: '#111827' }}>
+                                        Detalhes do cartão
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                        {acceptedCardBrands.map((brand) => (
+                                            <span
+                                                key={brand}
+                                                style={{
+                                                    fontSize: 11,
+                                                    fontWeight: 600,
+                                                    textTransform: 'uppercase',
+                                                    padding: '4px 8px',
+                                                    borderRadius: 6,
+                                                    backgroundColor: '#F3F4F6',
+                                                    color: '#4B5563',
+                                                    letterSpacing: '0.08em'
+                                                }}
+                                            >
+                                                {brand}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
 
-                        {/* Elemento do cartão Stripe para web */}
-                        <div style={{
-                            padding: '15px',
-                            border: "1px solid #828282",
-                            borderRadius: '8px',
-                            marginTop: '20px',
-                            backgroundColor: "#dd0b0b"
-                        }}>
-                            <CardElement options={cardElementOptions} />
+                                <div style={{ marginTop: 18 }}>
+                                    <label style={{ fontSize: 13, fontWeight: 600, color: '#4B5563' }}>
+                                        Número do cartão, validade e CVC
+                                    </label>
+                                    <div
+                                        style={{
+                                            marginTop: 10,
+                                            borderRadius: 12,
+                                            border: '1px solid #D1D5DB',
+                                            background: '#F9FAFB',
+                                            padding: '14px 18px',
+                                            transition: 'border-color 0.2s ease'
+                                        }}
+                                    >
+                                        <CardElement
+                                            options={cardElementOptions}
+                                            onReady={(element) => {
+                                                cardElementRef.current = element;
+                                            }}
+                                            onFocus={() => {
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    marginTop: 14,
+                                    display: 'flex',
+                                    gap: 8,
+                                    alignItems: 'center',
+                                    fontSize: 12,
+                                    color: '#4B5563'
+                                }}>
+                                    <span role="img" aria-label="cadeado">🔒</span>
+                                    <span>Seus dados são criptografados e protegidos pela Stripe.</span>
+                                </div>
+                            </div>
                         </div>
                     </>
                 )}
@@ -573,7 +616,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     );
 }
 
-// Componente principal wrapper com Stripe Elements
 export default function Pagamento(props: PagamentoProps) {
     return (
         <Elements stripe={stripePromise}>
