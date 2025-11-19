@@ -12,8 +12,6 @@ export class SendEmailUserService implements ISendEmailUserService {
    }
 
    async exec(email: string, senhaTemporaria: string) {
-      console.log("🔧 SendEmailUserService.exec chamado com:", { email, senhaTemporaria });
-
       try {
          const response = await this.httpClient.request({
             method: "post",
@@ -21,7 +19,6 @@ export class SendEmailUserService implements ISendEmailUserService {
             data: { email, senhaTemporaria },
          });
 
-         console.log("📨 Resposta HTTP:", response, senhaTemporaria);
          return response;
       } catch (error) {
          console.error("❌ Erro no SendEmailUserService:", error);

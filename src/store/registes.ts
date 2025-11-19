@@ -126,7 +126,6 @@ const useRegisterStore = create<RegisterStore>()(
             setTipoPagamentoCartao: () => set({ tipo_pagamento: "Cartao" }),
             // setTipoPagamentoPix: (chave_pix: string) => set({ tipo_pagamento: "Pix" }),
             setStatusPagamento: (status: "Pendente" | "Pago" | "Falhou") => {
-                console.log("Status do pagamento:", status);
             },
 
             reset: () => set(initialState),

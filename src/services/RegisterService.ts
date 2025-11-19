@@ -31,7 +31,6 @@ export class RegisterService implements IRegisterService {
    }
 
    async exec(data: RegisterUserDTO) {
-      console.log("🔧 RegisterService.exec chamado com:", data);
 
       try {
          const response = await this.httpClient.request({
@@ -40,7 +39,6 @@ export class RegisterService implements IRegisterService {
             data,
          });
 
-         console.log("📨 Resposta HTTP:", response);
          return response;
       } catch (error) {
          console.error("❌ Erro no RegisterService:", error);

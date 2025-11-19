@@ -9,6 +9,7 @@ import Step2 from "../components/register/Step2";
 import AtividadeNaoRealizada from "../components/register/AtividadeNaoRealizada";
 import Planos from "../components/register/Planos";
 import Pagamento from "../components/register/Pagamento";
+import ScreenChangePasswordFirstAccess from "../components/register/changePasswordFirstAccess";
 
 const pages = {
     step1: Step1,
@@ -17,6 +18,7 @@ const pages = {
     atividadeNaoRealizada: AtividadeNaoRealizada,
     planos: Planos,
     pagamentoDoPlano: Pagamento,
+    screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
 };
 
 export type IPagesRegister = keyof typeof pages;
@@ -111,8 +113,8 @@ export default function Register() {
         }
     };
 
-    function nextPage(page_id: IPagesRegister) {
-        setPage(page_id);
+    function nextPage(page_id: string) {
+        setPage(page_id as IPagesRegister);
         setTimeout(saveCurrentProgress, 100);
     }
 
