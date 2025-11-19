@@ -48,8 +48,7 @@ export default function ScreenChangePasswordFirstAccess({
 
    useEffect(() => {
       const fetchData = async () => {
-         await loadSavedData();
-
+        await loadSavedData();
       };
       fetchData();
    }, []);
