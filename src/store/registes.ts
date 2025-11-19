@@ -42,7 +42,6 @@ type RegisterStore = {
 
     setTipoPagamentoCartao: () => void;
     // setTipoPagamentoPix: (chave_pix: string) => void;
-    setStatusPagamento: (status: "Pendente" | "Pago" | "Falhou") => void;
     reset: () => void;
     getDadosCompletos: () => DadosRegistro;
     clearStore: () => void;
@@ -52,7 +51,7 @@ const initialState: Omit<RegisterStore,
     'setFullName' | 'setPhoneNumber' | 'setEmail' | 'setCPF' |
     'setEndereco' | 'setAtividadeRegistro' | 'setPlano' |
     'setMetodoPagamento' | 'setDadosCartao' | 'setPixChave' | 
-    'reset' | 'setStatusPagamento' | 'setTipoPagamentoCartao' | 'setSenha' | 'getDadosCompletos' | 'clearStore'> = {
+    'reset' | 'setTipoPagamentoCartao' | 'setSenha' | 'getDadosCompletos' | 'clearStore'> = {
     fullName: "",
     phoneNumber: "",
     email: "",
@@ -125,8 +124,6 @@ const useRegisterStore = create<RegisterStore>()(
 
             setTipoPagamentoCartao: () => set({ tipo_pagamento: "Cartao" }),
             // setTipoPagamentoPix: (chave_pix: string) => set({ tipo_pagamento: "Pix" }),
-            setStatusPagamento: (status: "Pendente" | "Pago" | "Falhou") => {
-            },
 
             reset: () => set(initialState),
 
