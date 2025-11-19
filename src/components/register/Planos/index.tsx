@@ -25,7 +25,6 @@ export default function Planos({ nextPage }: PlanosProps) {
 
     useEffect(() => {
         loadSavedData();
-        // console.log("dados", storeData)
     }, []);
 
     useEffect(() => {

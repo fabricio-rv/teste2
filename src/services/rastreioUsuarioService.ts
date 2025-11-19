@@ -8,7 +8,6 @@ export class RastreioUsuarioService {
     }
 
     async exec(data: any) {
-        console.log("🔧 RastreioUsuarioService.exec chamado com:", data);
 
         try {
             const response = await this.httpClient.request({
@@ -17,7 +16,6 @@ export class RastreioUsuarioService {
                 data,
             });
 
-            console.log("📨 Resposta HTTP:", response);
             return response;
         } catch (error) {
             console.error("❌ Erro no RastreioUsuarioService:", error);

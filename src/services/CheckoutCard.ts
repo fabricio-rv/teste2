@@ -28,7 +28,6 @@ export class CheckoutCardService implements ICheckoutCardService {
     }
 
     async exec(data: CheckoutCardDTO) {
-        console.log("🔧 CheckoutCardService.exec chamado com:", data);
 
         try {
             const response = await this.httpClient.request<CheckoutCardResponse>({
@@ -37,7 +36,6 @@ export class CheckoutCardService implements ICheckoutCardService {
                 data,
             });
 
-            console.log("📨 Resposta HTTP:", response);
             return response;
         } catch (error) {
             console.error("❌ Erro no CheckoutCardService:", error);

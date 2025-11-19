@@ -114,11 +114,8 @@ const Input: React.FC<InputProps> = ({
    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       let value = e.target.value;
 
-      console.log('Valor antes da máscara:', value);
-
       if (mask && masks[mask]) {
          value = masks[mask](value);
-         console.log('Valor após máscara:', value);
       }
 
       field.onChange(value);
