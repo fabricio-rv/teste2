@@ -1,10 +1,9 @@
-// styles.ts
 import styled from 'styled-components';
 
 export const Container = styled.div`
   width: 100%;
   min-height: 100vh;
-  background-color: "#000000";
+  background-color: #000000;
   padding: 20px;
 `;
 
@@ -21,19 +20,19 @@ export const PlanInfoContainer = styled.div`
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid "#BDBDBD";
+  border: 1px solid #BDBDBD;
 `;
 
 export const PlanTitle = styled.h1`
   font-size: 24px;
   font-weight: 600;
-  color: "#000000ff";
+  color: #000000;
   margin-bottom: 16px;
 `;
 
 export const PlanDescription = styled.p`
   font-size: 16px;
-  color: "#63c733";
+  color: #666666;
   line-height: 1.5;
   margin-bottom: 8px;
 `;
@@ -55,7 +54,7 @@ export const SpanDot = styled.div`
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background-color: "#E0E0E0";
+  background-color: #F5F5F5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,7 +63,7 @@ export const SpanDot = styled.div`
 
 export const SpanText = styled.span`
   font-size: 14px;
-  color: "#050505ff";
+  color: #333333;
   line-height: 1.4;
 `;
 
@@ -73,13 +72,13 @@ export const PaymentMethodContainer = styled.div`
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid "#BDBDBD";
+  border: 1px solid #BDBDBD;
 `;
 
 export const PaymentMethodTitle = styled.h2`
   font-size: 18px;
   font-weight: 600;
-  color: "#1DC18B";
+  color: #333333;
   margin-bottom: 16px;
 `;
 
@@ -88,9 +87,10 @@ export const PaymentMethodCard = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background-color: "#E0E0E0";
+  background-color: #F8F9FA;
   border-radius: 8px;
   margin-bottom: 16px;
+  border: 1px solid #E0E0E0;
 `;
 
 export const CardInfoContainer = styled.div`
@@ -109,18 +109,19 @@ export const CardIcon = styled.div`
   align-items: center;
   justify-content: center;
   font-size: 18px;
+  border: 1px solid #E0E0E0;
 `;
 
 export const CardNumber = styled.div`
   font-size: 16px;
   font-weight: 500;
-  color: "#1DC18B";
+  color: #333333;
   margin-bottom: 4px;
 `;
 
 export const ChangeCardButton = styled.button<{ disabled?: boolean }>`
-  background-color: ${props => props.disabled ? "#BDBDBD" : "#1DC18B"};
-  color: #000000ff;
+  background-color: ${props => props.disabled ? '#BDBDBD' : '#1DC18B'};
+  color: #FFFFFF;
   border: none;
   border-radius: 6px;
   padding: 10px 16px;
@@ -128,38 +129,38 @@ export const ChangeCardButton = styled.button<{ disabled?: boolean }>`
   font-weight: 500;
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
   opacity: ${props => props.disabled ? 0.6 : 1};
-  transition: background-color 0.2s;
+  transition: all 0.2s;
+  min-width: 120px;
 
   &:hover {
-    background-color: ${props => props.disabled ? "#BDBDBD" : "#1DC18B"};
+    background-color: ${props => props.disabled ? '#BDBDBD' : '#17A073'};
   }
 `;
 
 export const ChangeCardText = styled.span`
   color: inherit;
   font-weight: 500;
-  
 `;
 
 export const CardFormContainer = styled.div`
-  background-color: "#E0E0E0";
+  background-color: #F8F9FA;
   border-radius: 8px;
   padding: 20px;
   margin-top: 16px;
+  border: 1px solid #E0E0E0;
 `;
 
 export const CardFormTitle = styled.h3`
   font-size: 16px;
   font-weight: 600;
-  color: "#1DC18B";
+  color: #333333;
   margin-bottom: 16px;
-  
 `;
 
 export const CardElementContainer = styled.div`
   padding: 12px;
   background-color: #FFFFFF;
-  border: 1px solid "#BDBDBD";
+  border: 1px solid #BDBDBD;
   border-radius: 8px;
   margin-bottom: 8px;
 `;
@@ -175,5 +176,5 @@ export const LoadingContainer = styled.div`
 
 export const LoadingText = styled.span`
   font-size: 16px;
-  color: "#63c733";
+  color: #666666;
 `;

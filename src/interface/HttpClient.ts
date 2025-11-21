@@ -5,6 +5,7 @@ export interface IUseApiConfig {
   url?: string;
   params?: Record<string, any>;
   data?: Record<string, any> | string | number | boolean; 
+  headers?: Record<string, string>;
 }
 
 type ResponseSuccess<data> = {

@@ -15,7 +15,7 @@ interface CardResponse {
 }
 
 export interface IGetPlanosService {
-    exec: () => Promise<Card>;
+    exec: (token?: string) => Promise<Card>;
 }
 
 export class CardPaynt implements IGetPlanosService {
@@ -25,16 +25,23 @@ export class CardPaynt implements IGetPlanosService {
         this.httpClient = httpClient;
     }
 
-    async exec(): Promise<Card> {
+    async exec(token?: string): Promise<Card> {
+        const headers: Record<string, string> = {};
+
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
         const response = await this.httpClient.request<CardResponse>({
             url: "/stripe/buscar-customer-metodo-pagamento",
             method: "get",
+            headers: headers
         });
 
         if (!response.sucesso) {
-            throw new Error(response.mensagem || "Falha ao buscar o customer");
+            throw new Error((response as any).mensagem || "Falha ao buscar o customer");
         }
-
+        console.log(response.data)
         return (response as any).data as Card;
     }
 }

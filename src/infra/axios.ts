@@ -16,11 +16,20 @@ class AxiosAdapter implements HttpClient {
 
     this.apiClient.interceptors.request.use(
       (requestConfig) => {
-        requestConfig.headers = new AxiosHeaders({
+        const headers = new AxiosHeaders({
           'Content-Type': 'application/json',
-          ...requestConfig.headers,
         });
 
+        // Mescla os headers da configuração da requisição
+        if (requestConfig.headers) {
+          Object.entries(requestConfig.headers).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+              headers.set(key, value);
+            }
+          });
+        }
+
+        requestConfig.headers = headers;
         return requestConfig;
       },
       (error) => {
@@ -50,11 +59,22 @@ class AxiosAdapter implements HttpClient {
   async request<ResponseSuccess>(config: IUseApiConfig): Promise<ResponseApi<ResponseSuccess>> {
     try {
       const version = config.version ?? 'v1';
+
+      // Prepara a configuração completa da requisição
       const requestConfig = {
-        ...config,
+        method: config.method || 'get',
+        url: config.url,
         baseURL: `${API_URL}/${version}`,
-        url: config.url
+        params: config.params,
+        data: config.data,
+        headers: config.headers || {}
       };
+
+      console.log('🔗 Fazendo requisição:', {
+        url: `${requestConfig.baseURL}${requestConfig.url}`,
+        method: requestConfig.method,
+        headers: requestConfig.headers
+      });
 
       const response = await this.apiClient(requestConfig);
 
@@ -75,22 +95,36 @@ class AxiosAdapter implements HttpClient {
           console.error('Status:', error.response.status);
           console.error('Dados do erro:', error.response.data);
           console.error('Headers:', error.response.headers);
+
+          return {
+            sucesso: false,
+            status: error.response.status,
+            error: error.message,
+            mensagem: error.response.data?.message || error.message
+          } as unknown as ResponseApi<ResponseSuccess>;
         } else if (error.request) {
           console.error('❌ Nenhuma resposta recebida - Verifique:');
           console.error('1. Servidor está rodando?');
           console.error('2. URL está correta?');
           console.error('3. Problema de CORS?');
           console.error('4. Conexão com internet?');
+
+          return {
+            sucesso: false,
+            status: 0,
+            error: 'Network Error',
+            mensagem: 'Erro de conexão. Verifique sua internet.'
+          } as unknown as ResponseApi<ResponseSuccess>;
         }
-      } else {
-        console.error('❌ Erro inesperado:', error);
       }
 
+      // Erro inesperado
+      console.error('❌ Erro inesperado:', error);
       return {
         sucesso: false,
-        status: error.response?.status || 500,
+        status: 500,
         error: error.message,
-        mensagem: error.message 
+        mensagem: 'Erro interno do servidor'
       } as unknown as ResponseApi<ResponseSuccess>;
     }
   }

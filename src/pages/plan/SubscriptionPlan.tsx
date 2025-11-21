@@ -68,13 +68,8 @@ function SubscriptionPlanScreenContent() {
 
     const loadClientSecret = async () => {
         try {
-            // Use o token na requisição se necessário
-            if (token) {
-                // Você pode passar o token para o serviço se precisar
-                // const setupIntent = await client.exec(token);
-            }
-
-            const setupIntent = await client.exec();
+        
+            const setupIntent = await client.exec(token ?? undefined);
             if (setupIntent && (setupIntent as any).clientSecret) {
                 setClientSecret((setupIntent as any).clientSecret);
             }
@@ -85,8 +80,7 @@ function SubscriptionPlanScreenContent() {
 
     const loadPaymentMethod = async () => {
         try {
-            // Use o token se necessário para autenticação
-            const paymentMethodsFromApi = await getCardService.exec();
+            const paymentMethodsFromApi = await getCardService.exec(token ?? undefined);
             const latestCard = findLatestPaymentMethod(paymentMethodsFromApi);
             setLatestPaymentMethod(latestCard);
         } catch (error) {
@@ -141,7 +135,6 @@ function SubscriptionPlanScreenContent() {
                 alert("Cartão atualizado com sucesso!");
                 await loadPaymentMethod();
 
-                // Limpa o elemento do cartão
                 cardElement.clear();
             }
 
@@ -270,7 +263,7 @@ function SubscriptionPlanScreenContent() {
                                     </div>
                                 </S.CardInfoContainer>
 
-                                <S.ChangeCardButton
+                                {/* <S.ChangeCardButton
                                     onClick={handleChangePaymentMethod}
                                     disabled={isChangingCard || !clientSecret || !stripe}
                                 >
@@ -281,7 +274,7 @@ function SubscriptionPlanScreenContent() {
                                             {!clientSecret ? "Configurando..." : "Trocar Cartão"}
                                         </S.ChangeCardText>
                                     )}
-                                </S.ChangeCardButton>
+                                </S.ChangeCardButton> */}
                             </S.PaymentMethodCard>
 
                             {/* Formulário para trocar cartão */}
