@@ -6,20 +6,16 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <Toaster 
-        position="top-right" 
-        toastOptions={{ 
-          duration: 5000, 
-          removeDelay: 1000 
-        }} 
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 5000,
+          removeDelay: 1000
+        }}
       />
       <QueryClientProvider client={queryClient}>
-       
-          {children}
-       
+        {children}
       </QueryClientProvider>
     </>
   );
-
-  return <>{children}</>;
 }
