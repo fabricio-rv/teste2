@@ -1,4 +1,5 @@
-import { IPagesRegister } from "@/pages/register/Register";
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
 import { useEffect, useState } from "react";
 import { IoIosCheckmark } from "react-icons/io";
 import lybber from "../../../assets/LogoLarge.png";

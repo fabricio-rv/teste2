@@ -1,4 +1,5 @@
-import { IPagesRegister } from "@/pages/register/Register";
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";

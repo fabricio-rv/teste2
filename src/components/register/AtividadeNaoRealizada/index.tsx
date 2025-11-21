@@ -1,4 +1,4 @@
-import { IPagesRegister } from "@/pages/register/Register";
+import { IPagesRegister } from "../../../pages/register/Resgister";
 import { useForm } from "react-hook-form";
 import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
