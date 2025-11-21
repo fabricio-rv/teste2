@@ -1,18 +1,19 @@
-import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
-import Input from "../../input/inputText";
-import {ChangePasswordFormData, changePasswordFormSchema} from "./changePassword";
-import lybber from "../../../assets/LogoLarge.png"
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import * as S from "./styles";
-import { IPagesRegister } from "@/pages/Register";
-import useRegisterStore from "../../../store/registes";
-import { ScreenChangePasswordFirstAccessService } from "../../../services/ScreenChangePasswordFirstAccessService";
-import persistenceService from "../../../services/persistenceService";
-import { RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
+import lybber from "../../../assets/LogoLarge.png";
+import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import { httpClientInstance } from "../../../services/httpClientInstance";
+import persistenceService from "../../../services/register/persistenceService";
+import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
+import { ScreenChangePasswordFirstAccessService } from "../../../services/register/ScreenChangePasswordFirstAccessService";
+import useRegisterStore from "../../../store/registes";
+import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
+import Input from "../../input/inputText";
+import { ChangePasswordFormData, changePasswordFormSchema } from "./changePassword";
+import * as S from "./styles";
 
 type ScreenChangePasswordFirstAccessProps = {
    nextPage: (page_id: IPagesRegister) => void;

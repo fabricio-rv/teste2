@@ -1,15 +1,15 @@
-import  { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Step1 from "../components/register/step1/step1";
-import persistenceService, { RegisterProgress } from "../services/persistenceService";
-import useRegisterStore from "../store/registes";
-import * as S from "./styles"
-import Step3 from "../components/register/Step3";
-import Step2 from "../components/register/Step2";
-import AtividadeNaoRealizada from "../components/register/AtividadeNaoRealizada";
-import Planos from "../components/register/Planos";
-import Pagamento from "../components/register/Pagamento";
-import ScreenChangePasswordFirstAccess from "../components/register/changePasswordFirstAccess";
+import AtividadeNaoRealizada from "../../components/register/AtividadeNaoRealizada";
+import Pagamento from "../../components/register/Pagamento";
+import Planos from "../../components/register/Planos";
+import Step2 from "../../components/register/Step2";
+import Step3 from "../../components/register/Step3";
+import ScreenChangePasswordFirstAccess from "../../components/register/changePasswordFirstAccess";
+import Step1 from "../../components/register/step1/step1";
+import persistenceService, { RegisterProgress } from "../../services/register/persistenceService";
+import useRegisterStore from "../../store/registes";
+import * as S from "./styles";
 
 const pages = {
     step1: Step1,

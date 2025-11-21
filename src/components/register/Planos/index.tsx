@@ -1,14 +1,15 @@
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
 import { useEffect, useState } from "react";
-import * as S from "./styles";
-import lybber from "../../../assets/LogoLarge.png"
-import { IPagesRegister } from "@/pages/Register";
-import useRegisterStore from "../../../store/registes";
 import { IoIosCheckmark } from "react-icons/io";
-import { PlanosService, Plano } from "../../../services/PlanosService";
-import persistenceService from "../../../services/persistenceService";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
-import { RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
+import lybber from "../../../assets/LogoLarge.png";
 import { httpClientInstance } from "../../../services/httpClientInstance";
+import persistenceService from "../../../services/register/persistenceService";
+import { Plano, PlanosService } from "../../../services/register/PlanosService";
+import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
+import useRegisterStore from "../../../store/registes";
+import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
+import * as S from "./styles";
 
 type PlanosProps = {
     nextPage: (page_id: IPagesRegister) => void;

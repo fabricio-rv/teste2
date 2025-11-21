@@ -1,20 +1,21 @@
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { step3Schema, Step3FormData } from "../Step3/schemas";
-import { estadosDoBrasil } from "../../../utils/consts";
-import { maskZipCode } from "../../../utils/format/zipCode";
-import { ListMunicipiosProlaboreService, City } from "../../../services/ListMunicipiosProlaboreService";
-import registerStore from "../../../store/registes";
-import persistenceService from "../../../services/persistenceService";
-import { SearchAddressService } from "../../../services/searchAddressService";
-import { httpClientInstance } from "../../../services/httpClientInstance";
+import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import InputSelect from "../../../components/input/inputSelect";
+import { httpClientInstance } from "../../../services/httpClientInstance";
+import { City, ListMunicipiosProlaboreService } from "../../../services/register/ListMunicipiosProlaboreService";
+import persistenceService from "../../../services/register/persistenceService";
+import { SearchAddressService } from "../../../services/register/searchAddressService";
+import registerStore from "../../../store/registes";
+import { estadosDoBrasil } from "../../../utils/consts";
+import { maskZipCode } from "../../../utils/format/zipCode";
 import Input from "../../input/inputText";
-import * as S from "./styles"
-import lybber from "../../../assets/LogoLarge.png"
-import { IPagesRegister } from "@/pages/Register";
+import { Step3FormData, step3Schema } from "../Step3/schemas";
+import * as S from "./styles";
 
 interface Step3Props {
    nextPage: (page_id: IPagesRegister) => void;

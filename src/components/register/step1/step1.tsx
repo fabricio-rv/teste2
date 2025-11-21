@@ -1,18 +1,19 @@
-import  { useEffect } from "react";
+import { IPagesRegister } from "../../../pages/register/Resgister";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import * as S from "./styles";
-import lybber from "../../../assets/LogoLarge.png"
-import { IoPerson, IoIdCard, IoMail, IoCall } from "react-icons/io5";
-import { step1Schema, Step1FormData } from "./schemas";
+import { IoCall, IoIdCard, IoMail, IoPerson } from "react-icons/io5";
+import lybber from "../../../assets/LogoLarge.png";
+import { httpClientInstance } from "../../../services/httpClientInstance";
+import persistenceService from "../../../services/register/persistenceService";
+import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
+import useRegisterStore from "../../../store/registes";
 import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
-import { IPagesRegister } from "@/pages/Register";
 import { ButtonPersonalizado } from "../../button/ButtonPersonalizado/ButtonPersonalizado";
 import Input from "../../input/inputText";
-import useRegisterStore from "../../../store/registes";
-import {  RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
-import persistenceService from "../../../services/persistenceService";
-import { httpClientInstance } from "../../../services/httpClientInstance";
+import { Step1FormData, step1Schema } from "./schemas";
+import * as S from "./styles";
 
 type StepOneProps = {
     nextPage: (page_id: IPagesRegister) => void;
