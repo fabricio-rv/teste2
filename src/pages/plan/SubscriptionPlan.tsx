@@ -10,7 +10,6 @@ import { useSearchParams } from "react-router-dom";
 
 const stripeKey = import.meta.env.VITE_PUBLIC_STRIPE_TOKEN_CLIENT;
 const stripePromise = loadStripe(stripeKey);
-
 type SubscriptionPlanScreenWebProps = Record<string, unknown>;
 
 function SubscriptionPlanScreenContent() {

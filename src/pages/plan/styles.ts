@@ -27,7 +27,7 @@ export const PlanInfoContainer = styled.div`
 export const PlanTitle = styled.h1`
   font-size: 24px;
   font-weight: 600;
-  color: "#1DC18B";
+  color: "#000000ff";
   margin-bottom: 16px;
 `;
 
@@ -64,7 +64,7 @@ export const SpanDot = styled.div`
 
 export const SpanText = styled.span`
   font-size: 14px;
-  color: "#63c733";
+  color: "#050505ff";
   line-height: 1.4;
 `;
 
@@ -120,7 +120,7 @@ export const CardNumber = styled.div`
 
 export const ChangeCardButton = styled.button<{ disabled?: boolean }>`
   background-color: ${props => props.disabled ? "#BDBDBD" : "#1DC18B"};
-  color: #FFFFFF;
+  color: #000000ff;
   border: none;
   border-radius: 6px;
   padding: 10px 16px;
@@ -138,6 +138,7 @@ export const ChangeCardButton = styled.button<{ disabled?: boolean }>`
 export const ChangeCardText = styled.span`
   color: inherit;
   font-weight: 500;
+  
 `;
 
 export const CardFormContainer = styled.div`
@@ -152,6 +153,7 @@ export const CardFormTitle = styled.h3`
   font-weight: 600;
   color: "#1DC18B";
   margin-bottom: 16px;
+  
 `;
 
 export const CardElementContainer = styled.div`
