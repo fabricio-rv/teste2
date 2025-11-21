@@ -1,10 +1,10 @@
-import { IPagesRegister } from "@/pages/Register";
-import lybber from "../../../assets/LogoLarge.png"
+import { IPagesRegister } from "@/pages/register/Register";
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
 import type { StripeCardElement, StripeCardElementOptions } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import { CheckoutCardService } from "../../../services/CheckoutCard";
 import { httpClientInstance } from "../../../services/httpClientInstance";

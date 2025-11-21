@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
-import * as S from "./styles";
-import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
-import { useForm } from "react-hook-form";
+import { IPagesRegister } from "@/pages/register/Register";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
-import lybber from "../../../assets/LogoLarge.png"
-import { IPagesRegister } from "@/pages/Register";
-import useRegisterStore from "../../../store/registes";
-import { atividadeRegistro } from "../../../utils/consts";
+import lybber from "../../../assets/LogoLarge.png";
+import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import InputSelect from "../../../components/input/inputSelect";
-import persistenceService from "../../../services/persistenceService";
-import Checkbox from "../../../utils/checkbox/index";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
-import { RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
 import { httpClientInstance } from "../../../services/httpClientInstance";
+import persistenceService from "../../../services/persistenceService";
+import { RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
+import useRegisterStore from "../../../store/registes";
+import Checkbox from "../../../utils/checkbox/index";
+import { atividadeRegistro } from "../../../utils/consts";
+import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
+import * as S from "./styles";
 
 
 const schema = z.object({

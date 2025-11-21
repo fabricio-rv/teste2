@@ -1,10 +1,10 @@
-import * as S from "./styles";
-import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
+import { IPagesRegister } from "@/pages/register/Register";
 import { useForm } from "react-hook-form";
-import lybber from "../../../assets/LogoLarge.png"
-import { IPagesRegister } from "@/pages/Register";
-import useRegisterStore from "../../../store/registes";
+import lybber from "../../../assets/LogoLarge.png";
+import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import persistenceService from "../../../services/persistenceService";
+import useRegisterStore from "../../../store/registes";
+import * as S from "./styles";
 
 
 type AtividadeNaoRealizadaProps = {
