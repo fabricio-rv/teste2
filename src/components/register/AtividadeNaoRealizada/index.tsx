@@ -6,7 +6,6 @@ import persistenceService from "../../../services/register/persistenceService";
 import useRegisterStore from "../../../store/registes";
 import * as S from "./styles";
 
-
 type AtividadeNaoRealizadaProps = {
    nextPage: (page_id: IPagesRegister) => void;
    onRegistrationComplete?: () => void;
