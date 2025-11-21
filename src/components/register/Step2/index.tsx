@@ -1,4 +1,5 @@
-import { IPagesRegister } from "@/pages/register/Register";
+
+import { IPagesRegister } from "@/pages/register/Resgister";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -7,8 +8,8 @@ import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import InputSelect from "../../../components/input/inputSelect";
 import { httpClientInstance } from "../../../services/httpClientInstance";
-import persistenceService from "../../../services/persistenceService";
-import { RastreioUsuarioService } from "../../../services/rastreioUsuarioService";
+import persistenceService from "../../../services/register/persistenceService";
+import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
 import useRegisterStore from "../../../store/registes";
 import Checkbox from "../../../utils/checkbox/index";
 import { atividadeRegistro } from "../../../utils/consts";

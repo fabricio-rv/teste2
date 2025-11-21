@@ -1,43 +1,41 @@
-import { PlanosService } from "@/services/api/auth/PlanosService";
-import { GetClientSecretService } from "@/services/api/subscription/cancellationService";
-import { Card, GetCardService } from "@/services/api/subscription/cardPaynt";
-import useSessionStore from "@/store/session";
-import useToastifyStore from "@/store/toastify";
-import { Plano } from "@/types/dtos/company";
-import { CardElement, Elements, loadStripe, useElements, useStripe } from '@stripe/stripe-js';
+import { GetClientSecretService } from "../../services/plano/cancellationService";
+import { Card, CardPaynt } from "../../services/plano/cardPaynt";
+import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useState } from "react";
-import { useTheme } from "styled-components";
+import { PlanosService, Plano } from "../../services/register/PlanosService";
 import * as S from "./styles";
+import { httpClientInstance } from "../../services/httpClientInstance";
+import { useSearchParams } from "react-router-dom"; 
 
+const stripeKey = import.meta.env.VITE_PUBLIC_STRIPE_TOKEN_CLIENT;
+const stripePromise = loadStripe(stripeKey);
 
-// Carrega o Stripe
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
-
-interface SubscriptionPlanScreenWebProps { }
+type SubscriptionPlanScreenWebProps = Record<string, unknown>;
 
 function SubscriptionPlanScreenContent() {
-    const theme = useTheme();
-    const { useToastify } = useToastifyStore();
+    const [searchParams] = useSearchParams(); 
     const [isLoading, setIsLoading] = useState(true);
     const [isChangingCard, setIsChangingCard] = useState(false);
-    const getPlanos = new PlanosService();
-    const client = new GetClientSecretService();
+    const client = new GetClientSecretService(httpClientInstance);
     const [listaDePlanos, setListaDePlanos] = useState<Plano[]>([]);
     const [planoDoUsuario, setPlanoDoUsuario] = useState<Plano | null>(null);
     const [latestPaymentMethod, setLatestPaymentMethod] = useState<Card | null>(null);
     const [clientSecret, setClientSecret] = useState("");
-    const getCardService = new GetCardService();
-    const { subscriptionPlan } = useSessionStore();
-    const planosService = new PlanosService(httpClientInstance);
-    
-
+    const getCardService = new CardPaynt(httpClientInstance);
+    const getPlanos = new PlanosService(httpClientInstance);
     const stripe = useStripe();
     const elements = useElements();
 
+    const token = searchParams.get('token');
+    const subscriptionPlan = searchParams.get('subscriptionPlan');
+
     useEffect(() => {
+        console.log('Token recebido:', token);
+        console.log('Plano recebido:', subscriptionPlan);
         loadPlanos();
         loadSubscriptionData();
-    }, []);
+    }, [token, subscriptionPlan]); 
 
     const loadSubscriptionData = async () => {
         try {
@@ -48,10 +46,7 @@ function SubscriptionPlanScreenContent() {
             ]);
         } catch (error) {
             console.error("Erro ao carregar dados da assinatura:", error);
-            useToastify({
-                type: "error",
-                message: "Erro ao carregar informações do plano",
-            });
+            alert("Erro ao carregar informações do plano");
         } finally {
             setIsLoading(false);
         }
@@ -61,6 +56,7 @@ function SubscriptionPlanScreenContent() {
         try {
             const plano = await getPlanos.exec();
             setListaDePlanos(plano.data);
+
             const planoEncontrado = plano.data.find(plano =>
                 plano.id.toString() === subscriptionPlan
             );
@@ -73,6 +69,12 @@ function SubscriptionPlanScreenContent() {
 
     const loadClientSecret = async () => {
         try {
+            // Use o token na requisição se necessário
+            if (token) {
+                // Você pode passar o token para o serviço se precisar
+                // const setupIntent = await client.exec(token);
+            }
+
             const setupIntent = await client.exec();
             if (setupIntent && (setupIntent as any).clientSecret) {
                 setClientSecret((setupIntent as any).clientSecret);
@@ -84,6 +86,7 @@ function SubscriptionPlanScreenContent() {
 
     const loadPaymentMethod = async () => {
         try {
+            // Use o token se necessário para autenticação
             const paymentMethodsFromApi = await getCardService.exec();
             const latestCard = findLatestPaymentMethod(paymentMethodsFromApi);
             setLatestPaymentMethod(latestCard);
@@ -92,11 +95,15 @@ function SubscriptionPlanScreenContent() {
         }
     };
 
-    const findLatestPaymentMethod = (methods: Card[]): Card | null => {
-        if (!methods || methods.length === 0) {
+    const findLatestPaymentMethod = (methods: Card | Card[] | null): Card | null => {
+        if (!methods) {
             return null;
         }
-        const sortedMethods = [...methods].sort((a, b) => {
+        const arr = Array.isArray(methods) ? methods : [methods];
+        if (arr.length === 0) {
+            return null;
+        }
+        const sortedMethods = [...arr].sort((a, b) => {
             return new Date(b.dataCriação).getTime() - new Date(a.dataCriação).getTime();
         });
         return sortedMethods[0];
@@ -104,10 +111,7 @@ function SubscriptionPlanScreenContent() {
 
     const handleChangePaymentMethod = async () => {
         if (!stripe || !elements || !clientSecret) {
-            useToastify({
-                type: "error",
-                message: "Configuração de pagamento não disponível. Tente novamente.",
-            });
+            alert("Configuração de pagamento não disponível. Tente novamente.");
             return;
         }
 
@@ -135,10 +139,7 @@ function SubscriptionPlanScreenContent() {
             }
 
             if (setupIntent.status === 'succeeded') {
-                useToastify({
-                    type: "success",
-                    message: "Cartão atualizado com sucesso!",
-                });
+                alert("Cartão atualizado com sucesso!");
                 await loadPaymentMethod();
 
                 // Limpa o elemento do cartão
@@ -149,15 +150,9 @@ function SubscriptionPlanScreenContent() {
             console.error("Erro ao trocar cartão:", error);
 
             if (error.code === 'payment_intent_canceled') {
-                useToastify({
-                    type: "info",
-                    message: "Operação cancelada pelo usuário",
-                });
+                alert("Operação cancelada pelo usuário");
             } else {
-                useToastify({
-                    type: "error",
-                    message: "Erro ao atualizar cartão. Tente novamente.",
-                });
+                alert("Erro ao atualizar cartão. Tente novamente.");
             }
         } finally {
             setIsChangingCard(false);
@@ -201,6 +196,15 @@ function SubscriptionPlanScreenContent() {
         hidePostalCode: true
     };
 
+    // Adicione uma verificação se os parâmetros foram recebidos
+    if (!token || !subscriptionPlan) {
+        return (
+            <S.LoadingContainer>
+                <S.LoadingText>Parâmetros necessários não encontrados</S.LoadingText>
+            </S.LoadingContainer>
+        );
+    }
+
     if (isLoading) {
         return (
             <S.LoadingContainer>
@@ -228,7 +232,7 @@ function SubscriptionPlanScreenContent() {
                             {planoDoUsuario.spans.map((span, index) => (
                                 <S.SpanItem key={index}>
                                     <S.SpanDot>
-                                        <span style={{ color: theme.COLORS.SECONDARY }}>✓</span>
+                                        <span style={{ color: "#63c733" }}>✓</span>
                                     </S.SpanDot>
                                     <S.SpanText>{span}</S.SpanText>
                                 </S.SpanItem>
@@ -255,7 +259,7 @@ function SubscriptionPlanScreenContent() {
                             <S.PaymentMethodCard>
                                 <S.CardInfoContainer>
                                     <S.CardIcon>
-                                        <span style={{ color: theme.COLORS.SECONDARY }}>💳</span>
+                                        <span style={{ color: "#63c733" }}>💳</span>
                                     </S.CardIcon>
                                     <div style={{ flex: 1 }}>
                                         <S.CardNumber>
@@ -304,7 +308,7 @@ function SubscriptionPlanScreenContent() {
                         <S.PaymentMethodCard>
                             <S.CardInfoContainer>
                                 <S.CardIcon>
-                                    <span style={{ color: theme.COLORS.GRAY }}>💳</span>
+                                    <span style={{ color: "#999591" }}>💳</span>
                                 </S.CardIcon>
                                 <div style={{ flex: 1 }}>
                                     <S.CardNumber>Nenhum cartão cadastrado</S.CardNumber>
