@@ -9,5 +9,6 @@ export default function AppRouter() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/meu-plano" element={<SubscriptionPlan />} />
 		</Routes>
+		
 	);
 }
