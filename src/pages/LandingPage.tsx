@@ -19,7 +19,7 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-secondary to-primary sticky top-0 z-50 border-b border-white/10">
+      <nav className="flex items-center justify-between px-6 py-4 bg-transparent sticky top-0 z-50">
         <div className="container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={Logo} alt="Lybber Logo" className="h-8 w-auto" />
