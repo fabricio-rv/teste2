@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Logo from "@/assets/LogoLarge.png";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import AtividadeNaoRealizada from "../../components/register/AtividadeNaoRealizada";
 import ScreenChangePasswordFirstAccess from "../../components/register/changePasswordFirstAccess";
 import Pagamento from "../../components/register/Pagamento";
@@ -11,7 +15,6 @@ import persistenceService, {
   type RegisterProgress,
 } from "../../services/register/persistenceService";
 import useRegisterStore from "../../store/registes";
-import * as S from "./styles";
 
 const pages = {
   step1: Step1,
@@ -31,6 +34,17 @@ export default function Register() {
 
   const pageArray = Object.keys(pages) as IPagesRegister[];
   const CurrentPage = pages[page];
+
+  const steps = useMemo(
+    () => [
+      { key: "step1" as IPagesRegister, label: "Dados pessoais" },
+      { key: "step2" as IPagesRegister, label: "Atividade" },
+      { key: "step3" as IPagesRegister, label: "Endereço" },
+      { key: "planos" as IPagesRegister, label: "Plano" },
+      { key: "pagamentoDoPlano" as IPagesRegister, label: "Pagamento" },
+    ],
+    [],
+  );
 
   // useEffect(() => {
   //     loadSavedProgress();
@@ -146,11 +160,92 @@ export default function Register() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleBackPress]);
 
+  const currentStepIndex = steps.findIndex((s) => s.key === page);
+
   return (
-    <S.FullScreen backgroundColor="BLACK" type="Form">
-      <S.Container>
-        <CurrentPage nextPage={nextPage} onRegistrationComplete={handleRegistrationComplete} />
-      </S.Container>
-    </S.FullScreen>
+    <div className="min-h-screen bg-gradient-to-b from-secondary/5 to-background">
+      <header className="border-b border-border/60 bg-background/80 backdrop-blur">
+        <div className="container mx-auto flex items-center justify-between px-4 py-4">
+          <div className="flex items-center gap-3">
+            <img src={Logo} alt="Lybber" className="h-8 w-auto" />
+            <div>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                Abertura de conta
+              </p>
+              <p className="text-sm font-semibold text-foreground">Fluxo guiado</p>
+            </div>
+          </div>
+          <Button variant="ghost" onClick={handleBackPress} className="text-sm">
+            Voltar
+          </Button>
+        </div>
+      </header>
+
+      <main className="container mx-auto max-w-6xl px-4 py-10">
+        <div className="mb-8 flex flex-col gap-2">
+          <p className="text-sm text-muted-foreground">
+            {currentStepIndex + 1}/{steps.length} · {steps[currentStepIndex]?.label ?? "Cadastro"}
+          </p>
+          <h1 className="text-3xl font-bold text-foreground">Abra sua conta Lybber</h1>
+          <p className="text-muted-foreground">
+            Complete os passos para iniciar sua jornada com a Lybber. Levamos só alguns minutos.
+          </p>
+          <div className="flex items-center gap-3 pt-2">
+            {steps.map((step, idx) => {
+              const isActive = idx === currentStepIndex;
+              const isCompleted = idx < currentStepIndex;
+              const barColor = isActive ? "bg-primary" : isCompleted ? "bg-primary/50" : "bg-muted";
+              return (
+                <div key={step.key} className="flex items-center gap-2">
+                  <div className={`h-2 w-10 rounded-full transition-colors ${barColor}`} />
+                  {idx < steps.length - 1 && <Separator orientation="vertical" className="h-6" />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+          <Card className="shadow-sm">
+            <CardContent className="p-6">
+              <CurrentPage
+                nextPage={nextPage}
+                onRegistrationComplete={handleRegistrationComplete}
+              />
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-sm bg-card/60">
+            <CardHeader>
+              <CardTitle className="text-2xl text-primary">Boas-vindas!</CardTitle>
+              <CardDescription className="text-base text-foreground">
+                Sua empresa começa aqui. A cada etapa, salvamos seu progresso para você continuar de
+                onde parou.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-muted-foreground">
+              <div className="rounded-lg bg-muted/50 p-4">
+                <p className="font-medium text-foreground">Dicas rápidas</p>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li>• Tenha documentos pessoais em mãos.</li>
+                  <li>• Revise seus dados antes de avançar.</li>
+                  <li>• Em caso de dúvida, nosso suporte está online.</li>
+                </ul>
+              </div>
+              <div className="text-sm">
+                Já tem conta?
+                <Button
+                  variant="link"
+                  onClick={() => navigate("/login")}
+                  className="px-0 text-primary"
+                >
+                  Acesse aqui
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
   );
 }

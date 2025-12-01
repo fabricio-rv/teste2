@@ -1,8 +1,19 @@
-import { ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Zap, Headphones, LayoutDashboard, Bell, PieChart, XCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  CheckCircle2,
+  Headphones,
+  LayoutDashboard,
+  PieChart,
+  ShieldCheck,
+  Smartphone,
+  XCircle,
+  Zap,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import Logo from "@/assets/LogoLarge.png";
 
 export default function LandingPage() {
   return (
@@ -28,7 +39,7 @@ export default function LandingPage() {
           <div className="flex flex-col w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto text-lg px-8 py-6" asChild>
               <Link to="/register">
-                Quero conversar com um especialista <ArrowRight className="ml-2 h-5 w-5" />
+                Quero abrir uma conta Lybber <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
           </div>
@@ -39,9 +50,7 @@ export default function LandingPage() {
       <section className="bg-background py-20">
         <div className="container mx-auto space-y-12">
           <div className="text-center space-y-4">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-              Por que a Lybber?
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Por que a Lybber?</h2>
             <p className="text-muted-foreground md:text-lg">
               Tecnologia e expertise para impulsionar o seu negócio.
             </p>
@@ -70,9 +79,7 @@ export default function LandingPage() {
               <CardHeader>
                 <ShieldCheck className="mb-2 h-10 w-10 text-primary" />
                 <CardTitle>Segurança Avançada</CardTitle>
-                <CardDescription>
-                  Criptografia de ponta protegendo os seus dados.
-                </CardDescription>
+                <CardDescription>Criptografia de ponta protegendo os seus dados.</CardDescription>
               </CardHeader>
             </Card>
             <Card className="shadow-lg border-none bg-card/50 hover:bg-card transition-colors">
@@ -92,10 +99,14 @@ export default function LandingPage() {
       <section className="py-24 bg-muted/30">
         <div className="container mx-auto space-y-12">
           <div className="text-center space-y-4">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Planos para cada momento</h2>
-            <p className="text-muted-foreground md:text-lg">Escolha o plano ideal para o seu negócio.</p>
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+              Planos para cada momento
+            </h2>
+            <p className="text-muted-foreground md:text-lg">
+              Escolha o plano ideal para o seu negócio.
+            </p>
           </div>
-          
+
           <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto items-start">
             {/* Card 1: Gestor */}
             <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
@@ -104,15 +115,33 @@ export default function LandingPage() {
                 <CardDescription>Para MEIs e autônomos básicos.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="text-3xl font-bold">R$ 197,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <div className="text-3xl font-bold">
+                  R$ 197,00
+                  <span className="text-sm font-normal text-muted-foreground">/mês</span>
+                </div>
                 <ul className="space-y-3 text-sm">
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> NF-e (20/mês)</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Impostos (DAS/DEFIS)</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (1 sócio)</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte E-mail (24h)</li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> NF-e (20/mês)
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Impostos (DAS/DEFIS)
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (1 sócio)
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte E-mail (24h)
+                  </li>
                 </ul>
-                <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10">Começar Agora</Button>
-                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+                <Button
+                  variant="outline"
+                  className="w-full border-primary text-primary hover:bg-primary/10"
+                >
+                  Começar Agora
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  Sem fidelidade. Cancele quando quiser.
+                </p>
               </CardContent>
             </Card>
 
@@ -126,15 +155,34 @@ export default function LandingPage() {
                 <CardDescription>Para MEIs em crescimento.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="text-4xl font-bold">R$ 297,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <div className="text-4xl font-bold">
+                  R$ 297,00
+                  <span className="text-sm font-normal text-muted-foreground">/mês</span>
+                </div>
                 <ul className="space-y-3 text-base">
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> <strong>NF-e Ilimitada</strong></li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Boletos/Pix Ilimitados</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração de faturamento</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Suporte WhatsApp (2h)</li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" />
+                    <strong>NF-e Ilimitada</strong>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Boletos/Pix Ilimitados
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração de faturamento
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Suporte WhatsApp (2h)
+                  </li>
                 </ul>
-                <Button size="lg" className="w-full font-bold text-lg shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 text-white">Assinar Lybber Pro</Button>
-                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+                <Button
+                  size="lg"
+                  className="w-full font-bold text-lg shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 text-white"
+                >
+                  Assinar Lybber Pro
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  Sem fidelidade. Cancele quando quiser.
+                </p>
               </CardContent>
             </Card>
 
@@ -145,15 +193,31 @@ export default function LandingPage() {
                 <CardDescription>Para empresas maiores.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="text-3xl font-bold">R$ 497,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <div className="text-3xl font-bold">
+                  R$ 497,00
+                  <span className="text-sm font-normal text-muted-foreground">/mês</span>
+                </div>
                 <ul className="space-y-3 text-sm">
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> <strong>Pró-labore múltiplos sócios</strong></li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte Prioritário</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Reunião Trimestral</li>
-                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Consultoria Financeira</li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" />
+                    <strong>Pró-labore múltiplos sócios</strong>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte Prioritário
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Reunião Trimestral
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Consultoria Financeira
+                  </li>
                 </ul>
-                <Button variant="outline" className="w-full">Falar com Consultor</Button>
-                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+                <Button variant="outline" className="w-full">
+                  Falar com Consultor
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  Sem fidelidade. Cancele quando quiser.
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -201,9 +265,7 @@ export default function LandingPage() {
       <section className="py-24 bg-muted/30">
         <div className="container mx-auto space-y-12">
           <div className="text-center space-y-4">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-              Antes vs. Depois
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Antes vs. Depois</h2>
             <p className="text-muted-foreground md:text-lg">
               Veja a diferença que a Lybber faz no seu dia a dia.
             </p>
@@ -219,13 +281,15 @@ export default function LandingPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3 text-muted-foreground">
-                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Processos manuais e lentos
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Processos manuais e
+                  lentos
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <XCircle className="h-5 w-5 text-destructive shrink-0" /> Multas por atraso
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
-                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Atendimento lento e burocrático
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Atendimento lento e
+                  burocrático
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <XCircle className="h-5 w-5 text-destructive shrink-0" /> Relatórios confusos
