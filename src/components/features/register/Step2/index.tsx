@@ -27,11 +27,7 @@ type StepTwoProps = {
 };
 
 export default function Step2({ nextPage }: StepTwoProps) {
-  const {
-    setAtividadeRegistro,
-    getDadosCompletos,
-    atividadeRegistro: storedAtividade,
-  } = useRegisterStore();
+  const { setAtividadeRegistro, atividadeRegistro: storedAtividade } = useRegisterStore();
   const [aceitouTermos, setAceitouTermos] = useState(false);
   const [mostrarTermos, setMostrarTermos] = useState(false);
 
@@ -70,54 +66,9 @@ export default function Step2({ nextPage }: StepTwoProps) {
     }
   }, [setAtividadeRegistro, setValue]);
 
-  const saveCurrentData = useCallback(async () => {
-    try {
-      const formData = getDadosCompletos();
-      const currentAtividade = watchedAtividade;
-
-      const step2Data = {
-        atividadeRegistro: currentAtividade ? String(currentAtividade) : formData.atividadeRegistro,
-        aceitouTermos: aceitouTermos,
-      };
-
-      if (step2Data.atividadeRegistro || step2Data.aceitouTermos) {
-        const currentProgress = (await persistenceService.loadProgress()) || {
-          currentPage: "step2",
-          formData: {},
-          timestamp: Date.now(),
-        };
-
-        const updatedProgress = {
-          ...currentProgress,
-          formData: {
-            ...currentProgress.formData,
-            step2: step2Data,
-          },
-          timestamp: Date.now(),
-        };
-
-        await persistenceService.saveProgress(updatedProgress);
-      }
-    } catch (error) {
-      console.error("Erro ao salvar dados do Step2:", error);
-    }
-  }, [aceitouTermos, getDadosCompletos, watchedAtividade]);
-
   useEffect(() => {
     loadSavedData();
   }, [loadSavedData]);
-
-  useEffect(() => {
-    if (watchedAtividade || aceitouTermos) {
-      saveCurrentData();
-    }
-  }, [watchedAtividade, aceitouTermos, saveCurrentData]);
-
-  useEffect(() => {
-    return () => {
-      saveCurrentData();
-    };
-  }, [saveCurrentData]);
 
   const handleAtividadeChange = ({ value }: { value: string | number }) => {
     const valueNumber = typeof value === "string" ? parseInt(value, 10) : value;
@@ -139,9 +90,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
   });
 
   function onSubmitToGoBack() {
-    saveCurrentData().then(() => {
-      nextPage("step3");
-    });
+    nextPage("step3");
   }
 
   function onSubmitToGoBackTermo() {
