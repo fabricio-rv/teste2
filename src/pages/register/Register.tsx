@@ -177,7 +177,11 @@ export default function Register() {
               <p className="text-sm font-semibold text-foreground">Fluxo guiado</p>
             </div>
           </div>
-          <Button variant="ghost" onClick={handleBackPress} className="text-sm">
+          <Button
+            variant="outline"
+            onClick={handleBackPress}
+            className="text-sm border-border text-foreground hover:bg-muted"
+          >
             Voltar
           </Button>
         </div>

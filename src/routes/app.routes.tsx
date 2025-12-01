@@ -10,8 +10,10 @@ export default function AppRouter() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
 
+      {/* Fluxo de abertura de conta não usa o layout com sidebar */}
+      <Route path="/register" element={<Register />} />
+
       <Route element={<AppLayout />}>
-        <Route path="/register" element={<Register />} />
         <Route path="/meu-plano" element={<SubscriptionPlan />} />
         <Route path="/register-web" element={<RegisterWeb />} />
         {/* Add more app routes here */}
