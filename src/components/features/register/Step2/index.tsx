@@ -5,13 +5,10 @@ import { z } from "zod";
 import type { IPagesRegister } from "@/pages/register/Register";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import InputSelect from "../../../components/input/inputSelect";
-import { httpClientInstance } from "../../../services/httpClientInstance";
 import persistenceService from "../../../services/register/persistenceService";
-import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
 import useRegisterStore from "../../../store/registes";
 import Checkbox from "../../../utils/checkbox/index";
 import { atividadeRegistro } from "../../../utils/consts";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
 import * as S from "./styles";
 
 const schema = z.object({
@@ -37,8 +34,6 @@ export default function Step2({ nextPage }: StepTwoProps) {
   } = useRegisterStore();
   const [aceitouTermos, setAceitouTermos] = useState(false);
   const [mostrarTermos, setMostrarTermos] = useState(false);
-  const rastreioUsuarioService = new RastreioUsuarioService(httpClientInstance);
-  const storeData = useRegisterStore.getState().getDadosCompletos();
 
   const {
     control,
@@ -49,7 +44,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      atividadeRegistro: storedAtividade ? parseInt(storedAtividade, 10) : undefined,
+      atividadeRegistro: storedAtividade ? parseInt(storedAtividade, 10) : 0,
     },
   });
 
@@ -137,45 +132,10 @@ export default function Step2({ nextPage }: StepTwoProps) {
     setMostrarTermos(!mostrarTermos);
   };
 
-  const enviarDadosParaServidor = async () => {
-    try {
-      const phoneNumberFormatted = formatNumeroCelular(storeData?.phoneNumber ?? "");
-
-      const dadosParaEnviar = {
-        nome: storeData?.fullName ?? "",
-        email: storeData?.email ?? "",
-        contato: phoneNumberFormatted,
-        tela: "5",
-        dataRastreio: new Date(),
-        cidade: storeData?.endereco?.cidade ?? "",
-        estado: storeData?.endereco?.estado ?? "",
-      };
-
-      await rastreioUsuarioService.exec(dadosParaEnviar);
-
-      return true;
-    } catch (error) {
-      console.error("Erro ao enviar dados para o servidor:", error);
-      throw error;
-    }
-  };
-
-  const onSubmit = handleSubmit(async (validData) => {
-    try {
-      const atividadeString = String(validData.atividadeRegistro);
-      setAtividadeRegistro(atividadeString);
-
-      await saveCurrentData();
-
-      if (validData.atividadeRegistro === 13) {
-        await enviarDadosParaServidor();
-        nextPage("atividadeNaoRealizada");
-      } else {
-        nextPage("planos");
-      }
-    } catch (error) {
-      console.error("Erro ao processar Step2:", error);
-    }
+  const onSubmit = handleSubmit((validData) => {
+    const atividadeString = String(validData.atividadeRegistro);
+    setAtividadeRegistro(atividadeString);
+    nextPage(validData.atividadeRegistro === 13 ? "atividadeNaoRealizada" : "planos");
   });
 
   function onSubmitToGoBack() {

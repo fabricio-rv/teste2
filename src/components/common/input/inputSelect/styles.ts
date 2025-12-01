@@ -1,17 +1,17 @@
 import styled, { css } from "styled-components";
 
 interface DropdownContainerProps {
-  hasError: boolean;
-  isFocused: boolean;
+  $hasError: boolean;
+  $isFocused: boolean;
 }
 
 interface DropdownItemProps {
-  isSelected?: boolean;
-  disabled?: boolean;
+  $isSelected?: boolean;
+  $disabled?: boolean;
 }
 
 interface ChevronIconProps {
-  isOpen: boolean;
+  $isOpen: boolean;
 }
 
 export const Container = styled.div`
@@ -42,14 +42,14 @@ export const DropdownContainer = styled.div<DropdownContainerProps>`
   cursor: pointer;
   transition: border-color 0.2s;
 
-  ${({ isFocused }) =>
-    isFocused &&
+  ${({ $isFocused }) =>
+    $isFocused &&
     css`
       border-color: #63c733;
     `}
     
-  ${({ hasError }) =>
-    hasError &&
+  ${({ $hasError }) =>
+    $hasError &&
     css`
       border-color: #EB5757;
     `}
@@ -86,8 +86,8 @@ export const ChevronIcon = styled.div<ChevronIconProps>`
   align-items: center;
   transition: transform 0.2s;
   
-  ${({ isOpen }) =>
-    isOpen &&
+  ${({ $isOpen }) =>
+    $isOpen &&
     css`
       transform: rotate(180deg);
     `}
@@ -120,15 +120,15 @@ export const DropdownItem = styled.div<DropdownItemProps>`
     background-color: #F2F2F2;
   }
   
-  ${({ isSelected }) =>
-    isSelected &&
+  ${({ $isSelected }) =>
+    $isSelected &&
     css`
       background-color: rgba(99, 199, 51, 0.15);
       color: #63c733;
     `}
     
-  ${({ disabled }) =>
-    disabled &&
+  ${({ $disabled }) =>
+    $disabled &&
     css`
       cursor: not-allowed;
       opacity: 0.6;

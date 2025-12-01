@@ -122,8 +122,8 @@ export default function InputSelect({
       {label && <Label color={labelColor}>{label}</Label>}
       <div ref={containerRef}>
         <DropdownContainer
-          hasError={!!error}
-          isFocused={isFocused || isOpen}
+          $hasError={!!error}
+          $isFocused={isFocused || isOpen}
           onClick={handleToggleDropdown}
         >
           {iconName && (
@@ -145,7 +145,7 @@ export default function InputSelect({
               <PlaceholderText>{placeholder || "Selecione"}</PlaceholderText>
             )}
 
-            <ChevronIcon isOpen={isOpen}>
+            <ChevronIcon $isOpen={isOpen}>
               <i className="ion-chevron-down" />
             </ChevronIcon>
           </Dropdown>
@@ -176,14 +176,14 @@ export default function InputSelect({
                   <DropdownItem
                     key={item.value}
                     onClick={() => handleSelect(item)}
-                    isSelected={item.value === field.value}
+                    $isSelected={item.value === field.value}
                   >
                     {item.label}
                   </DropdownItem>
                 ))}
 
                 {filteredData.length === 0 && (
-                  <DropdownItem disabled>Nenhum item encontrado</DropdownItem>
+                  <DropdownItem $disabled>Nenhum item encontrado</DropdownItem>
                 )}
               </div>
             </DropdownMenu>
