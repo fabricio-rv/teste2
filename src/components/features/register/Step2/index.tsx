@@ -139,16 +139,16 @@ export default function Step2({ nextPage }: StepTwoProps) {
 
   const enviarDadosParaServidor = async () => {
     try {
-      const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
+      const phoneNumberFormatted = formatNumeroCelular(storeData?.phoneNumber ?? "");
 
       const dadosParaEnviar = {
-        nome: storeData.fullName,
-        email: storeData.email,
+        nome: storeData?.fullName ?? "",
+        email: storeData?.email ?? "",
         contato: phoneNumberFormatted,
         tela: "5",
         dataRastreio: new Date(),
-        cidade: storeData.endereco.cidade,
-        estado: storeData.endereco.estado,
+        cidade: storeData?.endereco?.cidade ?? "",
+        estado: storeData?.endereco?.estado ?? "",
       };
 
       await rastreioUsuarioService.exec(dadosParaEnviar);
@@ -160,21 +160,23 @@ export default function Step2({ nextPage }: StepTwoProps) {
     }
   };
 
-  function onSubmit() {
-    handleSubmit((onValid) => {
-      const atividadeString = String(onValid.atividadeRegistro);
+  const onSubmit = handleSubmit(async (validData) => {
+    try {
+      const atividadeString = String(validData.atividadeRegistro);
       setAtividadeRegistro(atividadeString);
 
-      saveCurrentData().then(() => {
-        if (onValid.atividadeRegistro === 13) {
-          enviarDadosParaServidor();
-          nextPage("atividadeNaoRealizada");
-        } else {
-          nextPage("planos");
-        }
-      });
-    })();
-  }
+      await saveCurrentData();
+
+      if (validData.atividadeRegistro === 13) {
+        await enviarDadosParaServidor();
+        nextPage("atividadeNaoRealizada");
+      } else {
+        nextPage("planos");
+      }
+    } catch (error) {
+      console.error("Erro ao processar Step2:", error);
+    }
+  });
 
   function onSubmitToGoBack() {
     saveCurrentData().then(() => {
