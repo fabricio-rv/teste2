@@ -19,7 +19,7 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-secondary to-primary sticky top-0 z-50">
+      <nav className="absolute inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-4 bg-transparent">
         <div className="container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={Logo} alt="Lybber Logo" className="h-8 w-auto" />
@@ -28,7 +28,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center py-12 md:py-24 bg-gradient-to-b from-secondary via-secondary/90 to-primary/40 text-white overflow-hidden">
+      <section className="relative flex flex-col items-center justify-center py-16 md:py-28 bg-gradient-to-b from-secondary via-secondary/90 to-primary/40 text-white overflow-hidden">
         <div className="container mx-auto flex flex-col items-center text-center space-y-6">
           <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl">
             Receba um acompanhamento contábil feito sob medida para o seu negócio!
