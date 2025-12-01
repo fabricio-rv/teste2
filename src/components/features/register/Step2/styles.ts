@@ -198,6 +198,7 @@ export const TermosContentFull = styled.div`
    background-color: #E5E5E5;
    border-radius: 10px;
    overflow-y: auto;
+   font-family: var(--font-roboto, system-ui), sans-serif;
 `;
 
 export const TermosTitleMain = styled.h1`

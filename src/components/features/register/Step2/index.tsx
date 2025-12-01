@@ -109,7 +109,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
           </S.HeaderTopTermo>
         </S.TermosHeader>
 
-        <S.TermosContentFull>
+        <S.TermosContentFull className="styled-scroll">
           <S.TermosTitleMain>POLÍTICA DE PRIVACIDADE — LYBBER CONTABILIDADE</S.TermosTitleMain>
           <S.TermosInfo>Última atualização: 10 de novembro de 2025</S.TermosInfo>
 
