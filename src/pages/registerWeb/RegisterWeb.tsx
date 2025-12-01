@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import AtividadeNaoRealizada from "../../components/register/AtividadeNaoRealizada";
-import Pagamento from "../../components/register/Pagamento";
-import Planos from "../../components/register/Planos";
-import Step2 from "../../components/register/Step2";
-import Step3 from "../../components/register/Step3";
-import ScreenChangePasswordFirstAccess from "../../components/register/changePasswordFirstAccess";
-import Step1 from "../../components/register/step1/step1";
+import AtividadeNaoRealizada from "../../components/registerWeb/AtividadeNaoRealizada";
+import Pagamento from "../../components/registerWeb/Pagamento";
+import Planos from "../../components/registerWeb/Planos";
+import Step2 from "../../components/registerWeb/Step2";
+import Step3 from "../../components/registerWeb/Step3";
+import Step1 from "../../components/registerWeb/step1/step1";
 import persistenceService, { RegisterProgress } from "../../services/register/persistenceService";
 import useRegisterStore from "../../store/registes";
 import * as S from "./styles";
-import RegisterBusiness from "@/components/register/RegisterBusiness";
-import OpenBusiness from "@/components/register/openBusiness";
+import RegisterBusiness from "@/components/registerWeb/RegisterBusiness";
+import OpenBusiness from "@/components/registerWeb/openBusiness";
+import ScreenChangePasswordFirstAccess from "@/components/registerWeb/changePasswordFirstAccess";
 
 const pages = {
     step1: Step1,
@@ -23,15 +23,16 @@ const pages = {
     screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
     registerBusisness: RegisterBusiness,
     openBusines: OpenBusiness,
+    //trocaDeContador: TrocaDeContador
 };
 
-export type IPagesRegister = keyof typeof pages;
+export type IPagesRegisterWeb = keyof typeof pages;
 
 export default function RegisterWeb() {
     const navigate = useNavigate();
-    const [page, setPage] = useState<IPagesRegister>("registerBusisness");
+    const [page, setPage] = useState<IPagesRegisterWeb>("registerBusisness");
 
-    const pageArray = Object.keys(pages) as IPagesRegister[];
+    const pageArray = Object.keys(pages) as IPagesRegisterWeb[];
     const CurrentPage = pages[page];
 
     // useEffect(() => {
@@ -119,7 +120,7 @@ export default function RegisterWeb() {
     };
 
     function nextPage(page_id: string) {
-        setPage(page_id as IPagesRegister);
+        setPage(page_id as IPagesRegisterWeb);
         setTimeout(saveCurrentProgress, 100);
     }
 

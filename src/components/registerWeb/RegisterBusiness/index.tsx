@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import Checkbox from "../../../components/input/checkbox";
-import { IPagesRegister } from "../../../pages/register/Register";
 import * as S from "./styles";
+import { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
 
 type RegisterBusinessProps = {
-   nextPage: (page_id: IPagesRegister) => void;
+   nextPage: (page_id: IPagesRegisterWeb) => void;
    onRegistrationComplete?: () => void;
 };
 

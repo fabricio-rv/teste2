@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import * as S from "./styles";
 import Step2 from "./registerBusiness/OpenBusiness/Step2";
 import Step3 from "./registerBusiness/OpenBusiness/Step3";
@@ -23,7 +22,6 @@ export default function OpenBusiness({ nextPage }: OpenBusinessProps) {
    const CurrentStep = steps[step];
    const nextStep = (step: IOpenBusinessSteps) => setStep(step);
    const stepArray = Object.keys(steps) as IOpenBusinessSteps[];
-   const navigate = useNavigate();
 
    const handleBackPress = useCallback(() => {
       const currentIndex = stepArray.indexOf(step);
@@ -33,17 +31,17 @@ export default function OpenBusiness({ nextPage }: OpenBusinessProps) {
          if (nextPage) {
             nextPage("registerBusiness");
          } else {
-            navigate("/register");
+            alert("Possivel erro entre em contado com o suporte");
          }
       }
-   }, [step, navigate, nextPage]);
+   }, [step, nextPage]);
 
    // Função para voltar para RegisterBusiness
    const handleBackToRegisterBusiness = () => {
       if (nextPage) {
          nextPage("registerBusisness");
       } else {
-         navigate("/register-web");
+         alert("Possivel erro entre em contado com o suporte");
       }
    };
 
