@@ -1,72 +1,86 @@
-import { ArrowRight, Building2, CheckCircle2, FileText, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Zap, Headphones, LayoutDashboard, Bell, PieChart, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Logo from "@/assets/LogoLarge.png";
 
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {/* Navbar */}
+      <nav className="flex items-center justify-between px-6 py-4 bg-secondary sticky top-0 z-50 border-b border-white/10">
+        <div className="container mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src={Logo} alt="Lybber Logo" className="h-8 w-auto" />
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center space-y-10 bg-gradient-to-b from-secondary via-secondary/90 to-primary/40 py-24 text-center text-foreground shadow-inner md:py-32">
-        <div className="container flex flex-col items-center space-y-6">
-          <h1 className="text-4xl font-bold tracking-tighter drop-shadow sm:text-5xl md:text-6xl lg:text-7xl">
-            Simplifique a gestão da sua <br className="hidden sm:inline" />
-            <span className="text-primary">Empresa e Contabilidade</span>
+      <section className="flex flex-col items-center justify-center py-12 md:py-24 bg-gradient-to-b from-secondary via-secondary/90 to-primary/40 text-white overflow-hidden">
+        <div className="container mx-auto flex flex-col items-center text-center space-y-6">
+          <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl max-w-4xl">
+            Receba um acompanhamento contábil feito sob medida para o seu negócio!
           </h1>
-          <p className="max-w-[700px] text-muted-foreground md:text-xl">
-            Abra sua empresa online e tenha benefícios que vão além da contabilidade. Gestão
-            eficiente, segura e 100% digital.
+          <p className="max-w-[700px] text-gray-200 md:text-xl">
+            Contabilidade nunca foi tão fácil, moderna e acessível.
           </p>
-          <div className="flex flex-col space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
-            <Button size="lg" asChild>
+          <div className="flex flex-col w-full sm:w-auto">
+            <Button size="lg" className="w-full sm:w-auto text-lg px-8 py-6" asChild>
               <Link to="/register">
-                Abra sua empresa grátis <ArrowRight className="ml-2 h-4 w-4" />
+                Quero conversar com um especialista <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
-            </Button>
-            <Button variant="outline" size="lg" asChild>
-              <Link to="/login">Já tenho conta</Link>
             </Button>
           </div>
         </div>
       </section>
 
       {/* Services/Benefits Section */}
-      <section className="bg-muted/60 py-20">
-        <div className="container space-y-12">
+      <section className="bg-background py-20">
+        <div className="container mx-auto space-y-12">
           <div className="text-center space-y-4">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-              Por que escolher a Lybber?
+              Por que a Lybber?
             </h2>
             <p className="text-muted-foreground md:text-lg">
               Tecnologia e expertise para impulsionar o seu negócio.
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-3">
-            <Card>
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <Card className="shadow-lg border-none bg-card/50 hover:bg-card transition-colors">
               <CardHeader>
-                <Building2 className="mb-2 h-10 w-10 text-primary" />
-                <CardTitle>CNPJ Rápido</CardTitle>
+                <Zap className="mb-2 h-10 w-10 text-primary" />
+                <CardTitle>Automação Completa</CardTitle>
                 <CardDescription>
-                  Cuidamos de todo o processo de abertura da sua empresa sem burocracia.
+                  Emissão de notas, impostos e folha 100% automáticos.
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card>
+            <Card className="shadow-lg border-none bg-card/50 hover:bg-card transition-colors">
               <CardHeader>
-                <FileText className="mb-2 h-10 w-10 text-primary" />
-                <CardTitle>Emissão de Notas</CardTitle>
+                <Smartphone className="mb-2 h-10 w-10 text-primary" />
+                <CardTitle>Mobilidade Total</CardTitle>
                 <CardDescription>
-                  Emita suas notas fiscais de serviço de forma rápida e prática em poucos cliques.
+                  Controle tudo pelo celular, onde quer que você esteja.
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card>
+            <Card className="shadow-lg border-none bg-card/50 hover:bg-card transition-colors">
               <CardHeader>
                 <ShieldCheck className="mb-2 h-10 w-10 text-primary" />
-                <CardTitle>Segurança Total</CardTitle>
+                <CardTitle>Segurança Avançada</CardTitle>
                 <CardDescription>
-                  Seus dados protegidos com a mais alta tecnologia de segurança da informação.
+                  Criptografia de ponta protegendo os seus dados.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="shadow-lg border-none bg-card/50 hover:bg-card transition-colors">
+              <CardHeader>
+                <Headphones className="mb-2 h-10 w-10 text-primary" />
+                <CardTitle>Suporte Humano</CardTitle>
+                <CardDescription>
+                  Atendimento especializado (nada de robôs frustrantes).
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -74,30 +88,170 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing/Comparison Section (Simplified) */}
-      <section className="py-20">
-        <div className="container space-y-12">
+      {/* Pricing Section */}
+      <section className="py-24 bg-muted/30">
+        <div className="container mx-auto space-y-12">
           <div className="text-center space-y-4">
-            <h2 className="text-3xl font-bold tracking-tighter">Benefícios Exclusivos</h2>
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Planos para cada momento</h2>
+            <p className="text-muted-foreground md:text-lg">Escolha o plano ideal para o seu negócio.</p>
           </div>
-          <div className="mx-auto max-w-3xl">
-            <Card>
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center space-x-4">
-                  <CheckCircle2 className="h-6 w-6 text-accent" />
-                  <span className="text-lg">Abertura de empresa grátis</span>
+          
+          <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto items-start">
+            {/* Card 1: Gestor */}
+            <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+              <CardHeader>
+                <CardTitle className="text-xl">Lybber Gestor</CardTitle>
+                <CardDescription>Para MEIs e autônomos básicos.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="text-3xl font-bold">R$ 197,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <ul className="space-y-3 text-sm">
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> NF-e (20/mês)</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Impostos (DAS/DEFIS)</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (1 sócio)</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte E-mail (24h)</li>
+                </ul>
+                <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10">Começar Agora</Button>
+                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+              </CardContent>
+            </Card>
+
+            {/* Card 2: Pro (Hero) */}
+            <Card className="relative border-primary shadow-2xl scale-105 z-10 bg-background border-2">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-sm font-bold shadow-lg">
+                MAIS ESCOLHIDO
+              </div>
+              <CardHeader>
+                <CardTitle className="text-2xl text-primary">Lybber Pro</CardTitle>
+                <CardDescription>Para MEIs em crescimento.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="text-4xl font-bold">R$ 297,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <ul className="space-y-3 text-base">
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> <strong>NF-e Ilimitada</strong></li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Boletos/Pix Ilimitados</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração de faturamento</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Suporte WhatsApp (2h)</li>
+                </ul>
+                <Button size="lg" className="w-full font-bold text-lg shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 text-white">Assinar Lybber Pro</Button>
+                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+              </CardContent>
+            </Card>
+
+            {/* Card 3: Global */}
+            <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+              <CardHeader>
+                <CardTitle className="text-xl">Lybber Global</CardTitle>
+                <CardDescription>Para empresas maiores.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="text-3xl font-bold">R$ 497,00<span className="text-sm font-normal text-muted-foreground">/mês</span></div>
+                <ul className="space-y-3 text-sm">
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> <strong>Pró-labore múltiplos sócios</strong></li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte Prioritário</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Reunião Trimestral</li>
+                  <li className="flex items-center"><CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Consultoria Financeira</li>
+                </ul>
+                <Button variant="outline" className="w-full">Falar com Consultor</Button>
+                <p className="text-xs text-center text-muted-foreground">Sem fidelidade. Cancele quando quiser.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* App Ecosystem Section */}
+      <section className="bg-background py-20">
+        <div className="container mx-auto space-y-12">
+          <div className="text-center space-y-4">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+              O Ecossistema Lybber
+            </h2>
+            <p className="text-muted-foreground md:text-lg">
+              Tudo o que você precisa em um só lugar.
+            </p>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col items-center text-center space-y-4 p-6 rounded-lg bg-muted/30">
+              <LayoutDashboard className="h-12 w-12 text-primary" />
+              <h3 className="text-xl font-bold">Dashboard Financeiro</h3>
+              <p className="text-muted-foreground">Acompanhe suas finanças em tempo real.</p>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-4 p-6 rounded-lg bg-muted/30">
+              <Smartphone className="h-12 w-12 text-primary" />
+              <h3 className="text-xl font-bold">Emissor Mobile</h3>
+              <p className="text-muted-foreground">Emita notas fiscais direto do celular.</p>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-4 p-6 rounded-lg bg-muted/30">
+              <Bell className="h-12 w-12 text-primary" />
+              <h3 className="text-xl font-bold">Central de Obrigações</h3>
+              <p className="text-muted-foreground">Receba alertas de impostos e prazos.</p>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-4 p-6 rounded-lg bg-muted/30">
+              <PieChart className="h-12 w-12 text-primary" />
+              <h3 className="text-xl font-bold">Relatórios Inteligentes</h3>
+              <p className="text-muted-foreground">Dados para tomada de decisão.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison Section */}
+      <section className="py-24 bg-muted/30">
+        <div className="container mx-auto space-y-12">
+          <div className="text-center space-y-4">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+              Antes vs. Depois
+            </h2>
+            <p className="text-muted-foreground md:text-lg">
+              Veja a diferença que a Lybber faz no seu dia a dia.
+            </p>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 max-w-4xl mx-auto">
+            {/* Sem Lybber */}
+            <Card className="border-destructive/20 bg-destructive/5">
+              <CardHeader>
+                <CardTitle className="text-xl text-destructive flex items-center gap-2">
+                  <XCircle className="h-6 w-6" /> Sem Lybber
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Processos manuais e lentos
                 </div>
-                <div className="flex items-center space-x-4">
-                  <CheckCircle2 className="h-6 w-6 text-accent" />
-                  <span className="text-lg">Contabilidade completa</span>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Multas por atraso
                 </div>
-                <div className="flex items-center space-x-4">
-                  <CheckCircle2 className="h-6 w-6 text-accent" />
-                  <span className="text-lg">Atendimento especializado</span>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Atendimento lento e burocrático
                 </div>
-                <div className="flex items-center space-x-4">
-                  <CheckCircle2 className="h-6 w-6 text-accent" />
-                  <span className="text-lg">Plataforma intuitiva</span>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <XCircle className="h-5 w-5 text-destructive shrink-0" /> Relatórios confusos
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Com Lybber */}
+            <Card className="border-primary/20 bg-primary/5">
+              <CardHeader>
+                <CardTitle className="text-xl text-primary flex items-center gap-2">
+                  <CheckCircle2 className="h-6 w-6" /> Com Lybber
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" /> Automação total
+                </div>
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" /> Zero multas
+                </div>
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" /> Atendimento até às 22h
+                </div>
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" /> Clareza financeira
                 </div>
               </CardContent>
             </Card>
@@ -106,10 +260,10 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-10">
-        <div className="container flex flex-col items-center justify-between gap-4 md:flex-row">
-          <p className="text-sm text-muted-foreground">
-            © 2024 ATSD. Todos os direitos reservados.
+      <footer className="border-t py-10 bg-background">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-4 md:flex-row">
+          <p className="text-sm text-muted-foreground text-center md:text-left">
+            © 2025 Lybber™ – Sua contabilidade digital, simplificada.
           </p>
           <div className="flex gap-4">
             <Link to="#" className="text-sm text-muted-foreground hover:underline">
