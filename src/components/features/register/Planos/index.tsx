@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { IoIosCheckmark } from "react-icons/io";
-import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import { type Plano, PlanosService } from "../../../services/register/PlanosService";
@@ -189,10 +188,6 @@ export default function Planos({ nextPage }: PlanosProps) {
           <S.LogoToGoBack onClick={onSubmitToGoBack}>
             <S.BackArrow>‹</S.BackArrow>
           </S.LogoToGoBack>
-
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber" />
-          </S.LogoContainer>
         </S.HeaderTop>
 
         <S.Title>Escolha seu plano!</S.Title>

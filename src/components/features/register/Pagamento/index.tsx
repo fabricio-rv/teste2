@@ -3,7 +3,6 @@ import type { StripeCardElement, StripeCardElementOptions } from "@stripe/stripe
 import { loadStripe } from "@stripe/stripe-js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegister } from "@/pages/register/Register";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import { httpClientInstance } from "../../../services/httpClientInstance";
@@ -515,10 +514,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           <S.LogoToGoBack onClick={onSubmitToGoBack}>
             <S.BackArrow>‹</S.BackArrow>
           </S.LogoToGoBack>
-
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber" />
-          </S.LogoContainer>
         </S.HeaderTop>
 
         <S.Title>Dados de pagamento!</S.Title>

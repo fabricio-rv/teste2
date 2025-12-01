@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegister } from "@/pages/register/Register";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import InputSelect from "../../../components/input/inputSelect";
@@ -757,10 +756,6 @@ export default function Step2({ nextPage }: StepTwoProps) {
           <S.LogoToGoBack onClick={onSubmitToGoBack}>
             <S.BackArrow>‹</S.BackArrow>
           </S.LogoToGoBack>
-
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber" />
-          </S.LogoContainer>
         </S.HeaderTop>
 
         <S.Title>Fale mais sobre você!</S.Title>

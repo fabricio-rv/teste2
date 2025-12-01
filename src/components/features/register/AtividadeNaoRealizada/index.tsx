@@ -1,5 +1,4 @@
 import { useForm } from "react-hook-form";
-import lybber from "@/assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import persistenceService from "../../../services/register/persistenceService";
@@ -36,13 +35,6 @@ export default function AtividadeNaoRealizada({
 
   return (
     <S.Container>
-      <S.ContentHeader>
-        <S.HeaderTop>
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber" />
-          </S.LogoContainer>
-        </S.HeaderTop>
-      </S.ContentHeader>
       <S.Title>Sentimos muito!</S.Title>
 
       <S.Content>

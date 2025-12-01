@@ -3,7 +3,6 @@ import { useCallback, useEffect } from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { IoCall, IoIdCard, IoMail, IoPerson } from "react-icons/io5";
-import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import persistenceService from "../../../services/register/persistenceService";
@@ -171,12 +170,6 @@ export default function Step1({ nextPage }: StepOneProps) {
   return (
     <>
       <S.ContentHeader>
-        <S.LogoToGoBack>
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber" />
-          </S.LogoContainer>
-        </S.LogoToGoBack>
-
         <S.Title>Preencha com seus dados cadastrais!</S.Title>
       </S.ContentHeader>
 

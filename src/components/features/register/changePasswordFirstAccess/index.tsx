@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import lybber from "@/assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
@@ -199,11 +198,6 @@ export default function ScreenChangePasswordFirstAccess({
   return (
     <S.Container>
       <S.ContentHeader>
-        <S.LogoToGoBack>
-          <S.LogoContainer>
-            <S.LogoLybber src={lybber} alt="Lybber Logo" />
-          </S.LogoContainer>
-        </S.LogoToGoBack>
         <S.Title>Insira sua senha temporária enviada por email e crie uma nova senha</S.Title>
       </S.ContentHeader>
 
