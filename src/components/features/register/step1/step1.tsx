@@ -84,7 +84,7 @@ export default function Step1({ nextPage }: StepOneProps) {
 
         await enviarDadosParaServidor(dados);
 
-        nextPage("step3");
+        nextPage("step2");
       } catch (error) {
         console.error("❌ Erro completo no processo de cadastro:");
         console.error("Mensagem:", error);
