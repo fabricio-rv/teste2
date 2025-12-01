@@ -1,0 +1,19 @@
+import type React from "react";
+import { FiCheck } from "react-icons/fi";
+import { Box, Container, Label } from "./styles";
+
+interface CheckboxProps {
+  checked: boolean;
+  onChange: (newValue: boolean) => void;
+  children: React.ReactNode;
+  variant?: "white" | "primary" | "secondary";
+}
+
+export default function Checkbox({ checked, onChange, children }: CheckboxProps) {
+  return (
+    <Container onClick={() => onChange(!checked)}>
+      <Box checked={checked}>{checked && <FiCheck size={14} color="#ffffff" />}</Box>
+      <Label>{children}</Label>
+    </Container>
+  );
+}

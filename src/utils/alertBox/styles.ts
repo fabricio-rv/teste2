@@ -1,5 +1,5 @@
 import styled, { css } from "styled-components";
-import { IAlertBoxVariant } from ".";
+import type { IAlertBoxVariant } from ".";
 
 export const AlertBoxContainer = styled.div<{ variant: IAlertBoxVariant }>`
    margin-top: 10px;
@@ -11,7 +11,7 @@ export const AlertBoxContainer = styled.div<{ variant: IAlertBoxVariant }>`
    border-radius: 10px;
    display: flex;
    ${({ variant }) => {
-      return css`
+     return css`
          background-color: ${variant.backgroundColor};
          border: ${variant.borderColor};
       `;

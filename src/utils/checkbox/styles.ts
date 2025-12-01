@@ -19,10 +19,8 @@ export const Box = styled.div<{ checked: boolean }>`
    width: 20px;
    height: 20px;
    border-radius: 6px;
-   border: 1.5px solid ${({ checked }) =>
-   checked ? "#63c733" : "#BDBDBD"};
-   background-color: ${({ checked }) =>
-   checked ? "#63c733" : "transparent"};
+   border: 1.5px solid ${({ checked }) => (checked ? "#63c733" : "#BDBDBD")};
+   background-color: ${({ checked }) => (checked ? "#63c733" : "transparent")};
    display: flex;
    justify-content: center;
    align-items: center;

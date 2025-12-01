@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const Container = styled.div`
   width: 100%;
@@ -120,20 +120,20 @@ export const CardNumber = styled.div`
 `;
 
 export const ChangeCardButton = styled.button<{ disabled?: boolean }>`
-  background-color: ${props => props.disabled ? '#BDBDBD' : '#1DC18B'};
+  background-color: ${(props) => (props.disabled ? "#BDBDBD" : "#1DC18B")};
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
   padding: 10px 16px;
   font-size: 14px;
   font-weight: 500;
-  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
-  opacity: ${props => props.disabled ? 0.6 : 1};
+  cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
+  opacity: ${(props) => (props.disabled ? 0.6 : 1)};
   transition: all 0.2s;
   min-width: 120px;
 
   &:hover {
-    background-color: ${props => props.disabled ? '#BDBDBD' : '#17A073'};
+    background-color: ${(props) => (props.disabled ? "#BDBDBD" : "#17A073")};
   }
 `;
 

@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient } from "@tanstack/react-query";
+
 const MINUTE = 1000 * 60;
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -9,8 +10,8 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const queryKey = { 
-  lybberxomieHomeTable: 'lybberxomieHomeTable' ,
-  userListPendingBusiness: 'userListPendingBusiness',
-  users: "users"
+export const queryKey = {
+  lybberxomieHomeTable: "lybberxomieHomeTable",
+  userListPendingBusiness: "userListPendingBusiness",
+  users: "users",
 };

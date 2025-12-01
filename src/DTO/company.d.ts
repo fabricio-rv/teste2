@@ -1,5 +1,5 @@
 export type AtividadeDTO = {
-    codigo: string;
-    descricao: string;
-    servico: string;
+  codigo: string;
+  descricao: string;
+  servico: string;
 };

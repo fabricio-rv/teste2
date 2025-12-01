@@ -1,10 +1,10 @@
 export interface IUseApiConfig {
-  method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
+  method?: "get" | "post" | "put" | "patch" | "delete";
   version?: string;
   baseURL?: string;
   url?: string;
-  params?: Record<string, any>;
-  data?: Record<string, any> | string | number | boolean; 
+  params?: Record<string, unknown>;
+  data?: Record<string, unknown> | string | number | boolean;
   headers?: Record<string, string>;
 }
 
