@@ -167,7 +167,7 @@ export default function Register() {
       <header className="border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-full bg-gradient-to-r from-secondary to-primary p-2">
+            <div className="rounded-full bg-gradient-to-r from-secondary to-primary p-3">
               <img src={Logo} alt="Lybber" className="h-7 w-auto" />
             </div>
             <div>
@@ -234,16 +234,7 @@ export default function Register() {
                   <li>• Em caso de dúvida, nosso suporte está online.</li>
                 </ul>
               </div>
-              <div className="text-sm">
-                <span>Já tem conta? </span>
-                <Button
-                  variant="link"
-                  onClick={() => navigate("/login")}
-                  className="px-0 text-primary"
-                >
-                  Acesse aqui
-                </Button>
-              </div>
+              {/* Link de login ocultado enquanto página não existe */}
             </CardContent>
           </Card>
         </div>
