@@ -10,8 +10,6 @@ import Step1 from "../../components/register/step1/step1";
 import persistenceService, { RegisterProgress } from "../../services/register/persistenceService";
 import useRegisterStore from "../../store/registes";
 import * as S from "./styles";
-import RegisterBusiness from "@/components/register/RegisterBusiness";
-import OpenBusiness from "@/components/register/openBusiness";
 
 const pages = {
     step1: Step1,
@@ -21,13 +19,11 @@ const pages = {
     planos: Planos,
     pagamentoDoPlano: Pagamento,
     screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
-    registerBusisness: RegisterBusiness,
-    openBusines: OpenBusiness,
 };
 
 export type IPagesRegister = keyof typeof pages;
 
-export default function RegisterWeb() {
+export default function Register() {
     const navigate = useNavigate();
     const [page, setPage] = useState<IPagesRegister>("step1");
 
