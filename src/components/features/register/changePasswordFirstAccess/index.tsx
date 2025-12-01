@@ -1,14 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
-import persistenceService from "../../../services/register/persistenceService";
-import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
 import { ScreenChangePasswordFirstAccessService } from "../../../services/register/ScreenChangePasswordFirstAccessService";
 import useRegisterStore from "../../../store/registes";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
 import Input from "../../input/inputText";
 import { type ChangePasswordFormData, changePasswordFormSchema } from "./changePassword";
 import * as S from "./styles";
@@ -23,20 +20,14 @@ export default function ScreenChangePasswordFirstAccess({
   nextPage,
 }: ScreenChangePasswordFirstAccessProps) {
   const [loading, setLoading] = useState(false);
-  const store = useRegisterStore.getState();
-  const dados = store.getDadosCompletos();
   const screenChangePasswordFirstAccessService = new ScreenChangePasswordFirstAccessService(
     httpClientInstance,
   );
-  const rastreioUsuarioService = new RastreioUsuarioService(httpClientInstance);
-  const storeData = useRegisterStore.getState().getDadosCompletos();
 
   const {
     control,
     formState: { errors },
     handleSubmit,
-    watch,
-    setValue,
   } = useForm<ChangePasswordFormData>({
     resolver: zodResolver(changePasswordFormSchema),
     defaultValues: {
@@ -46,115 +37,11 @@ export default function ScreenChangePasswordFirstAccess({
     },
   });
 
-  const watchedFields = watch();
-
-  const loadSavedData = useCallback(async () => {
-    try {
-      const savedProgress = await persistenceService.loadProgress();
-
-      const changePasswordData = (
-        savedProgress?.formData as { changePassword?: Partial<ChangePasswordFormData> } | undefined
-      )?.changePassword;
-
-      if (changePasswordData) {
-        const { currentPassword, newPassword, confirmNewPassword } = changePasswordData;
-
-        if (currentPassword) setValue("currentPassword", currentPassword);
-        if (newPassword) setValue("newPassword", newPassword);
-        if (confirmNewPassword) setValue("confirmNewPassword", confirmNewPassword);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar dados salvos do ScreenChangePasswordFirstAccess:", error);
-    }
-  }, [setValue]);
-
-  const enviarDadosParaServidor = async () => {
-    try {
-      const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
-
-      const dadosParaEnviar = {
-        nome: storeData.fullName,
-        email: storeData.email,
-        contato: phoneNumberFormatted,
-        tela: "4",
-        dataRastreio: new Date(),
-        cidade: storeData.endereco.cidade,
-        estado: storeData.endereco.estado,
-      };
-
-      await rastreioUsuarioService.exec(dadosParaEnviar);
-
-      return true;
-    } catch (error) {
-      console.error("Erro ao enviar dados para o servidor:", error);
-      throw error;
-    }
-  };
-
-  const saveCurrentData = useCallback(async () => {
-    try {
-      const currentFormValues = watchedFields;
-
-      const changePasswordData = {
-        currentPassword: currentFormValues.currentPassword || "",
-        newPassword: currentFormValues.newPassword || "",
-        confirmNewPassword: currentFormValues.confirmNewPassword || "",
-      };
-
-      if (
-        changePasswordData.currentPassword ||
-        changePasswordData.newPassword ||
-        changePasswordData.confirmNewPassword
-      ) {
-        const currentProgress = (await persistenceService.loadProgress()) || {
-          currentPage: "screenChangePasswordFirstAccess",
-          formData: {},
-          timestamp: Date.now(),
-        };
-
-        const updatedProgress = {
-          ...currentProgress,
-          formData: {
-            ...currentProgress.formData,
-            changePassword: changePasswordData,
-          },
-          timestamp: Date.now(),
-        };
-
-        await persistenceService.saveProgress(updatedProgress);
-      }
-    } catch (error) {
-      console.error("Erro ao salvar dados do ScreenChangePasswordFirstAccess:", error);
-    }
-  }, [watchedFields]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await loadSavedData();
-      // await clearAllData();
-      // nextPage("step1");
-    };
-    fetchData();
-  }, [loadSavedData]);
-
-  useEffect(() => {
-    const subscription = watch(() => {
-      saveCurrentData();
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, saveCurrentData]);
-
-  useEffect(() => {
-    return () => {
-      saveCurrentData();
-    };
-  }, [saveCurrentData]);
-
   const clearAllData = async () => {
     try {
       useRegisterStore.getState().clearStore();
 
-      await persistenceService.clearProgress();
+      // persistência removida
 
       onRegistrationComplete?.();
     } catch (error) {
@@ -173,7 +60,7 @@ export default function ScreenChangePasswordFirstAccess({
       }
 
       const validarUsuario = await screenChangePasswordFirstAccessService.exec({
-        email: dados.email,
+        email: "",
         senhaTemporaria: data.currentPassword,
         novaSenha: data.newPassword,
       });
@@ -181,9 +68,7 @@ export default function ScreenChangePasswordFirstAccess({
       if (validarUsuario.sucesso) {
         alert("A sua senha foi alterada");
 
-        await enviarDadosParaServidor();
         await clearAllData();
-
         nextPage("step1");
       } else {
         alert("Erro ao alterar a senha");
