@@ -167,7 +167,9 @@ export default function Register() {
       <header className="border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <div className="flex items-center gap-3">
-            <img src={Logo} alt="Lybber" className="h-8 w-auto" />
+            <div className="rounded-full bg-gradient-to-r from-secondary to-primary p-2">
+              <img src={Logo} alt="Lybber" className="h-7 w-auto" />
+            </div>
             <div>
               <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 Abertura de conta
@@ -233,7 +235,7 @@ export default function Register() {
                 </ul>
               </div>
               <div className="text-sm">
-                Já tem conta?
+                <span>Já tem conta? </span>
                 <Button
                   variant="link"
                   onClick={() => navigate("/login")}
