@@ -1,11 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { IoCall, IoIdCard, IoMail, IoPerson } from "react-icons/io5";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
-import persistenceService from "../../../services/register/persistenceService";
 import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
 import useRegisterStore from "../../../store/registes";
 import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
@@ -20,7 +19,7 @@ type StepOneProps = {
 };
 
 export default function Step1({ nextPage }: StepOneProps) {
-  const { setFullName, setEmail, setPhoneNumber, setCPF, getDadosCompletos } = useRegisterStore();
+  const { setFullName, setEmail, setPhoneNumber, setCPF } = useRegisterStore();
 
   const rastreioUsuarioService = new RastreioUsuarioService(httpClientInstance);
 
@@ -28,8 +27,6 @@ export default function Step1({ nextPage }: StepOneProps) {
     control,
     handleSubmit,
     formState: { errors },
-    watch,
-    setValue,
   } = useForm<Step1FormData>({
     resolver: zodResolver(step1Schema) as Resolver<Step1FormData>,
     defaultValues: {
@@ -40,80 +37,9 @@ export default function Step1({ nextPage }: StepOneProps) {
     },
   });
 
-  const watchedFields = watch();
-
-  const loadSavedData = useCallback(async () => {
-    try {
-      const savedProgress = await persistenceService.loadProgress();
-
-      if (savedProgress?.formData.step1) {
-        const { fullName, cpf, email, phoneNumber } = savedProgress.formData.step1;
-
-        if (fullName) setValue("fullName", fullName);
-        if (cpf) setValue("cpf", cpf);
-        if (email) setValue("email", email);
-        if (phoneNumber) setValue("phoneNumber", phoneNumber);
-        if (fullName) setFullName(fullName);
-        if (email) setEmail(email);
-        if (phoneNumber) setPhoneNumber(phoneNumber);
-        if (cpf) setCPF(cpf);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar dados salvos do Step1:", error);
-    }
-  }, [setCPF, setEmail, setFullName, setPhoneNumber, setValue]);
-
-  const saveCurrentData = useCallback(async () => {
-    try {
-      const formData = getDadosCompletos();
-      const currentFormValues = watchedFields;
-
-      const step1Data = {
-        fullName: currentFormValues.fullName || formData.fullName,
-        cpf: currentFormValues.cpf || formData.cpf,
-        email: currentFormValues.email || formData.email,
-        phoneNumber: currentFormValues.phoneNumber || formData.phoneNumber,
-      };
-
-      if (step1Data.fullName || step1Data.cpf || step1Data.email || step1Data.phoneNumber) {
-        const currentProgress = (await persistenceService.loadProgress()) || {
-          currentPage: "step1",
-          formData: {},
-          timestamp: Date.now(),
-        };
-
-        const updatedProgress = {
-          ...currentProgress,
-          formData: {
-            ...currentProgress.formData,
-            step1: step1Data,
-          },
-          timestamp: Date.now(),
-        };
-
-        await persistenceService.saveProgress(updatedProgress);
-      }
-    } catch (error) {
-      console.error("Erro ao salvar dados do Step1:", error);
-    }
-  }, [getDadosCompletos, watchedFields]);
-
   useEffect(() => {
-    loadSavedData();
-  }, [loadSavedData]);
-
-  useEffect(() => {
-    const subscription = watch(() => {
-      saveCurrentData();
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, saveCurrentData]);
-
-  useEffect(() => {
-    return () => {
-      saveCurrentData();
-    };
-  }, [saveCurrentData]);
+    // Limpa valores iniciais se necessário no futuro
+  }, []);
 
   const enviarDadosParaServidor = async (dados: Step1FormData) => {
     try {
@@ -157,8 +83,6 @@ export default function Step1({ nextPage }: StepOneProps) {
         setCPF(dados.cpf);
 
         await enviarDadosParaServidor(dados);
-
-        await saveCurrentData();
 
         nextPage("step3");
       } catch (error) {
