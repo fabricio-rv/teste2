@@ -52,7 +52,7 @@ const buttonPrimary: ButtonVariant = {
    },
    disabled: {
       button: { backgroundColor: "#F2F2F2" },
-      title: { color: "#FFFFFF" },
+      title: { color: "#181818ff" },
       icon: { color: "#FFFFFF" },
    },
 };
@@ -60,7 +60,7 @@ const buttonPrimary: ButtonVariant = {
 const buttonOutLine: ButtonVariant = {
    enabled: {
       button: {
-         borderWidth: 1, // Borda mais sutil
+         borderWidth: 1, 
          borderColor: "#BDBDBD",
          backgroundColor: "transparent",
       },

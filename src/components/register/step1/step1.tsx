@@ -1,10 +1,9 @@
-import { IPagesRegister } from "../../../pages/register/Resgister";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { IoCall, IoIdCard, IoMail, IoPerson } from "react-icons/io5";
 import lybber from "../../../assets/LogoLarge.png";
+import { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import persistenceService from "../../../services/register/persistenceService";
 import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";

@@ -1,6 +1,7 @@
+import Register from "@/pages/register/Register";
 import { Navigate, Route, Routes } from "react-router-dom";
 import SubscriptionPlan from "../pages/plan/SubscriptionPlan";
-import Register from "@/pages/register/Resgister";
+import RegisterWeb from "@/pages/register/Register";
 
 export default function AppRouter() {
 	return (
@@ -8,6 +9,7 @@ export default function AppRouter() {
 			<Route path="/" element={<Navigate to="/register" replace />} />
 			<Route path="/register" element={<Register />} />
 			<Route path="/meu-plano" element={<SubscriptionPlan />} />
+			<Route path="/register-web" element={<RegisterWeb />} />
 		</Routes>
 		
 	);

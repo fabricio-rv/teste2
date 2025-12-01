@@ -18,7 +18,7 @@ export class ScreenChangePasswordFirstAccessService implements IScreenChangePass
    }
 
    async exec(data: NewPassordDTO) {
-      console.log("🔧 ScreenChangePasswordFirstAccessService.exec chamado com:", data);
+     // console.log("🔧 ScreenChangePasswordFirstAccessService.exec chamado com:", data);
 
       try {
          const response = await this.httpClient.request({

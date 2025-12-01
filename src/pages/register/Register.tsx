@@ -10,6 +10,8 @@ import Step1 from "../../components/register/step1/step1";
 import persistenceService, { RegisterProgress } from "../../services/register/persistenceService";
 import useRegisterStore from "../../store/registes";
 import * as S from "./styles";
+import RegisterBusiness from "@/components/register/RegisterBusiness";
+import OpenBusiness from "@/components/register/openBusiness";
 
 const pages = {
     step1: Step1,
@@ -19,21 +21,23 @@ const pages = {
     planos: Planos,
     pagamentoDoPlano: Pagamento,
     screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
+    registerBusisness: RegisterBusiness,
+    openBusines: OpenBusiness,
 };
 
 export type IPagesRegister = keyof typeof pages;
 
-export default function Register() {
+export default function RegisterWeb() {
     const navigate = useNavigate();
     const [page, setPage] = useState<IPagesRegister>("step1");
 
     const pageArray = Object.keys(pages) as IPagesRegister[];
     const CurrentPage = pages[page];
 
-    useEffect(() => {
-        loadSavedProgress();
+    // useEffect(() => {
+    //     loadSavedProgress();
         
-    }, []);
+    // }, []);
 
     useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -46,37 +50,37 @@ export default function Register() {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, [page]);
 
-    const loadSavedProgress = async () => {
-        try {
-            const savedProgress = await persistenceService.loadProgress();
+    // const loadSavedProgress = async () => {
+    //     try {
+    //         const savedProgress = await persistenceService.loadProgress();
 
-            if (savedProgress && persistenceService.isProgressRecent(savedProgress)) {
-                const store = useRegisterStore.getState();
-                if (savedProgress.formData.step1) {
-                    store.setFullName(savedProgress.formData.step1.fullName);
-                    store.setEmail(savedProgress.formData.step1.email);
-                    store.setPhoneNumber(savedProgress.formData.step1.phoneNumber);
-                    store.setCPF(savedProgress.formData.step1.cpf);
-                }
+    //         if (savedProgress && persistenceService.isProgressRecent(savedProgress)) {
+    //             const store = useRegisterStore.getState();
+    //             if (savedProgress.formData.step1) {
+    //                 store.setFullName(savedProgress.formData.step1.fullName);
+    //                 store.setEmail(savedProgress.formData.step1.email);
+    //                 store.setPhoneNumber(savedProgress.formData.step1.phoneNumber);
+    //                 store.setCPF(savedProgress.formData.step1.cpf);
+    //             }
 
-                if (savedProgress.formData.step2) {
-                    store.setAtividadeRegistro(savedProgress.formData.step2.atividadeRegistro);
-                }
+    //             if (savedProgress.formData.step2) {
+    //                 store.setAtividadeRegistro(savedProgress.formData.step2.atividadeRegistro);
+    //             }
 
-                if (savedProgress.formData.step3) {
-                    store.setEndereco(savedProgress.formData.step3);
-                }
+    //             if (savedProgress.formData.step3) {
+    //                 store.setEndereco(savedProgress.formData.step3);
+    //             }
 
-                if (savedProgress.formData.planos) {
-                    store.setPlano(savedProgress.formData.planos.planoSelecionado);
-                }
+    //             if (savedProgress.formData.planos) {
+    //                 store.setPlano(savedProgress.formData.planos.planoSelecionado);
+    //             }
 
-                setPage(savedProgress.currentPage as IPagesRegister);
-            }
-        } catch (error) {
-            console.error("Erro ao carregar progresso salvo:", error);
-        }
-    };
+    //             setPage(savedProgress.currentPage as IPagesRegister);
+    //         }
+    //     } catch (error) {
+    //         console.error("Erro ao carregar progresso salvo:", error);
+    //     }
+    // };
 
     const saveCurrentProgress = async () => {
         try {

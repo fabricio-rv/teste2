@@ -1,4 +1,4 @@
-import { IPagesRegister } from '@/pages/register/Resgister';
+import { IPagesRegister } from '@/pages/register/Register';
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { StripeCardElement, StripeCardElementOptions } from '@stripe/stripe-js';
 import { loadStripe } from '@stripe/stripe-js';

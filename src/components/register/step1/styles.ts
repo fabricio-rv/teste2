@@ -1,12 +1,10 @@
 import styled from "styled-components";
 
-// Use div ou img para componentes de imagem
 export const LogoLybber = styled.img`
    width: 150px;
    object-fit: contain;
 `;
 
-// Use div ou elementos de texto para Text
 export const Title = styled.h1`
    text-align: center;
    font-size: 18px;
@@ -17,7 +15,6 @@ export const Title = styled.h1`
    padding: 0;
 `;
 
-// Use div para View
 export const ContentBody = styled.div`
    margin-top: 10px;
    display: flex;
@@ -40,7 +37,6 @@ export const ContentFooter = styled.div`
    flex-direction: column;
 `;
 
-// Use button ou div com cursor pointer para TouchableOpacity
 export const ButtonSignUp = styled.button`
    display: flex;
    align-items: center;
@@ -55,19 +51,6 @@ export const ButtonSignUp = styled.button`
       opacity: 0.8;
    }
 `;
-
-// Ou se preferir usar div em vez de button:
-// export const ButtonSignUp = styled.div`
-//    display: flex;
-//    align-items: center;
-//    flex-direction: row;
-//    justify-content: center;
-//    cursor: pointer;
-//    
-//    &:hover {
-//       opacity: 0.8;
-//    }
-// `;
 
 export const TitleButtonSignUp1 = styled.span`
    font-size: 12px;

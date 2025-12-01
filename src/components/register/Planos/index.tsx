@@ -1,4 +1,4 @@
-import { IPagesRegister } from "../../../pages/register/Resgister";
+import { IPagesRegister } from "../../../pages/register/Register";
 
 import { useEffect, useState } from "react";
 import { IoIosCheckmark } from "react-icons/io";

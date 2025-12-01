@@ -1,7 +1,7 @@
-import { IPagesRegister } from "../../../pages/register/Resgister";
 import { useForm } from "react-hook-form";
 import lybber from "../../../assets/LogoLarge.png";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
+import { IPagesRegister } from "../../../pages/register/Register";
 import persistenceService from "../../../services/register/persistenceService";
 import useRegisterStore from "../../../store/registes";
 import * as S from "./styles";
