@@ -171,7 +171,7 @@ export default function InputSelect({
                 />
               )}
 
-              <div style={{ maxHeight: "300px", overflow: "auto" }}>
+              <div className="styled-scroll" style={{ maxHeight: "300px" }}>
                 {filteredData.map((item) => (
                   <DropdownItem
                     key={item.value}

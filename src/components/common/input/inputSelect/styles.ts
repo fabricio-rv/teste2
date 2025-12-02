@@ -100,8 +100,8 @@ export const ChevronIcon = styled.div<ChevronIconProps>`
 `;
 
 export const DropdownMenu = styled.div`
- position: fixed;
-   background-color: #FFFFFF;
+  position: fixed;
+  background-color: #FFFFFF;
   border: 1px solid #E0E0E0;
   border-radius: 8px;
   margin-top: 4px;
@@ -109,6 +109,29 @@ export const DropdownMenu = styled.div`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   font-family: var(--font-roboto, "Roboto", sans-serif);
+
+  /* scroll custom do padrão global */
+  & .styled-scroll {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  & .styled-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  & .styled-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  & .styled-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 6px;
+  }
+
+  & .styled-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
 `;
 
 export const DropdownItem = styled.div<DropdownItemProps>`

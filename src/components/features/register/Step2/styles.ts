@@ -40,11 +40,12 @@ export const CheckboxContainer = styled.div`
 `;
 
 export const TermsText = styled.span`
-  color: #FFFFFF;
+  color: #0f172a;
   font-size: 14px;
   flex: 1;
   flex-wrap: wrap;
   line-height: 1.4;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
 `;
 
 export const TermsLink = styled.span`
