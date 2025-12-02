@@ -32,6 +32,7 @@ export type AtividadesResponse = {
   mensagem: string;
   sucesso: boolean;
   atividades: AtividadeEmpresa[];
+  dados?: AtividadeEmpresa[];
   total: number;
 };
 

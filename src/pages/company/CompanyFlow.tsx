@@ -103,12 +103,13 @@ export default function CompanyFlow() {
     async (cnae?: string) => {
       try {
         setLoadingAtividades(true);
-        const response = await empresaService.buscarAtividades({ page: 1, limit: 20, cnae });
-        if (response.sucesso && "data" in response && response.data?.atividades) {
-          setAtividades(response.data.atividades);
-        } else {
-          toast.error("Não foi possível carregar atividades");
-        }
+      const response = await empresaService.buscarAtividades({ page: 1, limit: 20, cnae });
+      if (response.sucesso && "data" in response && response.data) {
+        const lista = response.data.dados ?? response.data.atividades ?? [];
+        setAtividades(lista);
+      } else {
+        toast.error("Não foi possível carregar atividades");
+      }
       } catch (error) {
         console.error(error);
         toast.error("Erro ao buscar atividades");
