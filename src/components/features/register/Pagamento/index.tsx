@@ -1,12 +1,12 @@
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import type { StripeCardElement, StripeCardElementOptions } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { Lock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Lock } from "lucide-react";
-import type { IPagesRegister } from "@/pages/register/Register";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { IPagesRegister } from "@/pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import { CheckoutCardService } from "../../../services/register/CheckoutCard";
 import persistenceService from "../../../services/register/persistenceService";

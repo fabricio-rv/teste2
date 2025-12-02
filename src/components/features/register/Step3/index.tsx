@@ -399,9 +399,9 @@ export default function Step3({ nextPage }: Step3Props) {
                 <SelectTrigger id="estado" className="bg-white text-foreground">
                   <SelectValue placeholder="Selecione seu estado" />
                 </SelectTrigger>
-                <SelectContent 
-                  position="popper" 
-                  side="bottom" 
+                <SelectContent
+                  position="popper"
+                  side="bottom"
                   sideOffset={4}
                   avoidCollisions={false}
                   collisionPadding={0}
@@ -441,9 +441,9 @@ export default function Step3({ nextPage }: Step3Props) {
                     placeholder={loadingCities ? "Carregando cidades..." : "Selecione sua cidade"}
                   />
                 </SelectTrigger>
-                <SelectContent 
-                  position="popper" 
-                  side="bottom" 
+                <SelectContent
+                  position="popper"
+                  side="bottom"
                   sideOffset={4}
                   avoidCollisions={false}
                   collisionPadding={0}

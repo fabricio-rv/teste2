@@ -195,7 +195,9 @@ export default function Planos({ nextPage }: PlanosProps) {
           </S.LogoContainer>
         </S.HeaderTop>
 
-        <S.Title style={{ color: '#FF0000', fontSize: '24px', fontWeight: 'bold' }}>Escolha seu plano!</S.Title>
+        <S.Title style={{ color: "#FF0000", fontSize: "24px", fontWeight: "bold" }}>
+          Escolha seu plano!
+        </S.Title>
       </S.ContentHeader>
 
       <S.ContentBody>
