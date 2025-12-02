@@ -19,30 +19,39 @@ export class EmpresaService {
   async cadastrarEmpresa(data: EmpresaCadastroPayload) {
     return this.httpClient.request<EmpresaCadastroResponse>({
       method: "post",
-      version: "v1",
-      url: "/empresa/cadastrar_empresa",
+      version: "",
+      url: "/v1/empresa/cadastrar_empresa",
       data: data as unknown as Record<string, unknown>,
-      headers: this.authHeaders,
+      headers: {
+        Accept: "application/json",
+        ...this.authHeaders,
+      },
     });
   }
 
   async buscarAtividades(params: { page?: number; limit?: number; cnae?: string } = {}) {
     return this.httpClient.request<AtividadesResponse>({
       method: "get",
-      version: "v1",
-      url: "/Buscas/atividades",
+      version: "",
+      url: "/v1/Buscas/atividades",
       params: params as Record<string, unknown>,
-      headers: this.authHeaders,
+      headers: {
+        Accept: "application/json",
+        ...this.authHeaders,
+      },
     });
   }
 
   async enviarDocumentos(docs: DocumentoEmpresa[]) {
     return this.httpClient.request<EmpresaCadastroResponse>({
       method: "post",
-      version: "v1",
-      url: "/empresa/enviardocumentos_empresa",
+      version: "",
+      url: "/v1/empresa/enviardocumentos_empresa",
       data: docs as unknown as Record<string, unknown>,
-      headers: this.authHeaders,
+      headers: {
+        Accept: "application/json",
+        ...this.authHeaders,
+      },
     });
   }
 }

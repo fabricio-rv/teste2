@@ -24,8 +24,6 @@ export default function ScreenChangePasswordFirstAccess({
   nextPage,
 }: ScreenChangePasswordFirstAccessProps) {
   const [loading, setLoading] = useState(false);
-  const store = useRegisterStore.getState();
-  const dados = store.getDadosCompletos();
   const screenChangePasswordFirstAccessService = new ScreenChangePasswordFirstAccessService(
     httpClientInstance,
   );
@@ -174,9 +172,8 @@ export default function ScreenChangePasswordFirstAccess({
       }
 
       const validarUsuario = await screenChangePasswordFirstAccessService.exec({
-        email: dados.email,
-        senhaTemporaria: data.currentPassword,
-        novaSenha: data.newPassword,
+        senhaAtual: data.currentPassword,
+        senha: data.newPassword,
       });
 
       if (validarUsuario.sucesso) {

@@ -1,16 +1,27 @@
-import { Building2, Repeat2, Sparkles } from "lucide-react";
+import { Building2, LogOut, Repeat2, Sparkles } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSessionStore } from "@/store/session";
 
 export default function ActivationPendingStatus() {
+  const clearSession = useSessionStore((s) => s.clearSession);
+  const navigate = useNavigate();
+
   useEffect(() => {
     toast.info("Sua conta ainda não está ativa. Complete o cadastro para continuar.", {
       duration: 4000,
     });
   }, []);
+
+  const handleLogout = () => {
+    clearSession();
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
+    navigate("/login");
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -51,6 +62,9 @@ export default function ActivationPendingStatus() {
                 <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte
                 </Link>
+              </Button>
+              <Button variant="ghost" className="w-full sm:w-auto gap-2" onClick={handleLogout}>
+                <LogOut className="h-4 w-4" /> Sair
               </Button>
             </div>
           </CardContent>

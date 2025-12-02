@@ -59,12 +59,14 @@ class AxiosAdapter implements HttpClient {
   async request<ResponseSuccess>(config: IUseApiConfig): Promise<ResponseApi<ResponseSuccess>> {
     try {
       const version = config.version ?? "v1";
+      const base = API_URL?.replace(/\/+$/, "") || "";
+      const versionPath = version ? `/${version.replace(/^\/+/, "")}` : "";
+      const urlPath = config.url?.startsWith("/") ? config.url : `/${config.url ?? ""}`;
 
-      // Prepara a configuração completa da requisição
       const requestConfig = {
         method: config.method || "get",
-        url: config.url,
-        baseURL: `${API_URL}/${version}`,
+        url: urlPath,
+        baseURL: `${base}${versionPath}`,
         params: config.params,
         data: config.data,
         headers: config.headers || {},
