@@ -246,13 +246,14 @@ export default function CompanyFlow() {
                     setValue("atividadeServico", atividade?.servico ?? "");
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder={loadingAtividades ? "Carregando..." : "Selecione"} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-h-[320px] w-[640px]">
                     {atividades.map((a) => (
                       <SelectItem key={a.codigo} value={a.codigo}>
-                        {a.codigo} · {a.descricao}
+                        <span className="font-medium">{a.codigo}</span>
+                        <span className="ml-2 text-muted-foreground">{a.descricao}</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
