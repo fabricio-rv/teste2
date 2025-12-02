@@ -1,10 +1,10 @@
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 
 export const Title = styled.h1`
    text-align: center;
    font-size: 18px;
    margin-top: 20px;
-   color: #FFFFFF;
+   color: #1f2937;
    font-family: "Montserrat_700Bold", sans-serif;
 `;
 
@@ -24,24 +24,17 @@ export const Container = styled.div`
 `;
 
 export const ContentBody = styled.div<{ onlyGap?: boolean }>`
-   align-items: center;
-   height: 65%;
-   display: flex;
-   flex-direction: column;
-   ${({ onlyGap }) => {
-     if (onlyGap) return;
-
-     return css`
-         justify-content: center;
-      `;
-   }}
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  align-items: stretch;
 `;
 
 export const ContentFooter = styled.div`
-   padding-top: 36px;
-   height: 10%;
-   justify-content: flex-end;
-   display: flex;
+  padding-top: 16px;
+  justify-content: flex-end;
+  display: flex;
 `;
 
 export const IconToGoBack = styled.button`
@@ -172,4 +165,13 @@ export const LogoContainer = styled.div`
 export const LogoLybber = styled.img`
   width: 150px;
   height: auto;
+`;
+
+export const PaymentWrapper = styled.div`
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 `;

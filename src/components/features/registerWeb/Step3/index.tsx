@@ -1,11 +1,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type React from "react";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import lybber from "@/assets/LogoLarge.png";
+import { Input as ShadcnInput } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
-import InputSelect from "../../../components/input/inputSelect";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import {
   type City,
@@ -16,7 +24,6 @@ import { SearchAddressService } from "../../../services/register/searchAddressSe
 import registerStore from "../../../store/registes";
 import { estadosDoBrasil } from "../../../utils/consts";
 import { maskZipCode } from "../../../utils/format/zipCode";
-import Input from "../../input/inputText";
 import { type Step3FormData, step3Schema } from "../Step3/schemas";
 import * as S from "./styles";
 
@@ -26,13 +33,14 @@ interface Step3Props {
 }
 
 export default function Step3({ nextPage }: Step3Props) {
-  const searchAddressService = new SearchAddressService(httpClientInstance);
-  const listMunicipiosProlaboreService = new ListMunicipiosProlaboreService();
-  const [loading, setLoading] = useState(false);
+  const searchAddressService = useMemo(() => new SearchAddressService(httpClientInstance), []);
+  const listMunicipiosProlaboreService = useMemo(() => new ListMunicipiosProlaboreService(), []);
+  const [, setLoading] = useState(false);
   const [loadingCities, setLoadingCities] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
   const [numeroResidencia, setNumeroResidencia] = useState("");
   const { endereco, setEndereco, getDadosCompletos } = registerStore();
+  const saveTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const {
     control,
@@ -129,6 +137,8 @@ export default function Step3({ nextPage }: Step3Props) {
         numero: numeroResidencia || formData.endereco.numero,
       };
 
+      setEndereco(step3Data);
+
       const currentProgress = (await persistenceService.loadProgress()) || {
         currentPage: "step3",
         formData: {},
@@ -148,7 +158,14 @@ export default function Step3({ nextPage }: Step3Props) {
     } catch (error) {
       console.error("Erro ao salvar dados do Step3:", error);
     }
-  }, [getDadosCompletos, getValues, numeroResidencia]);
+  }, [getDadosCompletos, getValues, numeroResidencia, setEndereco]);
+
+  const queueSave = useCallback(() => {
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    saveTimeout.current = setTimeout(() => {
+      void saveCurrentData();
+    }, 250);
+  }, [saveCurrentData]);
 
   useEffect(() => {
     loadSavedData();
@@ -165,10 +182,17 @@ export default function Step3({ nextPage }: Step3Props) {
 
   useEffect(() => {
     const subscription = watch(() => {
-      saveCurrentData();
+      queueSave();
     });
     return () => subscription.unsubscribe();
-  }, [watch, saveCurrentData]);
+  }, [watch, queueSave]);
+
+  useEffect(
+    () => () => {
+      if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    },
+    [],
+  );
 
   const handleChangeCep = async (inputValue: string) => {
     const numericValue = inputValue.replace(/[^0-9]/g, "");
@@ -220,8 +244,7 @@ export default function Step3({ nextPage }: Step3Props) {
           cep: numericValue,
           numero: numeroResidencia,
         });
-
-        setTimeout(saveCurrentData, 200);
+        queueSave();
       } catch (error) {
         setError("cep", { message: error instanceof Error ? error.message : "Erro ao buscar CEP" });
         console.error(error);
@@ -269,7 +292,7 @@ export default function Step3({ nextPage }: Step3Props) {
 
   const handleNumeroChange = (text: string) => {
     setNumeroResidencia(text);
-    setTimeout(saveCurrentData, 100);
+    queueSave();
   };
 
   const updateStoreOnChange = () => {
@@ -279,6 +302,7 @@ export default function Step3({ nextPage }: Step3Props) {
       cep: currentValues.cep ? currentValues.cep.replace(/[^0-9]/g, "") : "",
       numero: numeroResidencia,
     });
+    queueSave();
   };
 
   const cityOptions = cities.map((city) => ({
@@ -303,9 +327,8 @@ export default function Step3({ nextPage }: Step3Props) {
       numero: "",
     });
 
-    saveCurrentData().then(() => {
-      nextPage("step2");
-    });
+    queueSave();
+    nextPage("planos");
   };
 
   const onSubmit = () => {
@@ -318,26 +341,15 @@ export default function Step3({ nextPage }: Step3Props) {
 
       setEndereco(enderecoCompleto);
 
-      saveCurrentData().then(() => {
-        nextPage("step2");
-      });
+      queueSave();
+      nextPage("planos");
     })();
-  };
-
-  const onSubmitToGoBack = () => {
-    saveCurrentData().then(() => {
-      nextPage("step1");
-    });
   };
 
   return (
     <>
       <S.ContentHeader>
         <S.HeaderTop>
-          <S.LogoToGoBack onClick={onSubmitToGoBack}>
-            <S.BackArrow>‹</S.BackArrow>
-          </S.LogoToGoBack>
-
           <S.LogoContainer>
             <S.LogoLybber src={lybber} alt="Lybber" />
           </S.LogoContainer>
@@ -346,74 +358,172 @@ export default function Step3({ nextPage }: Step3Props) {
         <S.Title>Mais alguns dados e finalizamos!</S.Title>
       </S.ContentHeader>
 
-      <S.ContentBody>
-        <Input
-          label="CEP (opcional)"
-          fieldName="cep"
+      <S.ContentBody className="space-y-4">
+        <Controller
+          name="cep"
           control={control}
-          mask="zipCode"
-          onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            const numericText = e.target.value.replace(/[^0-9]/g, "");
-            handleChangeCep(numericText);
-          }}
-          onBlur={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            const cepValue = e.target.value?.replace(/[^0-9]/g, "") || "";
-            if (cepValue.length > 0 && cepValue.length !== 8) {
-              setError("cep", { message: "CEP deve conter 8 dígitos" });
-            }
-          }}
-          isLoading={loading}
-          error={errors.cep?.message}
-          placeholder="00000-000"
+          render={({ field }) => (
+            <div className="space-y-2">
+              <Label htmlFor="cep" className="text-white">
+                CEP (opcional)
+              </Label>
+              <ShadcnInput
+                id="cep"
+                placeholder="00000-000"
+                value={field.value || ""}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  const numericText = e.target.value.replace(/[^0-9]/g, "");
+                  field.onChange(maskZipCode(numericText));
+                  handleChangeCep(numericText);
+                  queueSave();
+                }}
+                onBlur={(e) => {
+                  const cepValue = e.target.value?.replace(/[^0-9]/g, "") || "";
+                  if (cepValue.length > 0 && cepValue.length !== 8) {
+                    setError("cep", { message: "CEP deve conter 8 dígitos" });
+                  }
+                  queueSave();
+                }}
+              />
+              {errors.cep?.message && <p className="text-sm text-red-200">{errors.cep.message}</p>}
+            </div>
+          )}
         />
 
-        <InputSelect
-          label="Estado (opcional)"
-          fieldName="estado"
-          data={estadosDoBrasil}
+        <Controller
+          name="estado"
           control={control}
-          error={errors.estado?.message}
-          placeholder="Selecione seu estado"
-          onChange={updateStoreOnChange}
+          render={({ field }) => (
+            <div className="space-y-2">
+              <Label htmlFor="estado" className="text-white">
+                Estado (opcional)
+              </Label>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  updateStoreOnChange();
+                  queueSave();
+                }}
+              >
+                <SelectTrigger id="estado" className="bg-white text-foreground">
+                  <SelectValue placeholder="Selecione seu estado" />
+                </SelectTrigger>
+                <SelectContent>
+                  {estadosDoBrasil.map((estado) => (
+                    <SelectItem key={estado.value} value={estado.value}>
+                      {estado.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.estado?.message && (
+                <p className="text-sm text-red-200">{errors.estado.message}</p>
+              )}
+            </div>
+          )}
         />
 
-        <InputSelect
-          label="Cidade (opcional)"
-          fieldName="cidade"
-          data={cityOptions}
+        <Controller
+          name="cidade"
           control={control}
-          error={errors.cidade?.message}
-          placeholder={loadingCities ? "Carregando cidades..." : "Selecione sua cidade"}
-          onChange={updateStoreOnChange}
+          render={({ field }) => (
+            <div className="space-y-2">
+              <Label htmlFor="cidade" className="text-white">
+                Cidade (opcional)
+              </Label>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  updateStoreOnChange();
+                  queueSave();
+                }}
+                disabled={loadingCities || cityOptions.length === 0}
+              >
+                <SelectTrigger id="cidade" className="bg-white text-foreground">
+                  <SelectValue
+                    placeholder={loadingCities ? "Carregando cidades..." : "Selecione sua cidade"}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {cityOptions.map((city) => (
+                    <SelectItem key={city.value} value={city.value}>
+                      {city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.cidade?.message && (
+                <p className="text-sm text-red-200">{errors.cidade.message}</p>
+              )}
+            </div>
+          )}
         />
 
-        <Input
-          label="Bairro (opcional)"
-          fieldName="bairro"
+        <Controller
+          name="bairro"
           control={control}
-          error={errors.bairro?.message}
-          placeholder="Digite o bairro"
-          onChange={updateStoreOnChange}
+          render={({ field }) => (
+            <div className="space-y-2">
+              <Label htmlFor="bairro" className="text-white">
+                Bairro (opcional)
+              </Label>
+              <ShadcnInput
+                id="bairro"
+                placeholder="Digite o bairro"
+                value={field.value || ""}
+                onChange={(e) => {
+                  field.onChange(e.target.value);
+                  updateStoreOnChange();
+                  queueSave();
+                }}
+              />
+              {errors.bairro?.message && (
+                <p className="text-sm text-red-200">{errors.bairro.message}</p>
+              )}
+            </div>
+          )}
         />
 
-        <Input
-          label="Logradouro (opcional)"
-          fieldName="logradouro"
+        <Controller
+          name="logradouro"
           control={control}
-          error={errors.logradouro?.message}
-          placeholder="Nome da rua/avenida"
-          onChange={updateStoreOnChange}
+          render={({ field }) => (
+            <div className="space-y-2">
+              <Label htmlFor="logradouro" className="text-white">
+                Logradouro (opcional)
+              </Label>
+              <ShadcnInput
+                id="logradouro"
+                placeholder="Nome da rua/avenida"
+                value={field.value || ""}
+                onChange={(e) => {
+                  field.onChange(e.target.value);
+                  updateStoreOnChange();
+                  queueSave();
+                }}
+              />
+              {errors.logradouro?.message && (
+                <p className="text-sm text-red-200">{errors.logradouro.message}</p>
+              )}
+            </div>
+          )}
         />
 
-        <S.InputGroup>
-          <S.Label>Número da residência (opcional)</S.Label>
-          <S.Input
+        <div className="space-y-2">
+          <Label htmlFor="numero" className="text-white">
+            Número da residência (opcional)
+          </Label>
+          <ShadcnInput
+            id="numero"
             type="text"
             value={numeroResidencia}
-            onChange={(e) => handleNumeroChange(e.target.value)}
             placeholder="N° da residência"
+            onChange={(e) => handleNumeroChange(e.target.value)}
+            className="bg-white text-foreground"
           />
-        </S.InputGroup>
+        </div>
       </S.ContentBody>
 
       <S.ContentFooter>

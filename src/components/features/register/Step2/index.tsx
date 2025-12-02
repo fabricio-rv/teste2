@@ -86,25 +86,14 @@ export default function Step2({ nextPage }: StepTwoProps) {
   const onSubmit = handleSubmit((validData) => {
     const atividadeString = String(validData.atividadeRegistro);
     setAtividadeRegistro(atividadeString);
-    nextPage(validData.atividadeRegistro === 13 ? "atividadeNaoRealizada" : "planos");
+    nextPage(validData.atividadeRegistro === 13 ? "atividadeNaoRealizada" : "step3");
   });
-
-  function onSubmitToGoBack() {
-    nextPage("step1");
-  }
-
-  function onSubmitToGoBackTermo() {
-    setMostrarTermos(false);
-  }
 
   if (mostrarTermos) {
     return (
       <S.TermosFullScreen>
         <S.TermosHeader>
           <S.HeaderTopTermo>
-            <S.LogoToGoBackTermo onClick={onSubmitToGoBackTermo}>
-              <S.BackArrowTermo>‹</S.BackArrowTermo>
-            </S.LogoToGoBackTermo>
             <S.TermosTitle>Política de Privacidade</S.TermosTitle>
           </S.HeaderTopTermo>
         </S.TermosHeader>
@@ -663,11 +652,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
   return (
     <>
       <S.ContentHeader>
-        <S.HeaderTop>
-          <S.LogoToGoBack onClick={onSubmitToGoBack}>
-            <S.BackArrow>‹</S.BackArrow>
-          </S.LogoToGoBack>
-        </S.HeaderTop>
+        <S.HeaderTop />
 
         <S.Title>Fale mais sobre você!</S.Title>
       </S.ContentHeader>

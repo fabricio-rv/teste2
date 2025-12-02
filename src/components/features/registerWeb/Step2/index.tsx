@@ -171,7 +171,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
           enviarDadosParaServidor();
           nextPage("atividadeNaoRealizada");
         } else {
-          nextPage("planos");
+          nextPage("step3");
         }
       });
     })();

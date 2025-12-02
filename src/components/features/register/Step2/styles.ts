@@ -243,44 +243,15 @@ export const HeaderTopTermo = styled.div`
   position: relative;
 `;
 
-export const LogoToGoBack = styled.button`
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  position: absolute;
-`;
+export const LogoToGoBack = styled.div``;
 
-export const LogoToGoBackTermo = styled.button`
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  position: absolute;
-  left: 40%;
-  top: 40%;
-  transform: translateY(-50%);
-`;
+export const LogoToGoBackTermo = styled.div``;
 
 export const BackArrow = styled.span`
-  font-size: 50px;
-  color: #ffffff;
-  font-weight: bold;
+  font-size: 24px;
+  color: #64748b;
+  font-weight: 600;
   line-height: 1;
-  
-  &:hover {
-    opacity: 0.8;
-  }
 `;
 
 export const BackArrowTermo = styled.span`
@@ -308,9 +279,9 @@ export const LogoLybber = styled.img`
 export const Title = styled.h1`
   text-align: center;
   font-size: 18px;
-  color: #ffffff;
-  font-family: "Montserrat", sans-serif;
-  font-weight: 600;
+  color: #0f172a;
+  font-family: "Montserrat_700Bold", sans-serif;
+  font-weight: 700;
   margin: 0;
   padding: 0 20px;
 `;

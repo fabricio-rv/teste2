@@ -6,13 +6,15 @@ export const LogoLybber = styled.img`
 `;
 
 export const Title = styled.h1`
-   text-align: center;
-   font-size: 18px;
-   margin-top: 20px;
-   color: #FFFFFF;
-   font-family: "Montserrat_700Bold";
-   margin: 0;
-   padding: 0;
+  text-align: center;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: #334155;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 4px 0 0;
+  padding: 0 10px;
 `;
 
 export const ContentBody = styled.div`
@@ -88,13 +90,13 @@ export const LogoContainer = styled.div`
 `;
 
 export const ContentHeader = styled.div`
-   width: 100%;
-   height: 25%;
-   display: columns;
-   align-items: center;
-   justify-content: center;
-   margin-bottom: 10px;
-   position: relative;
+  width: 100%;
+  height: 25%;
+  display: columns;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  position: relative;
 `;
 
 export const IconToGoBack = styled.button`
@@ -102,12 +104,16 @@ export const IconToGoBack = styled.button`
   left: 16px;
   top: 16px;
   z-index: 1;
-  margin-bottom: 20px;
   background: none;
   border: none;
   cursor: pointer;
-  
+  color: #64748b;
+  padding: 3px;
+  border-radius: 9999px;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+
   &:hover {
-     opacity: 0.8;
+    background-color: rgba(100, 116, 139, 0.08);
+    transform: translateX(-1px);
   }
 `;

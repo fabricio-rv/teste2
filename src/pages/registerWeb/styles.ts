@@ -5,15 +5,18 @@ export const FullScreen = styled.div<{ backgroundColor: string; type?: string }>
   min-height: 100vh;
   background-color: "#000000";
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0;
+  margin: 0;
 `;
 
 export const Container = styled.div`
   width: 100%;
-  max-width: 400px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: 20px;
+  box-sizing: border-box;
 `;

@@ -64,101 +64,86 @@ export const IconToGoBack = styled.button`
 
 export const PlansContainer = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 30px;
+  flex-wrap: wrap;
+  gap: 16px;
   width: 100%;
-  max-width: 1600px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 12px 12px;
   align-items: stretch;
   justify-content: center;
 
-  @media (max-width: 1200px) {
-    max-width: 1000px;
-    gap: 25px;
+  @media (max-width: 1100px) {
+    gap: 14px;
   }
 
-  @media (max-width: 1024px) {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-    max-width: 800px;
-  }
-
-  @media (max-width: 768px) {
+  @media (max-width: 720px) {
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    padding: 0 16px;
-    max-width: 500px;
+    padding: 0 10px 10px;
   }
 `;
 
 export const PlanCard = styled.div<{ selected?: boolean }>`
-  border: 2px solid ${({ selected }) => (selected ? "#63c733" : "#4F4F4F")};
-  border-radius: 16px;
-  padding: 5px 30px;
-  background-color: #FFFFFF;
+  border: 1px solid ${({ selected }) => (selected ? "#22c55e" : "#e5e7eb")};
+  border-radius: 18px;
+  padding: 20px 16px;
+  background-color: ${({ selected }) => (selected ? "#f8fff7" : "#ffffff")};
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 450px;
-  min-height: 650px;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  max-width: 280px;
+  min-height: 460px;
+  transition: all 0.25s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
   position: relative;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
-    border-color: ${({ selected }) => (selected ? "#63c733" : "#666666")};
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+    border-color: ${({ selected }) => (selected ? "#16a34a" : "#cbd5e1")};
   }
 
   @media (max-width: 1200px) {
-    max-width: 380px;
-    min-height: 620px;
-    padding: 30px 25px;
+    padding: 20px 16px;
   }
 
   @media (max-width: 1024px) {
-    max-width: 350px;
-    min-height: 600px;
-    padding: 28px 22px;
+    padding: 20px 16px;
   }
 
   @media (max-width: 768px) {
     max-width: 100%;
-    min-height: auto;
-    padding: 25px 20px;
+    padding: 18px 14px;
     margin: 0 auto;
   }
 `;
 
 export const PlanHeader = styled.div`
-  margin-bottom: 28px;
+  margin-bottom: 20px;
   text-align: center;
 `;
 
 export const PlanTitle = styled.span`
-  font-size: 26px;
-  font-weight: bold;
-  color: #111827;
-  font-family: "Montserrat_700Bold";
-  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  font-family: "Montserrat", sans-serif;
+  margin-bottom: 6px;
   display: block;
 `;
 
 export const PlanSubtitle = styled.span`
-  font-size: 16px;
-  color: #4b5563;
-  font-family: "Montserrat_400Regular";
+  font-size: 14px;
+  color: #475569;
+  font-family: "Montserrat", sans-serif;
   display: block;
   line-height: 1.5;
 `;
 
 export const PlanPrice = styled.div`
-  margin-bottom: 32px;
+  margin-bottom: 22px;
   text-align: center;
 `;
 
@@ -175,29 +160,29 @@ export const PriceContainer = styled.div`
   flex-direction: row;
   align-items: flex-end;
   justify-content: center;
-  gap: 8px;
-  margin-top: 5px;
+  gap: 6px;
+  margin-top: 4px;
 `;
 
 export const PlanPriceValue = styled.span`
-  font-size: 42px;
-  font-weight: bold;
-  color: #111827;
-  font-family: "Montserrat_700Bold";
+  font-size: 32px;
+  font-weight: 700;
+  color: #0f172a;
+  font-family: "Montserrat", sans-serif;
 `;
 
 export const PlanPriceMonth = styled.span`
-  font-size: 18px;
+  font-size: 14px;
   color: #6b7280;
-  margin-bottom: 8px;
-  font-family: "Montserrat_400Regular";
+  margin-bottom: 6px;
+  font-family: "Montserrat", sans-serif;
 `;
 
 export const PlanFeatures = styled.div`
-  margin: 10px 0;
+  margin: 6px 0 14px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
   flex: 1;
 `;
 
@@ -205,22 +190,23 @@ export const FeatureItem = styled.div`
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 `;
 
 export const FeatureText = styled.span`
-  font-size: 16px;
+  font-size: 14px;
   flex: 1;
-  color: #374151;
-  font-family: "Montserrat_400Regular";
-  line-height: 1.5;
+  color: #1f2937;
+  font-family: "Montserrat", sans-serif;
+  line-height: 1.45;
 `;
 
 export const SelectButton = styled.button<{ selected?: boolean }>`
-  background-color: ${({ selected }) => (selected ? "#63c733" : "#4F4F4F")};
-  padding: 20px 24px;
-  border: none;
-  border-radius: 12px;
+  background-color: ${({ selected }) => (selected ? "#22c55e" : "transparent")};
+  color: ${({ selected }) => (selected ? "#ffffff" : "#22c55e")};
+  border: 1.5px solid #22c55e;
+  padding: 14px 18px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,11 +214,12 @@ export const SelectButton = styled.button<{ selected?: boolean }>`
   cursor: pointer;
   width: 100%;
   transition: all 0.3s ease;
-  font-family: "Montserrat_700Bold";
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
   
   &:hover {
-    background-color: ${({ selected }) => (selected ? "#5ab32f" : "#424242")};
-    transform: translateY(-2px);
+    background-color: ${({ selected }) => (selected ? "#16a34a" : "rgba(34, 197, 94, 0.08)")};
+    transform: translateY(-1px);
   }
   
   &:disabled {
@@ -243,10 +230,10 @@ export const SelectButton = styled.button<{ selected?: boolean }>`
 `;
 
 export const ButtonText = styled.span`
-  color: white;
-  font-size: 18px;
-  font-family: "Montserrat_700Bold";
-  font-weight: bold;
+  color: inherit;
+  font-size: 15px;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
 `;
 
 export const ContentHeader = styled.div`
@@ -265,29 +252,7 @@ export const HeaderTop = styled.div`
   margin-bottom: 24px;
 `;
 
-export const LogoToGoBack = styled.button`
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  position: absolute;
-`;
-
-export const BackArrow = styled.span`
-  font-size: 50px;
-  color: #ffffff;
-  font-weight: bold;
-  line-height: 1;
-  
-  &:hover {
-    opacity: 0.8;
-  }
-`;
+export const LogoToGoBack = styled.div``;
 
 export const LogoContainer = styled.div`
   display: flex;

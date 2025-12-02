@@ -24,22 +24,12 @@ export const HeaderTop = styled.div`
   margin-bottom: 24px;
 `;
 
-export const LogoToGoBack = styled.button`
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-`;
+export const LogoToGoBack = styled.div``;
 
 export const BackArrow = styled.span`
-  font-size: 50px;
-  color: #ffffff;
-  font-weight: bold;
+  font-size: 24px;
+  color: #64748b;
+  font-weight: 600;
   line-height: 1;
   
   &:hover {
@@ -61,12 +51,12 @@ export const LogoLybber = styled.img`
 
 export const Title = styled.h1`
   text-align: center;
-  font-size: 18px;
-  color: #ffffff;
+  font-size: 16.5px;
+  color: #334155;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   margin: 0;
-  padding: 0 20px;
+  padding: 0 16px;
 `;
 
 export const ContentBody = styled.div`

@@ -65,11 +65,12 @@ export const IconToGoBack = styled.button`
 export const PlansContainer = styled.div`
   display: flex;
   flex-direction: row;
+  flex-wrap: nowrap;
   gap: 30px;
   width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 20px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   align-items: stretch;
   justify-content: center;
 
@@ -87,6 +88,7 @@ export const PlansContainer = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 20px;
     padding: 0 16px;
@@ -102,9 +104,9 @@ export const PlanCard = styled.div<{ selected?: boolean }>`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 450px;
+  width: 450px;
   min-height: 650px;
+  flex-shrink: 0;
   transition: all 0.3s ease;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
   position: relative;
@@ -116,18 +118,19 @@ export const PlanCard = styled.div<{ selected?: boolean }>`
   }
 
   @media (max-width: 1200px) {
-    max-width: 380px;
+    width: 380px;
     min-height: 620px;
     padding: 30px 25px;
   }
 
   @media (max-width: 1024px) {
-    max-width: 350px;
+    width: 350px;
     min-height: 600px;
     padding: 28px 22px;
   }
 
   @media (max-width: 768px) {
+    width: 100%;
     max-width: 100%;
     min-height: auto;
     padding: 25px 20px;

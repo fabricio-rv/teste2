@@ -16,15 +16,15 @@ import useRegisterStore from "../../store/registes";
 import * as S from "./styles";
 
 const pages = {
-  step1: Step1,
-  step3: Step3,
-  step2: Step2,
-  atividadeNaoRealizada: AtividadeNaoRealizada,
-  planos: Planos,
-  pagamentoDoPlano: Pagamento,
-  screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
   registerBusisness: RegisterBusiness,
   openBusines: OpenBusiness,
+  step1: Step1,
+  step2: Step2,
+  step3: Step3,
+  planos: Planos,
+  pagamentoDoPlano: Pagamento,
+  atividadeNaoRealizada: AtividadeNaoRealizada,
+  screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
   //trocaDeContador: TrocaDeContador
 };
 

@@ -484,14 +484,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   }
 
   return (
-    <div
-      style={{
-        height: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-      }}
-    >
+    <S.PaymentWrapper>
       {paymentStatus === "processing" && (
         <div
           style={{
@@ -519,7 +512,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         <S.Title>Dados de pagamento!</S.Title>
       </S.ContentHeader>
 
-      <S.ContentBody onlyGap>
+      <S.ContentBody>
         <AlertBox
           type="warning"
           message={`O plano escolhido foi o ${dadosPlano?.nome} no valor de R$ ${dadosPlano?.preco},00`}
@@ -639,11 +632,18 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
             title={isLoading ? "Processando..." : `Pagar R$ ${dadosPlano?.preco},00`}
             onPress={() => handleProcessPayment()}
             disabled={isLoading || !stripe}
-            style={{ marginBottom: 20, marginTop: 50 }}
+            style={{
+              marginBottom: 12,
+              marginTop: 12,
+              width: "100%",
+              fontFamily: "Montserrat, sans-serif",
+              fontWeight: 700,
+              fontSize: 15,
+            }}
           />
         </S.ContentFooter>
       )}
-    </div>
+    </S.PaymentWrapper>
   );
 }
 

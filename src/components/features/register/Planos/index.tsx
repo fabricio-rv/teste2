@@ -167,12 +167,6 @@ export default function Planos({ nextPage }: PlanosProps) {
     }
   }
 
-  function onSubmitToGoBack() {
-    saveCurrentData().then(() => {
-      nextPage("step2");
-    });
-  }
-
   const formatCurrency = (value: number) => {
     return value.toLocaleString("pt-BR", {
       style: "currency",
@@ -184,12 +178,7 @@ export default function Planos({ nextPage }: PlanosProps) {
   return (
     <>
       <S.ContentHeader>
-        <S.HeaderTop>
-          <S.LogoToGoBack onClick={onSubmitToGoBack}>
-            <S.BackArrow>‹</S.BackArrow>
-          </S.LogoToGoBack>
-        </S.HeaderTop>
-
+        <S.HeaderTop />
         <S.Title>Escolha seu plano!</S.Title>
       </S.ContentHeader>
 

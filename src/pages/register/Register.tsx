@@ -18,11 +18,11 @@ import useRegisterStore from "../../store/registes";
 
 const pages = {
   step1: Step1,
-  step3: Step3,
   step2: Step2,
-  atividadeNaoRealizada: AtividadeNaoRealizada,
+  step3: Step3,
   planos: Planos,
   pagamentoDoPlano: Pagamento,
+  atividadeNaoRealizada: AtividadeNaoRealizada,
   screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
 };
 
@@ -211,8 +211,8 @@ export default function Register() {
           </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-          <Card className="shadow-sm">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card className="shadow-sm h-full">
             <CardContent className="p-6">
               <CurrentPage
                 nextPage={nextPage}
@@ -221,7 +221,7 @@ export default function Register() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm bg-card/60">
+          <Card className="shadow-sm h-full bg-card/60">
             <CardHeader>
               <CardTitle className="text-2xl text-primary">Boas-vindas!</CardTitle>
               <CardDescription className="text-base text-foreground">
