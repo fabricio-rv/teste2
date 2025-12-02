@@ -90,7 +90,7 @@ export default function Step2({ nextPage }: StepTwoProps) {
   });
 
   function onSubmitToGoBack() {
-    nextPage("step3");
+    nextPage("step1");
   }
 
   function onSubmitToGoBackTermo() {
