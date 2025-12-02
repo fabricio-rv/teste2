@@ -27,7 +27,7 @@ export const Title = styled.h1`
    font-size: 18px;
    margin-top: 14px;
    margin-bottom: -5px;
-   color: #FFFFFF;
+   color: #0f172a;
    font-family: "Montserrat", sans-serif;
    font-weight: 700;
 `;
@@ -80,13 +80,13 @@ export const Subtitle = styled.h2`
    text-align: center;
    font-size: 12px;
    margin-top: 12px;
-   color: #FFFFFF;
+   color: #0f172a;
    font-family: "Montserrat", sans-serif;
    font-weight: 700;
 `;
 
 export const CentralizedText = styled.p`
-  color: #FFFFFF;
+  color: #0f172a;
   font-size: 16px;
   text-align: left;
   margin-top: 24px;
