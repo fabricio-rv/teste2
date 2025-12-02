@@ -5,7 +5,8 @@ export const Title = styled.h1`
    font-size: 18px;
    margin-top: 20px;
    color: #1f2937;
-   font-family: "Montserrat_700Bold", sans-serif;
+   font-family: "Montserrat", sans-serif;
+   font-weight: 600;
 `;
 
 export const Subtitle = styled.h2`
@@ -13,7 +14,8 @@ export const Subtitle = styled.h2`
    font-size: 18px;
    margin-top: 12px;
    color: #FFFFFF;
-   font-family: "Montserrat_700Bold", sans-serif;
+   font-family: "Montserrat", sans-serif;
+   font-weight: 600;
 `;
 
 export const Container = styled.div`
@@ -29,6 +31,7 @@ export const ContentBody = styled.div<{ onlyGap?: boolean }>`
   gap: 18px;
   width: 100%;
   align-items: stretch;
+  font-family: "Montserrat", sans-serif;
 `;
 
 export const ContentFooter = styled.div`
@@ -72,7 +75,8 @@ export const PixContainer = styled.div`
 export const PixTitle = styled.h3`
   color: "#000000";
   font-size: 14px;
-  font-family: "Montserrat_700Bold", sans-serif;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
   margin-bottom: 15px;
 `;
 
@@ -85,7 +89,8 @@ export const QrCodeContainer = styled.div`
 export const ChavePixText = styled.span`
   color: "#000000";
   font-size: 12px;
-  font-family: "Montserrat_400Regular", sans-serif;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 400;
   flex-shrink: 1;
 `;
 
@@ -103,7 +108,8 @@ export const PixInstructionText = styled.p`
   color: "#000000";
   margin-bottom: 10px;
   font-size: 12px;
-  font-family: "Montserrat_400Regular", sans-serif;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 400;
   text-align: center;
 `;
 
@@ -174,4 +180,5 @@ export const PaymentWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 18px;
+  font-family: "Montserrat", sans-serif;
 `;

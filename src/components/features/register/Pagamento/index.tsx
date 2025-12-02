@@ -3,8 +3,10 @@ import type { StripeCardElement, StripeCardElementOptions } from "@stripe/stripe
 import { loadStripe } from "@stripe/stripe-js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Lock } from "lucide-react";
 import type { IPagesRegister } from "@/pages/register/Register";
-import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import { CheckoutCardService } from "../../../services/register/CheckoutCard";
 import persistenceService from "../../../services/register/persistenceService";
@@ -143,7 +145,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         base: {
           fontSize: "16px",
           color: "#1A1A1A",
-          fontFamily: '"Inter", "Helvetica Neue", Arial, sans-serif',
+          fontFamily: '"Montserrat", "Inter", "Helvetica Neue", Arial, sans-serif',
           fontWeight: 500,
           "::placeholder": {
             color: "#9CA3AF",
@@ -535,85 +537,51 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
               message={`Esta é uma assinatura com cobrança recorrente mensal. O valor de R$ ${dadosPlano?.preco},00 será cobrado automaticamente no seu cartão de crédito todo mês. Você pode cancelar a qualquer momento na área 'Minha Conta'. Ao cancelar, a cobrança do mês atual será mantida e as futuras serão interrompidas`}
             />
 
-            <div style={{ marginTop: 20 }}>
-              <div
-                style={{
-                  borderRadius: 16,
-                  background: "#FFFFFF",
-                  border: "1px solid #E5E7EB",
-                  padding: 24,
-                  boxShadow: "0 15px 35px rgba(15, 23, 42, 0.08)",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: "#111827" }}>
-                    Detalhes do cartão
+            <div className="mt-5">
+              <Card className="border-border/50 shadow-sm">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between flex-wrap gap-4">
+                    <CardTitle className="text-base font-semibold text-foreground font-['Montserrat',sans-serif]">
+                      Detalhes do cartão
+                    </CardTitle>
+                    <div className="flex gap-1.5 flex-wrap">
+                      {acceptedCardBrands.map((brand) => (
+                        <span
+                          key={brand}
+                          className="text-[11px] font-semibold uppercase px-2 py-1 rounded-md bg-muted text-muted-foreground tracking-wider font-['Montserrat',sans-serif]"
+                        >
+                          {brand}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    {acceptedCardBrands.map((brand) => (
-                      <span
-                        key={brand}
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          textTransform: "uppercase",
-                          padding: "4px 8px",
-                          borderRadius: 6,
-                          backgroundColor: "#F3F4F6",
-                          color: "#4B5563",
-                          letterSpacing: "0.08em",
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="card-element"
+                      className="text-sm font-semibold text-muted-foreground font-['Montserrat',sans-serif] block mb-2.5"
+                    >
+                      Número do cartão, validade e CVC
+                    </label>
+                    <div className="mt-2.5 rounded-xl border border-input bg-muted/50 p-3.5 transition-colors focus-within:border-ring">
+                      <CardElement
+                        id="card-element"
+                        options={cardElementOptions}
+                        onReady={(element) => {
+                          cardElementRef.current = element;
                         }}
-                      >
-                        {brand}
-                      </span>
-                    ))}
+                        onFocus={() => {}}
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div style={{ marginTop: 18 }}>
-                  <label
-                    htmlFor="card-element"
-                    style={{ fontSize: 13, fontWeight: 600, color: "#4B5563" }}
-                  >
-                    Número do cartão, validade e CVC
-                  </label>
-                  <div
-                    style={{
-                      marginTop: 10,
-                      borderRadius: 12,
-                      border: "1px solid #D1D5DB",
-                      background: "#F9FAFB",
-                      padding: "14px 18px",
-                      transition: "border-color 0.2s ease",
-                    }}
-                  >
-                    <CardElement
-                      id="card-element"
-                      options={cardElementOptions}
-                      onReady={(element) => {
-                        cardElementRef.current = element;
-                      }}
-                      onFocus={() => {}}
-                    />
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground font-['Montserrat',sans-serif]">
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>Seus dados são criptografados e protegidos pela Stripe.</span>
                   </div>
-                </div>
-
-                <div
-                  style={{
-                    marginTop: 14,
-                    display: "flex",
-                    gap: 8,
-                    alignItems: "center",
-                    fontSize: 12,
-                    color: "#4B5563",
-                  }}
-                >
-                  <span role="img" aria-label="cadeado">
-                    🔒
-                  </span>
-                  <span>Seus dados são criptografados e protegidos pela Stripe.</span>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </div>
           </>
         )}
@@ -628,19 +596,14 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
       {paymentMethod && (
         <S.ContentFooter>
-          <ButtonPersonalizado
-            title={isLoading ? "Processando..." : `Pagar R$ ${dadosPlano?.preco},00`}
-            onPress={() => handleProcessPayment()}
+          <Button
+            onClick={() => handleProcessPayment()}
             disabled={isLoading || !stripe}
-            style={{
-              marginBottom: 12,
-              marginTop: 12,
-              width: "100%",
-              fontFamily: "Montserrat, sans-serif",
-              fontWeight: 700,
-              fontSize: 15,
-            }}
-          />
+            className="w-full h-11 text-base font-semibold font-['Montserrat',sans-serif] mt-3 mb-3"
+            size="lg"
+          >
+            {isLoading ? "Processando..." : `Pagar R$ ${dadosPlano?.preco},00`}
+          </Button>
         </S.ContentFooter>
       )}
     </S.PaymentWrapper>

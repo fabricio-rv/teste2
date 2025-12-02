@@ -13,7 +13,7 @@ export const Container = styled.div`
 export const Title = styled.h1`
   text-align: center;
   font-size: 18px;
-  color: #ffffff;
+  color: #000000;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   margin: 0;
@@ -24,10 +24,42 @@ export const ContentBody = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 32px;
   flex: 1;
   width: 100%;
+  max-width: 100%;
   padding: 20px 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  box-sizing: border-box;
+  scroll-padding-left: 20px;
+  scroll-padding-right: 20px;
+
+  /* Estilização do scroll customizado */
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+  }
+
+  /* Para Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 `;
 
 export const ContentFooter = styled.div`
@@ -64,23 +96,32 @@ export const IconToGoBack = styled.button`
 
 export const PlansContainer = styled.div`
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: row;
+  flex-wrap: nowrap;
   gap: 16px;
-  width: 100%;
-  max-width: 100%;
+  width: fit-content;
+  min-width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 12px 12px;
+  padding: 0 20px 12px;
   align-items: stretch;
   justify-content: center;
+  box-sizing: border-box;
 
   @media (max-width: 1100px) {
     gap: 14px;
+    max-width: 1000px;
+    padding: 0 16px 12px;
   }
 
   @media (max-width: 720px) {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: center;
     padding: 0 10px 10px;
+    width: 100%;
+    min-width: 100%;
+    justify-content: center;
   }
 `;
 
@@ -92,8 +133,8 @@ export const PlanCard = styled.div<{ selected?: boolean }>`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 280px;
+  width: 280px;
+  flex-shrink: 0;
   min-height: 460px;
   transition: all 0.25s ease;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);

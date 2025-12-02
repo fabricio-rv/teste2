@@ -13,7 +13,7 @@ export const Container = styled.div`
 export const Title = styled.h1`
   text-align: center;
   font-size: 18px;
-  color: #ffffff;
+  color: #000000 !important;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   margin: 0;
@@ -24,10 +24,15 @@ export const ContentBody = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 32px;
   flex: 1;
   width: 100%;
+  max-width: 100%;
   padding: 20px 0;
+  overflow-x: visible;
+  overflow-y: visible;
+  box-sizing: border-box;
 `;
 
 export const ContentFooter = styled.div`
@@ -67,14 +72,17 @@ export const PlansContainer = styled.div`
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 30px;
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
+  width: fit-content;
+  min-width: 930px;
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 0;
   align-items: stretch;
   justify-content: center;
+  box-sizing: border-box;
 
   @media (max-width: 1200px) {
+    min-width: 790px;
     max-width: 1000px;
     gap: 25px;
   }
@@ -84,6 +92,8 @@ export const PlansContainer = styled.div`
     justify-content: center;
     gap: 20px;
     max-width: 800px;
+    min-width: auto;
+    width: 100%;
   }
 
   @media (max-width: 768px) {
@@ -93,6 +103,8 @@ export const PlansContainer = styled.div`
     gap: 20px;
     padding: 0 16px;
     max-width: 500px;
+    min-width: auto;
+    width: 100%;
   }
 `;
 

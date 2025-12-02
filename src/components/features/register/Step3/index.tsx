@@ -399,7 +399,13 @@ export default function Step3({ nextPage }: Step3Props) {
                 <SelectTrigger id="estado" className="bg-white text-foreground">
                   <SelectValue placeholder="Selecione seu estado" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent 
+                  position="popper" 
+                  side="bottom" 
+                  sideOffset={4}
+                  avoidCollisions={false}
+                  collisionPadding={0}
+                >
                   {estadosDoBrasil.map((estado) => (
                     <SelectItem key={estado.value} value={estado.value}>
                       {estado.label}
@@ -435,7 +441,13 @@ export default function Step3({ nextPage }: Step3Props) {
                     placeholder={loadingCities ? "Carregando cidades..." : "Selecione sua cidade"}
                   />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent 
+                  position="popper" 
+                  side="bottom" 
+                  sideOffset={4}
+                  avoidCollisions={false}
+                  collisionPadding={0}
+                >
                   {cityOptions.map((city) => (
                     <SelectItem key={city.value} value={city.value}>
                       {city.label}
