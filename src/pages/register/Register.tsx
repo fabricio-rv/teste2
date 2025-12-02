@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -238,7 +238,19 @@ export default function Register() {
                   <li>• Em caso de dúvida, nosso suporte está online.</li>
                 </ul>
               </div>
-              {/* Link de login ocultado enquanto página não existe */}
+              <div className="rounded-lg border border-dashed border-muted/70 bg-background/60 p-4 text-sm">
+                <p className="text-foreground font-medium">Já tem uma conta?</p>
+                <p className="text-muted-foreground mb-3">
+                  Acesse para acompanhar seus serviços e dados.
+                </p>
+                <Button
+                  variant="outline"
+                  className="w-full border-primary text-primary hover:bg-primary/10"
+                  asChild
+                >
+                  <Link to="/login">Ir para login</Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
