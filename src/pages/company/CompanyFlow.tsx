@@ -88,11 +88,12 @@ export default function CompanyFlow() {
     },
   });
 
-  const token = session?.token;
+  const token = session?.token ?? localStorage.getItem("token") ?? undefined;
   const empresaService = useMemo(() => new EmpresaService(httpClientInstance, token), [token]);
 
   useEffect(() => {
     if (!token) {
+      toast.error("Sessão expirada. Faça login novamente.");
       clearSession();
       navigate("/login");
     }
