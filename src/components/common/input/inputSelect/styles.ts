@@ -24,7 +24,7 @@ export const Label = styled.span<{
   color: "INPUT_LABEL_WHITE" | "INPUT_LABEL_BLACK";
 }>`
   color: ${({ color }) => (color === "INPUT_LABEL_WHITE" ? "#FFFFFF" : "#000000")} !important;
-  font-family: "Montserrat_500Medium";
+  font-family: var(--font-roboto, "Roboto", sans-serif);
   font-size: 14px;
   margin-bottom: 4px;
   display: block;
@@ -41,6 +41,7 @@ export const DropdownContainer = styled.div<DropdownContainerProps>`
   padding: 0 16px;
   cursor: pointer;
   transition: border-color 0.2s;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
 
   ${({ $isFocused }) =>
     $isFocused &&
@@ -71,14 +72,14 @@ export const Dropdown = styled.div`
 
 export const SelectedText = styled.span`
   font-size: 14px;
-  color: #000000;
-  font-family: "Montserrat_400Regular";
+  color: #0f172a;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
 `;
 
 export const PlaceholderText = styled.span`
   font-size: 14px;
-  color: #828282;
-  font-family: "Montserrat_400Regular";
+  color: #64748b;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
 `;
 
 export const ChevronIcon = styled.div<ChevronIconProps>`
@@ -107,12 +108,13 @@ export const DropdownMenu = styled.div`
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
 `;
 
 export const DropdownItem = styled.div<DropdownItemProps>`
   padding: 12px 16px;
-  font-family: "Montserrat_400Regular";
-  color: #000000;
+  font-family: var(--font-roboto, "Roboto", sans-serif);
+  color: #0f172a;
   cursor: pointer;
   transition: background-color 0.2s;
   
