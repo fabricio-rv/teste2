@@ -60,9 +60,8 @@ export default function ScreenChangePasswordFirstAccess({
       }
 
       const validarUsuario = await screenChangePasswordFirstAccessService.exec({
-        email: "",
-        senhaTemporaria: data.currentPassword,
-        novaSenha: data.newPassword,
+        senhaAtual: data.currentPassword,
+        senha: data.newPassword,
       });
 
       if (validarUsuario.sucesso) {

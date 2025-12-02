@@ -1,13 +1,12 @@
 import type { HttpClient } from "@/interface/HttpClient";
 
-export interface NewPassordDTO {
-  email: string;
-  senhaTemporaria: string;
-  novaSenha: string;
+export interface ChangePasswordDTO {
+  senha: string;
+  senhaAtual: string;
 }
 
 export interface IScreenChangePasswordFirstAccessService {
-  exec: (data: NewPassordDTO) => Promise<unknown>;
+  exec: (data: ChangePasswordDTO) => Promise<unknown>;
 }
 
 export class ScreenChangePasswordFirstAccessService
@@ -19,13 +18,13 @@ export class ScreenChangePasswordFirstAccessService
     this.httpClient = httpClient;
   }
 
-  async exec(data: NewPassordDTO) {
+  async exec(data: ChangePasswordDTO) {
     // console.log("🔧 ScreenChangePasswordFirstAccessService.exec chamado com:", data);
 
     try {
       const response = await this.httpClient.request({
         method: "post",
-        url: "/auth/validar_usuario",
+        url: "/v1/auth/alterar/senha",
         data: data as unknown as Record<string, unknown>,
       });
 
