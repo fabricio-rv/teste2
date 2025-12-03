@@ -17,7 +17,17 @@ export interface IAuthService {
   login: (payload: LoginPayload) => Promise<AuthResponse>;
   logout: (token: string) => Promise<void>;
   refresh: (refreshToken: string) => Promise<AuthResponse>;
+  enviarLogs: (payload: AuthLogPayload) => Promise<boolean>;
 }
+
+export type AuthLogPayload = {
+  nome: string;
+  email: string;
+  nomeEmpresa: string;
+  ip: string;
+  dataDeAcesso: string;
+  tipo: string;
+};
 
 export class AuthService implements IAuthService {
   constructor(private readonly httpClient: HttpClient) {}
@@ -68,5 +78,16 @@ export class AuthService implements IAuthService {
     }
 
     return response.data;
+  }
+
+  async enviarLogs(payload: AuthLogPayload): Promise<boolean> {
+    const response = await this.httpClient.request<{ sucesso: boolean }>({
+      method: "post",
+      url: "/v1/auth/enviar-logs",
+      version: "",
+      data: payload as unknown as Record<string, unknown>,
+    });
+
+    return response.sucesso === true;
   }
 }

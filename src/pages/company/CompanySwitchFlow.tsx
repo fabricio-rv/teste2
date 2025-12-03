@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { AuthService } from "@/services/api/auth/AuthService";
 import { CompanySwitchService } from "@/services/empresa/CompanySwitchService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
@@ -113,8 +114,11 @@ export function CompanySwitchFlow() {
   const navigate = useNavigate();
   const session = useSessionStore((s) => s.session);
   const clearSession = useSessionStore((s) => s.clearSession);
+  const setSession = useSessionStore((s) => s.setSession);
+  const setToken = useSessionStore((s) => s.setToken);
   const token = session?.token ?? localStorage.getItem("token") ?? undefined;
   const service = useMemo(() => new CompanySwitchService(httpClientInstance, token), [token]);
+  const authService = useMemo(() => new AuthService(httpClientInstance), []);
 
   const [loadingCnpj, setLoadingCnpj] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -123,6 +127,8 @@ export function CompanySwitchFlow() {
   const [telefoneValue, setTelefoneValue] = useState("");
   const [contadorTelefoneValue, setContadorTelefoneValue] = useState("");
   const [certificadoFile, setCertificadoFile] = useState<File | null>(null);
+  const [enviandoDocumentos, setEnviandoDocumentos] = useState(false);
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const [dadosCnpj, setDadosCnpj] = useState<{
     capitalSocial?: number;
     naturezaJuridica?: number;
@@ -254,21 +260,22 @@ export function CompanySwitchFlow() {
       console.log("📤 Payload sendo enviado:", JSON.stringify(payloadLimpo, null, 2));
 
       const resp = await service.cadastrarTroca(payloadLimpo as TrocaContadorPayload);
-      if (!resp.sucesso || !("data" in resp) || !resp.data?.sucesso) {
+
+      const cadastroOk =
+        resp.sucesso &&
+        // Quando o backend não envia campo data, consideramos sucesso pelo status 200
+        ("data" in resp && resp.data
+          ? (resp.data as { sucesso?: boolean }).sucesso !== false
+          : true);
+
+      if (!cadastroOk) {
         toast.error("Falha ao cadastrar troca de contador");
         return;
       }
 
-      // Enviar documentos obrigatórios
-      const docsParaEnviar = documentosObrigatorios
-        .filter((doc) => doc.file !== null)
-        .map((doc) => doc.file as { pdfbase64: string; fileName: string });
-
-      if (docsParaEnviar.length > 0) {
-        const docsResp = await service.enviarDocumentos(docsParaEnviar);
-        if (!docsResp.sucesso || !("data" in docsResp) || !docsResp.data?.sucesso) {
-          toast.warning("Cadastro salvo, mas documentos não foram enviados.");
-        }
+      const docsEnviados = await enviarDocumentosObrigatorios();
+      if (!docsEnviados) {
+        return; // Não seguir sem documentos enviados
       }
 
       // Enviar certificado digital se houver
@@ -288,8 +295,10 @@ export function CompanySwitchFlow() {
         }
       }
 
-      toast.success("Troca de contador registrada!");
-      navigate("/dashboard");
+      await atualizarEstadoRegistro();
+
+      toast.success("Documentos enviados. Faça login novamente para continuar.");
+      navigate("/login");
     } catch (error) {
       console.error(error);
       toast.error("Erro ao registrar troca de contador");
@@ -301,6 +310,10 @@ export function CompanySwitchFlow() {
   async function handleFileUpload(tipo: DocumentoTipo, files: FileList | null) {
     if (!files || files.length === 0) return;
     const file = files[0];
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Arquivo excede 10MB. Escolha um PDF menor.");
+      return;
+    }
     if (file.type !== "application/pdf") {
       toast.error("Apenas arquivos PDF são aceitos");
       return;
@@ -321,6 +334,10 @@ export function CompanySwitchFlow() {
   async function handleCertificadoUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
     const file = files[0];
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Arquivo excede 10MB. Envie um certificado menor.");
+      return;
+    }
     // Aceitar PDF ou arquivos .p12/.pfx
     const allowedTypes = ["application/pdf", "application/x-pkcs12"];
     const allowedExtensions = [".pdf", ".p12", ".pfx"];
@@ -333,9 +350,61 @@ export function CompanySwitchFlow() {
     setCertificadoFile(file);
   }
 
+  async function enviarDocumentosObrigatorios(): Promise<boolean> {
+    const faltandoObrigatorios = documentosObrigatorios.filter(
+      (doc) => doc.tipo !== "defis" && !doc.file,
+    );
+    if (faltandoObrigatorios.length > 0) {
+      toast.error("Envie todos os documentos obrigatórios em PDF antes de continuar.");
+      return false;
+    }
+
+    const docsParaEnviar = documentosObrigatorios
+      .filter((doc) => doc.file !== null)
+      .map((doc) => doc.file as { pdfbase64: string; fileName: string });
+
+    try {
+      setEnviandoDocumentos(true);
+      const docsResp = await service.enviarDocumentos(docsParaEnviar);
+      if (!docsResp.sucesso || !("data" in docsResp) || !docsResp.data?.sucesso) {
+        toast.error("Não foi possível enviar os documentos. Tente novamente.");
+        return false;
+      }
+
+      const assinarResp = await service.assinarDocumentos();
+      if (
+        !assinarResp.sucesso ||
+        ("data" in assinarResp && (assinarResp.data as { sucesso?: boolean })?.sucesso === false)
+      ) {
+        toast.warning("Documentos enviados, mas não foi possível assinar automaticamente.");
+      }
+
+      toast.success("Documentos enviados com sucesso.");
+      return true;
+    } finally {
+      setEnviandoDocumentos(false);
+    }
+  }
+
+  async function atualizarEstadoRegistro() {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) return;
+
+    try {
+      const refreshed = await authService.refresh(refreshToken);
+      setSession(refreshed);
+      setToken(refreshed.token);
+      localStorage.setItem("token", refreshed.token);
+      if (refreshed.refreshToken) {
+        localStorage.setItem("refreshToken", refreshed.refreshToken);
+      }
+    } catch (error) {
+      console.warn("Não foi possível atualizar estadoRegistro após envio de documentos:", error);
+    }
+  }
+
   function validarDocumentos(): boolean {
-    const obrigatorios = documentosObrigatorios.filter((doc) => doc.tipo !== "defis");
-    const faltando = obrigatorios.filter((doc) => !doc.file);
+    const faltando = documentosObrigatorios.filter((doc) => doc.tipo !== "defis" && !doc.file);
     if (faltando.length > 0) {
       toast.error("Por favor, envie todos os documentos obrigatórios");
       return false;
@@ -842,6 +911,24 @@ export function CompanySwitchFlow() {
                       </div>
                     </div>
                   ))}
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      variant="default"
+                      onClick={enviarDocumentosObrigatorios}
+                      disabled={enviandoDocumentos || submitting}
+                    >
+                      {enviandoDocumentos ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
+                      <span className="ml-2">Enviar documentos agora</span>
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                      Use este botão se precisar reenviar os PDFs manualmente.
+                    </p>
+                  </div>
                 </div>
               </section>
             )}
