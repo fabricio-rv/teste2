@@ -211,9 +211,9 @@ export default function Register() {
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="shadow-sm h-full">
-            <CardContent className="p-6">
+        <div className={`grid gap-6 ${page === "planos" ? "lg:grid-cols-1" : "lg:grid-cols-2"}`}>
+          <Card className={`shadow-sm ${page === "planos" ? "lg:col-span-1" : ""}`}>
+            <CardContent className="p-6 overflow-visible">
               <CurrentPage
                 nextPage={nextPage}
                 onRegistrationComplete={handleRegistrationComplete}
@@ -221,6 +221,7 @@ export default function Register() {
             </CardContent>
           </Card>
 
+          {page !== "planos" && (
           <Card className="shadow-sm h-full bg-card/60">
             <CardHeader>
               <CardTitle className="text-2xl text-primary">Boas-vindas!</CardTitle>
@@ -253,6 +254,7 @@ export default function Register() {
               </div>
             </CardContent>
           </Card>
+          )}
         </div>
       </main>
     </div>

@@ -357,7 +357,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="cep" className="text-white">
+              <Label htmlFor="cep">
                 CEP (opcional)
               </Label>
               <ShadcnInput
@@ -386,7 +386,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="estado" className="text-white">
+              <Label htmlFor="estado">
                 Estado (opcional)
               </Label>
               <Select
@@ -425,7 +425,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="cidade" className="text-white">
+              <Label htmlFor="cidade">
                 Cidade (opcional)
               </Label>
               <Select
@@ -467,7 +467,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="bairro" className="text-white">
+              <Label htmlFor="bairro">
                 Bairro (opcional)
               </Label>
               <ShadcnInput
@@ -491,7 +491,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="logradouro" className="text-white">
+              <Label htmlFor="logradouro">
                 Logradouro (opcional)
               </Label>
               <ShadcnInput
@@ -511,7 +511,7 @@ export default function Step3({ nextPage }: Step3Props) {
         />
 
         <div className="space-y-2">
-          <Label htmlFor="numero" className="text-white">
+          <Label htmlFor="numero">
             Número da residência (opcional)
           </Label>
           <ShadcnInput

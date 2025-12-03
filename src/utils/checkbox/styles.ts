@@ -30,8 +30,9 @@ export const Box = styled.div<{ checked: boolean }>`
 
 export const Label = styled.span`
    flex: 1;
-   font-family: "'Montserrat', sans-serif";
-   font-size: 12px;
-   color:  "#828282";
-   line-height: 1.4;
+   font-family: var(--font-roboto, Roboto, sans-serif);
+   font-size: 14px;
+   color: hsl(var(--foreground));
+   line-height: 1.5;
+   font-weight: 400;
 `;

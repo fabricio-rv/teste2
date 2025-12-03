@@ -4,6 +4,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Lock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { IPagesRegister } from "@/pages/register/Register";
@@ -56,6 +57,7 @@ const stripeKey = import.meta.env.VITE_PUBLIC_STRIPE_TOKEN_CLIENT;
 const stripePromise = loadStripe(stripeKey);
 
 function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) {
+  const navigate = useNavigate();
   const [paymentMethod, setPaymentMethod] = useState("");
   const [nomeTitular, setNomeTitular] = useState("");
   const registerService = new RegisterService(httpClientInstance);
@@ -277,7 +279,16 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           };
 
           await rastreioUsuarioService.exec(dadosParaEnviar);
-          nextPage("screenChangePasswordFirstAccess");
+          
+          // Limpar dados do registro antes de redirecionar
+          await clearAllData();
+          
+          // Redirecionar para a página standalone de primeiro acesso
+          navigate("/primeiro-acesso", {
+            state: {
+              message: "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
+            },
+          });
         } else {
           console.error("❌ Erro ao enviar email:", envioEmail);
           alert(
@@ -488,19 +499,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   return (
     <S.PaymentWrapper>
       {paymentStatus === "processing" && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: "rgb(0, 0, 0)",
-            zIndex: 10,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "all",
-            flexDirection: "column",
-          }}
-        >
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm">
           <ProcessandoPagamento />
         </div>
       )}

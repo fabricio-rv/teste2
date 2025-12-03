@@ -4,7 +4,7 @@ export const Container = styled.div`
   flex: 1;
   padding: 16px;
   width: 100%;
-  overflow-y: auto;
+  overflow-y: visible;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,15 +26,12 @@ export const ContentBody = styled.div`
   align-items: center;
   justify-content: flex-start;
   gap: 32px;
-  flex: 1;
   width: 100%;
   max-width: 100%;
   padding: 20px 0;
-  overflow-x: auto;
+  overflow-x: visible;
   overflow-y: visible;
   box-sizing: border-box;
-  scroll-padding-left: 20px;
-  scroll-padding-right: 20px;
 
   /* Estilização do scroll customizado */
   &::-webkit-scrollbar {
@@ -99,9 +96,8 @@ export const PlansContainer = styled.div`
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 16px;
-  width: fit-content;
-  min-width: 100%;
-  max-width: 1200px;
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
   padding: 0 20px 12px;
   align-items: stretch;
@@ -110,7 +106,6 @@ export const PlansContainer = styled.div`
 
   @media (max-width: 1100px) {
     gap: 14px;
-    max-width: 1000px;
     padding: 0 16px 12px;
   }
 
@@ -120,7 +115,6 @@ export const PlansContainer = styled.div`
     align-items: center;
     padding: 0 10px 10px;
     width: 100%;
-    min-width: 100%;
     justify-content: center;
   }
 `;

@@ -24,7 +24,8 @@ export class ScreenChangePasswordFirstAccessService
     try {
       const response = await this.httpClient.request({
         method: "post",
-        url: "/v1/auth/alterar/senha",
+        url: "/auth/alterar/senha",
+        version: "v1",
         data: data as unknown as Record<string, unknown>,
       });
 

@@ -63,13 +63,10 @@ export type TrocaContadorPayload = {
   area: string;
   municipio: string;
   regimeTributario: string;
-  quantidadeSocios: number;
-  inicioContabilidade: string;
   temAlvara: boolean;
   registroConselhoClasse: boolean;
   descricaoAtividades: string;
   possuiCertificadoDigital: boolean;
-  dataVencimentoCertificado?: string;
   naturezaJuridica?: number;
   capitalSocial?: number;
   acronimoMe?: string;
@@ -78,6 +75,6 @@ export type TrocaContadorPayload = {
 };
 
 export type CertificadoPayload = {
-  certificadoBase64?: string;
-  senha?: string;
+  certificadoBase64: string;
+  senha: string;
 };
