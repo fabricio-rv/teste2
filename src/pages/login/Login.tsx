@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { AuthService } from "@/services/api/auth/AuthService";
 import { httpClientInstance } from "@/services/httpClientInstance";
+import { IpService } from "@/services/ip/IpService";
 import { useSessionStore } from "@/store/session";
 import { RegisterState } from "@/utils/enums";
 
@@ -28,6 +29,7 @@ export default function Login() {
   const setSession = useSessionStore((state) => state.setSession);
   const setToken = useSessionStore((state) => state.setToken);
   const authService = useMemo(() => new AuthService(httpClientInstance), []);
+  const ipService = useMemo(() => new IpService(), []);
 
   const {
     register,
@@ -47,6 +49,36 @@ export default function Login() {
     [],
   );
 
+  function getDataHoraBrasiliaISO() {
+    const agora = new Date();
+    const br = new Date(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    const ano = br.getFullYear();
+    const mes = pad(br.getMonth() + 1);
+    const dia = pad(br.getDate());
+    const hora = pad(br.getHours());
+    const min = pad(br.getMinutes());
+    const seg = pad(br.getSeconds());
+    // ISO com offset de Brasília (-03:00). Ajustar se horário de verão voltar.
+    return `${ano}-${mes}-${dia}T${hora}:${min}:${seg}.000-03:00`;
+  }
+
+  function getBrowserName(ua: string): string {
+    const electron = ua.match(/Electron\/([\d.]+)/i);
+    const edge = ua.match(/Edg\/?([\d.]+)/i);
+    const chrome = ua.match(/Chrome\/([\d.]+)/i);
+    const firefox = ua.match(/Firefox\/([\d.]+)/i);
+    const safari = ua.match(/Version\/([\d.]+).*Safari/i);
+
+    // Se estiver em Electron (ex.: Cursor), priorizar o Chrome interno para registrar navegador real
+    if (electron && chrome) return `Chrome ${chrome[1]}`;
+    if (edge) return `Edge ${edge[1]}`;
+    if (chrome) return `Chrome ${chrome[1]}`;
+    if (firefox) return `Firefox ${firefox[1]}`;
+    if (safari) return `Safari ${safari[1]}`;
+    return "Navegador desconhecido";
+  }
+
   const onSubmit = handleSubmit(async (data) => {
     try {
       const response = await authService.login({
@@ -59,6 +91,23 @@ export default function Login() {
       localStorage.setItem("token", response.token);
       if (response.refreshToken) {
         localStorage.setItem("refreshToken", response.refreshToken);
+      }
+
+      // Enviar log de acesso (não bloqueia login em caso de falha)
+      try {
+        const ip = await ipService.exec();
+        const dataDeAcesso = getDataHoraBrasiliaISO();
+        const tipo = getBrowserName(navigator.userAgent ?? "unknown");
+        await authService.enviarLogs({
+          nome: response.nome,
+          email: response.email,
+          nomeEmpresa: "", // não retornado no payload de login
+          ip,
+          dataDeAcesso,
+          tipo,
+        });
+      } catch (logError) {
+        console.warn("Falha ao enviar log de acesso:", logError);
       }
 
       const nextRoute = getRouteByRegisterState(response.estadoRegistro);
