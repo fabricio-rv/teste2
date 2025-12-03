@@ -9,9 +9,10 @@ class AxiosAdapter implements HttpClient {
   private apiClient: AxiosInstance;
 
   constructor() {
+    // Timeout estendido para 5 minutos para evitar cancelamento durante o fluxo de troca de contador
     this.apiClient = axios.create({
       baseURL: API_URL,
-      timeout: Number(API_TIMEOUT) || 60000, // Aumentado para 60 segundos
+      timeout: Number(API_TIMEOUT) || 300000,
       withCredentials: false,
     });
 
