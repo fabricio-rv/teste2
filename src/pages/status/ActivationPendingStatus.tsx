@@ -1,14 +1,21 @@
 import { Building2, LogOut, Repeat2, Sparkles } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { useSessionStore } from "@/store/session";
+import Checkbox from "@/utils/checkbox";
 
 export default function ActivationPendingStatus() {
   const clearSession = useSessionStore((s) => s.clearSession);
   const navigate = useNavigate();
+  const [emailMarketing, setEmailMarketing] = useState(false);
+  const [simplesNacional, setSimplesNacional] = useState(false);
+  const [termosCondicoes, setTermosCondicoes] = useState(false);
+
+  const allTermsAccepted = emailMarketing && simplesNacional && termosCondicoes;
 
   useEffect(() => {
     toast.info("Sua conta ainda não está ativa. Complete o cadastro para continuar.", {
@@ -51,13 +58,43 @@ export default function ActivationPendingStatus() {
               />
             </div>
 
+            <Separator />
+
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-foreground">Termos de consentimento</p>
+              <div className="space-y-3">
+                <Checkbox checked={emailMarketing} onChange={setEmailMarketing}>
+                  Autorizo e-mail marketing
+                </Checkbox>
+                <Checkbox checked={simplesNacional} onChange={setSimplesNacional}>
+                  Empresa optante pelo Simples Nacional
+                </Checkbox>
+                <Checkbox checked={termosCondicoes} onChange={setTermosCondicoes}>
+                  Aceito os Termos e Condições
+                </Checkbox>
+              </div>
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-              <Button variant="outline" asChild className="w-full sm:w-auto">
-                <Link to="/company?flow=abrir-empresa">Abrir nova empresa</Link>
-              </Button>
-              <Button variant="outline" asChild className="w-full sm:w-auto">
-                <Link to="/company?flow=trocar-contador">Trocar contador</Link>
-              </Button>
+              {allTermsAccepted ? (
+                <>
+                  <Button variant="outline" asChild className="w-full sm:w-auto">
+                    <Link to="/company?flow=abrir-empresa">Abrir nova empresa</Link>
+                  </Button>
+                  <Button variant="outline" asChild className="w-full sm:w-auto">
+                    <Link to="/company?flow=trocar-contador">Trocar contador</Link>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" disabled className="w-full sm:w-auto">
+                    Abrir nova empresa
+                  </Button>
+                  <Button variant="outline" disabled className="w-full sm:w-auto">
+                    Trocar contador
+                  </Button>
+                </>
+              )}
               <Button asChild className="w-full sm:w-auto">
                 <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte

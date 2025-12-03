@@ -24,6 +24,16 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <img src={Logo} alt="Lybber Logo" className="h-8 w-auto" />
           </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-white/90 hidden sm:inline">Já tem uma conta?</span>
+            <Button 
+              variant="ghost" 
+              className="border border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/50" 
+              asChild
+            >
+              <Link to="/login" className="text-white">Fazer login</Link>
+            </Button>
+          </div>
         </div>
       </nav>
 
@@ -136,8 +146,9 @@ export default function LandingPage() {
                 <Button
                   variant="outline"
                   className="w-full border-primary text-primary hover:bg-primary/10"
+                  asChild
                 >
-                  Começar Agora
+                  <Link to="/register">Começar Agora</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
@@ -177,8 +188,9 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   className="w-full font-bold text-lg shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 text-white"
+                  asChild
                 >
-                  Assinar Lybber Pro
+                  <Link to="/register">Assinar Lybber Pro</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
@@ -212,8 +224,10 @@ export default function LandingPage() {
                     <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Consultoria Financeira
                   </li>
                 </ul>
-                <Button variant="outline" className="w-full">
-                  Falar com Consultor
+                <Button variant="outline" className="w-full" asChild>
+                  <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
+                    Falar com Consultor
+                  </Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
