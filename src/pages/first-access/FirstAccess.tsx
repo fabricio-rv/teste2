@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Lock, KeyRound, Mail } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { toast } from "sonner";
 import Logo from "@/assets/LogoLarge.png";
@@ -36,8 +36,18 @@ type FirstAccessFormData = z.infer<typeof firstAccessSchema>;
 
 export default function FirstAccess() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [loading, setLoading] = useState(false);
   const validateUserFirstAccessService = new ValidateUserFirstAccessService(httpClientInstance);
+
+  // Exibir mensagem de estado se houver (ex: após pagamento bem-sucedido)
+  useEffect(() => {
+    if (location.state?.message) {
+      toast.success(location.state.message);
+      // Limpar o state para não mostrar novamente
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   const {
     register,
