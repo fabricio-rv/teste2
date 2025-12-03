@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
 import type { IPagesRegister } from "../../../pages/register/Register";
@@ -11,15 +12,18 @@ import { type ChangePasswordFormData, changePasswordFormSchema } from "./changeP
 import * as S from "./styles";
 
 type ScreenChangePasswordFirstAccessProps = {
-  nextPage: (page_id: IPagesRegister) => void;
+  nextPage?: (page_id: IPagesRegister) => void;
   onRegistrationComplete?: () => void;
+  isStandalone?: boolean;
 };
 
 export default function ScreenChangePasswordFirstAccess({
   onRegistrationComplete,
   nextPage,
+  isStandalone = false,
 }: ScreenChangePasswordFirstAccessProps) {
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
   const screenChangePasswordFirstAccessService = new ScreenChangePasswordFirstAccessService(
     httpClientInstance,
   );
@@ -67,8 +71,15 @@ export default function ScreenChangePasswordFirstAccess({
       if (validarUsuario.sucesso) {
         alert("A sua senha foi alterada");
 
-        await clearAllData();
-        nextPage("step1");
+        if (isStandalone) {
+          // Modo standalone: redireciona para login
+          await clearAllData();
+          navigate("/login", { state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." } });
+        } else {
+          // Modo registro: continua o fluxo
+          await clearAllData();
+          nextPage?.("step1");
+        }
       } else {
         alert("Erro ao alterar a senha");
       }

@@ -209,9 +209,14 @@ export default function Login() {
                     />
                     Lembrar de mim
                   </label>
-                  <Link to="#" className="text-primary hover:underline">
-                    Esqueci minha senha
-                  </Link>
+                  <div className="flex flex-col items-end gap-1">
+                    <Link to="#" className="text-primary hover:underline">
+                      Esqueci minha senha
+                    </Link>
+                    <Link to="/primeiro-acesso" className="text-primary hover:underline text-xs">
+                      Primeiro acesso?
+                    </Link>
+                  </div>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>

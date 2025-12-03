@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
@@ -15,15 +16,18 @@ import { type ChangePasswordFormData, changePasswordFormSchema } from "./changeP
 import * as S from "./styles";
 
 type ScreenChangePasswordFirstAccessProps = {
-  nextPage: (page_id: IPagesRegisterWeb) => void;
+  nextPage?: (page_id: IPagesRegisterWeb) => void;
   onRegistrationComplete?: () => void;
+  isStandalone?: boolean;
 };
 
 export default function ScreenChangePasswordFirstAccess({
   onRegistrationComplete,
   nextPage,
+  isStandalone = false,
 }: ScreenChangePasswordFirstAccessProps) {
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
   const screenChangePasswordFirstAccessService = new ScreenChangePasswordFirstAccessService(
     httpClientInstance,
   );
@@ -48,6 +52,9 @@ export default function ScreenChangePasswordFirstAccess({
   const watchedFields = watch();
 
   const loadSavedData = useCallback(async () => {
+    // Não carregar dados salvos no modo standalone
+    if (isStandalone) return;
+    
     try {
       const savedProgress = await persistenceService.loadProgress();
 
@@ -65,9 +72,12 @@ export default function ScreenChangePasswordFirstAccess({
     } catch (error) {
       console.error("Erro ao carregar dados salvos do ScreenChangePasswordFirstAccess:", error);
     }
-  }, [setValue]);
+  }, [setValue, isStandalone]);
 
   const enviarDadosParaServidor = async () => {
+    // Não enviar dados de rastreio no modo standalone
+    if (isStandalone) return true;
+    
     try {
       const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
 
@@ -91,6 +101,9 @@ export default function ScreenChangePasswordFirstAccess({
   };
 
   const saveCurrentData = useCallback(async () => {
+    // Não salvar dados no modo standalone
+    if (isStandalone) return;
+    
     try {
       const currentFormValues = watchedFields;
 
@@ -125,7 +138,7 @@ export default function ScreenChangePasswordFirstAccess({
     } catch (error) {
       console.error("Erro ao salvar dados do ScreenChangePasswordFirstAccess:", error);
     }
-  }, [watchedFields]);
+  }, [watchedFields, isStandalone]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -179,10 +192,16 @@ export default function ScreenChangePasswordFirstAccess({
       if (validarUsuario.sucesso) {
         alert("A sua senha foi alterada");
 
-        await enviarDadosParaServidor();
-        await clearAllData();
-
-        nextPage("registerBusisness");
+        if (isStandalone) {
+          // Modo standalone: redireciona para login
+          await clearAllData();
+          navigate("/login", { state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." } });
+        } else {
+          // Modo registro: continua o fluxo
+          await enviarDadosParaServidor();
+          await clearAllData();
+          nextPage?.("registerBusisness");
+        }
       } else {
         alert("Erro ao alterar a senha");
       }

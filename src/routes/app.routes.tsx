@@ -6,6 +6,7 @@ import LandingPage from "@/pages/LandingPage";
 import Login from "@/pages/login/Login";
 import Register from "@/pages/register/Register";
 import RegisterWeb from "@/pages/registerWeb/RegisterWeb";
+import FirstAccess from "@/pages/first-access/FirstAccess";
 import ActivationPendingStatus from "@/pages/status/ActivationPendingStatus";
 import DocumentationStatus from "@/pages/status/DocumentationStatus";
 import PaymentPendingStatus from "@/pages/status/PaymentPendingStatus";
@@ -20,6 +21,7 @@ export default function AppRouter() {
       {/* Fluxo de abertura de conta não usa o layout com sidebar */}
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/primeiro-acesso" element={<FirstAccess />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/company" element={<CompanyFlow />} />
       <Route path="/status/pagamento-pendente" element={<PaymentPendingStatus />} />
