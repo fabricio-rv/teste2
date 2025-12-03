@@ -45,9 +45,9 @@ export default function DocumentationStatus() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
               <Button asChild className="w-full sm:w-auto">
-                <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
+                <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte
-                </Link>
+                </a>
               </Button>
             </div>
           </CardContent>

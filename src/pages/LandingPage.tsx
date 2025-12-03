@@ -225,9 +225,9 @@ export default function LandingPage() {
                   </li>
                 </ul>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
+                  <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                     Falar com Consultor
-                  </Link>
+                  </a>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.

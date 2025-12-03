@@ -48,9 +48,9 @@ export default function SubscriptionCancelledStatus() {
                 <Link to="/meu-plano">Ver planos</Link>
               </Button>
               <Button asChild className="w-full sm:w-auto">
-                <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
+                <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte
-                </Link>
+                </a>
               </Button>
             </div>
           </CardContent>

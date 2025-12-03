@@ -96,9 +96,9 @@ export default function ActivationPendingStatus() {
                 </>
               )}
               <Button asChild className="w-full sm:w-auto">
-                <Link to="https://wa.me/11966998666" target="_blank" rel="noreferrer">
+                <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte
-                </Link>
+                </a>
               </Button>
               <Button variant="ghost" className="w-full sm:w-auto gap-2" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" /> Sair
