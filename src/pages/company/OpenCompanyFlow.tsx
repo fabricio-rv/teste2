@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, FileUp, Loader2, Send, Sparkles, X, AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FileUp, Loader2, Search, Send, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -49,8 +49,10 @@ export function OpenCompanyFlow() {
   const session = useSessionStore((s) => s.session);
   const clearSession = useSessionStore((s) => s.clearSession);
   const [atividades, setAtividades] = useState<AtividadeEmpresa[]>([]);
+  const [atividadesFiltradas, setAtividadesFiltradas] = useState<AtividadeEmpresa[]>([]);
   const [loadingAtividades, setLoadingAtividades] = useState(false);
   const [atividadesSecundarias, setAtividadesSecundarias] = useState<AtividadeEmpresa[]>([]);
+  const [buscaCnae, setBuscaCnae] = useState("");
   const [documentosObrigatorios, setDocumentosObrigatorios] = useState<DocumentoObrigatorio[]>([
     { tipo: "iptu", file: null },
     { tipo: "contrato", file: null },
@@ -95,10 +97,17 @@ export function OpenCompanyFlow() {
     async (cnae?: string) => {
       try {
         setLoadingAtividades(true);
-        const response = await empresaService.buscarAtividades({ page: 1, limit: 20, cnae });
+        // Buscar todas as atividades com limite alto ou fazer paginação
+        // Primeiro, buscar sem filtro para trazer todas
+        const response = await empresaService.buscarAtividades({
+          page: 1,
+          limit: 1000, // Aumentar limite para trazer mais resultados
+          cnae: cnae || undefined,
+        });
         if (response.sucesso && "data" in response && response.data) {
           const lista = response.data.dados ?? response.data.atividades ?? [];
           setAtividades(lista);
+          setAtividadesFiltradas(lista);
         } else {
           toast.error("Não foi possível carregar atividades");
         }
@@ -115,6 +124,32 @@ export function OpenCompanyFlow() {
   useEffect(() => {
     fetchAtividades();
   }, [fetchAtividades]);
+
+  // Filtrar atividades localmente quando buscaCnae mudar
+  useEffect(() => {
+    if (!buscaCnae.trim()) {
+      setAtividadesFiltradas(atividades);
+      return;
+    }
+
+    const termo = buscaCnae.toLowerCase().trim();
+    const filtradas = atividades.filter(
+      (a) =>
+        a.codigo.toLowerCase().includes(termo) ||
+        a.descricao.toLowerCase().includes(termo) ||
+        a.servico?.toLowerCase().includes(termo),
+    );
+    setAtividadesFiltradas(filtradas);
+  }, [buscaCnae, atividades]);
+
+  // Buscar na API quando o usuário digitar um CNAE específico
+  const handleBuscarCnae = useCallback(() => {
+    if (buscaCnae.trim()) {
+      fetchAtividades(buscaCnae.trim());
+    } else {
+      fetchAtividades();
+    }
+  }, [buscaCnae, fetchAtividades]);
 
   // Validar documentos obrigatórios
   const validarDocumentos = () => {
@@ -218,31 +253,39 @@ export function OpenCompanyFlow() {
       toast.warning("Você pode adicionar no máximo 9 atividades secundárias.");
       return;
     }
+    const tempId = `temp-${Date.now()}-${Math.random()}`;
     setAtividadesSecundarias((prev) => [
       ...prev,
-      { codigo: "", servico: "", descricao: "" },
+      { codigo: "", servico: "", descricao: "", tempId } as AtividadeEmpresa & { tempId: string },
     ]);
   }
 
-  function removerAtividadeSecundaria(index: number) {
-    setAtividadesSecundarias((prev) => prev.filter((_, i) => i !== index));
+  function removerAtividadeSecundaria(tempId: string) {
+    setAtividadesSecundarias((prev) =>
+      prev.filter((atv) => {
+        const atvWithId = atv as AtividadeEmpresa & { tempId?: string };
+        return atvWithId.tempId !== tempId;
+      }),
+    );
   }
 
   function atualizarAtividadeSecundaria(
-    index: number,
+    tempId: string,
     codigo: string,
     atividade: AtividadeEmpresa | undefined,
   ) {
     setAtividadesSecundarias((prev) =>
-      prev.map((atv, i) =>
-        i === index
-          ? {
+      prev.map((atv) => {
+        const atvWithId = atv as AtividadeEmpresa & { tempId?: string };
+        return atvWithId.tempId === tempId
+          ? ({
               codigo,
               servico: atividade?.servico ?? "",
               descricao: atividade?.descricao ?? "",
-            }
-          : atv,
-      ),
+              tempId,
+            } as AtividadeEmpresa & { tempId: string })
+          : atv;
+      }),
     );
   }
 
@@ -277,11 +320,7 @@ export function OpenCompanyFlow() {
                   Denominação da Razão Social (Nome da Empresa){" "}
                   <span className="text-destructive">*</span>
                 </Label>
-                <Input
-                  id="razaoSocial"
-                  placeholder="Digite o nome"
-                  {...register("razaoSocial")}
-                />
+                <Input id="razaoSocial" placeholder="Digite o nome" {...register("razaoSocial")} />
                 {errors.razaoSocial && <ErrorText>{errors.razaoSocial.message}</ErrorText>}
 
                 <Label htmlFor="email">
@@ -335,27 +374,67 @@ export function OpenCompanyFlow() {
                 <Label>
                   Atividade principal (CNAE) <span className="text-destructive">*</span>
                 </Label>
-                <Select
-                  value={watch("atividadeCodigo")}
-                  onValueChange={(value) => {
-                    const atividade = atividades.find((a) => a.codigo === value);
-                    setValue("atividadeCodigo", value);
-                    setValue("atividadeDescricao", atividade?.descricao ?? "");
-                    setValue("atividadeServico", atividade?.servico ?? "");
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={loadingAtividades ? "Carregando..." : "Selecione"} />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[320px] min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]">
-                    {atividades.map((a) => (
-                      <SelectItem key={a.codigo} value={a.codigo}>
-                        <span className="font-medium">{a.codigo}</span>
-                        <span className="ml-2 text-muted-foreground">{a.descricao}</span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Buscar por CNAE ou descrição..."
+                      value={buscaCnae}
+                      onChange={(e) => setBuscaCnae(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleBuscarCnae();
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleBuscarCnae}
+                      disabled={loadingAtividades}
+                    >
+                      {loadingAtividades ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Search className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                  {buscaCnae && (
+                    <p className="text-xs text-muted-foreground">
+                      {atividadesFiltradas.length} atividade(s) encontrada(s)
+                    </p>
+                  )}
+                  <Select
+                    value={watch("atividadeCodigo")}
+                    onValueChange={(value) => {
+                      const atividade = atividadesFiltradas.find((a) => a.codigo === value);
+                      setValue("atividadeCodigo", value);
+                      setValue("atividadeDescricao", atividade?.descricao ?? "");
+                      setValue("atividadeServico", atividade?.servico ?? "");
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue
+                        placeholder={loadingAtividades ? "Carregando..." : "Selecione"}
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[320px] min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]">
+                      {atividadesFiltradas.length > 0 ? (
+                        atividadesFiltradas.map((a) => (
+                          <SelectItem key={a.codigo} value={a.codigo}>
+                            <span className="font-medium">{a.codigo}</span>
+                            <span className="ml-2 text-muted-foreground">{a.descricao}</span>
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="" disabled>
+                          Nenhuma atividade encontrada
+                        </SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {errors.atividadeCodigo && <ErrorText>{errors.atividadeCodigo.message}</ErrorText>}
 
                 <Label htmlFor="observacoes">
@@ -374,7 +453,9 @@ export function OpenCompanyFlow() {
               <div className="flex items-center justify-between">
                 <Label>
                   Atividades secundárias{" "}
-                  <span className="text-muted-foreground text-sm font-normal">(opcional, até 9)</span>
+                  <span className="text-muted-foreground text-sm font-normal">
+                    (opcional, até 9)
+                  </span>
                 </Label>
                 <Button
                   type="button"
@@ -386,45 +467,53 @@ export function OpenCompanyFlow() {
                   + Adicionar atividade
                 </Button>
               </div>
-              {atividadesSecundarias.map((atividade, index) => (
-                <div key={index} className="flex gap-2 items-start">
-                  <Select
-                    value={atividade.codigo}
-                    onValueChange={(value) => {
-                      const atividadeEncontrada = atividades.find((a) => a.codigo === value);
-                      atualizarAtividadeSecundaria(index, value, atividadeEncontrada);
-                    }}
-                  >
-                    <SelectTrigger className="flex-1">
-                      <SelectValue placeholder="Selecione uma atividade" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[320px] min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]">
-                      {atividades
-                        .filter(
-                          (a) =>
-                            a.codigo !== watch("atividadeCodigo") &&
-                            !atividadesSecundarias.some(
-                              (atv, i) => i !== index && atv.codigo === a.codigo,
-                            ),
-                        )
-                        .map((a) => (
-                          <SelectItem key={a.codigo} value={a.codigo}>
-                            <span className="font-medium">{a.codigo}</span>
-                            <span className="ml-2 text-muted-foreground">{a.descricao}</span>
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removerAtividadeSecundaria(index)}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+              {atividadesSecundarias.map((atividade) => {
+                const atividadeWithId = atividade as AtividadeEmpresa & { tempId?: string };
+                const tempId =
+                  atividadeWithId.tempId || atividade.codigo || `sec-${atividade.descricao}`;
+                return (
+                  <div key={tempId} className="flex gap-2 items-start">
+                    <Select
+                      value={atividade.codigo}
+                      onValueChange={(value) => {
+                        const atividadeEncontrada = atividadesFiltradas.find(
+                          (a) => a.codigo === value,
+                        );
+                        atualizarAtividadeSecundaria(tempId, value, atividadeEncontrada);
+                      }}
+                    >
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Selecione uma atividade" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-[320px] min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]">
+                        {atividadesFiltradas
+                          .filter(
+                            (a) =>
+                              a.codigo !== watch("atividadeCodigo") &&
+                              !atividadesSecundarias.some((atv) => {
+                                const atvWithId = atv as AtividadeEmpresa & { tempId?: string };
+                                return atvWithId.tempId !== tempId && atv.codigo === a.codigo;
+                              }),
+                          )
+                          .map((a) => (
+                            <SelectItem key={a.codigo} value={a.codigo}>
+                              <span className="font-medium">{a.codigo}</span>
+                              <span className="ml-2 text-muted-foreground">{a.descricao}</span>
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removerAtividadeSecundaria(tempId)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                );
+              })}
             </section>
 
             {/* Documentos Obrigatórios */}

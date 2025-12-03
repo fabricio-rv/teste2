@@ -357,9 +357,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="cep">
-                CEP (opcional)
-              </Label>
+              <Label htmlFor="cep">CEP (opcional)</Label>
               <ShadcnInput
                 id="cep"
                 placeholder="00000-000"
@@ -386,9 +384,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="estado">
-                Estado (opcional)
-              </Label>
+              <Label htmlFor="estado">Estado (opcional)</Label>
               <Select
                 value={field.value}
                 onValueChange={(value) => {
@@ -425,9 +421,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="cidade">
-                Cidade (opcional)
-              </Label>
+              <Label htmlFor="cidade">Cidade (opcional)</Label>
               <Select
                 value={field.value}
                 onValueChange={(value) => {
@@ -467,9 +461,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="bairro">
-                Bairro (opcional)
-              </Label>
+              <Label htmlFor="bairro">Bairro (opcional)</Label>
               <ShadcnInput
                 id="bairro"
                 placeholder="Digite o bairro"
@@ -491,9 +483,7 @@ export default function Step3({ nextPage }: Step3Props) {
           control={control}
           render={({ field }) => (
             <div className="space-y-2">
-              <Label htmlFor="logradouro">
-                Logradouro (opcional)
-              </Label>
+              <Label htmlFor="logradouro">Logradouro (opcional)</Label>
               <ShadcnInput
                 id="logradouro"
                 placeholder="Nome da rua/avenida"
@@ -511,9 +501,7 @@ export default function Step3({ nextPage }: Step3Props) {
         />
 
         <div className="space-y-2">
-          <Label htmlFor="numero">
-            Número da residência (opcional)
-          </Label>
+          <Label htmlFor="numero">Número da residência (opcional)</Label>
           <ShadcnInput
             id="numero"
             type="text"

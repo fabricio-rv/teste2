@@ -31,4 +31,3 @@ export function maskPhoneBR(value: string): string {
     }
   }
 }
-

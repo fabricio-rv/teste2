@@ -1,18 +1,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Lock, KeyRound, Mail } from "lucide-react";
+import { ArrowLeft, KeyRound, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { z } from "zod";
 import { toast } from "sonner";
+import { z } from "zod";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { httpClientInstance } from "@/services/httpClientInstance";
 import { ValidateUserFirstAccessService } from "@/services/api/auth/ValidateUserFirstAccessService";
+import { httpClientInstance } from "@/services/httpClientInstance";
 
 const firstAccessSchema = z
   .object({
@@ -130,7 +130,8 @@ export default function FirstAccess() {
             <div className="space-y-4">
               <h1 className="text-3xl font-bold leading-tight">Bem-vindo(a) à Lybber</h1>
               <p className="text-muted-foreground text-base">
-                Insira a senha temporária enviada por email e crie uma nova senha para acessar sua conta.
+                Insira a senha temporária enviada por email e crie uma nova senha para acessar sua
+                conta.
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -247,9 +248,7 @@ export default function FirstAccess() {
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Já tem uma conta?</span>
                 <Button variant="ghost" className="gap-2" asChild>
-                  <Link to="/login">
-                    Fazer login
-                  </Link>
+                  <Link to="/login">Fazer login</Link>
                 </Button>
               </div>
             </CardContent>
@@ -259,4 +258,3 @@ export default function FirstAccess() {
     </div>
   );
 }
-

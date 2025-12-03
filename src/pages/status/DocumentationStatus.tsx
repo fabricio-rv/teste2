@@ -1,16 +1,28 @@
-import { AlertCircle, FileCheck, FileWarning } from "lucide-react";
+import { AlertCircle, FileCheck, FileWarning, LogOut } from "lucide-react";
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useSessionStore } from "@/store/session";
 
 export default function DocumentationStatus() {
+  const clearSession = useSessionStore((s) => s.clearSession);
+  const navigate = useNavigate();
+
   useEffect(() => {
     toast.warning("Documentação em análise. O acesso está temporariamente bloqueado.", {
       duration: 4000,
     });
   }, []);
+
+  const handleLogout = () => {
+    clearSession();
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
+    navigate("/login");
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -43,6 +55,10 @@ export default function DocumentationStatus() {
             <Separator />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+              <Button variant="outline" onClick={handleLogout} className="w-full sm:w-auto">
+                <LogOut className="mr-2 h-4 w-4" />
+                Sair
+              </Button>
               <Button asChild className="w-full sm:w-auto">
                 <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
                   Falar com suporte

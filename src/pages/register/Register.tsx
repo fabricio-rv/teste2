@@ -222,38 +222,38 @@ export default function Register() {
           </Card>
 
           {page !== "planos" && (
-          <Card className="shadow-sm h-full bg-card/60">
-            <CardHeader>
-              <CardTitle className="text-2xl text-primary">Boas-vindas!</CardTitle>
-              <CardDescription className="text-base text-foreground">
-                Sua empresa começa aqui. A cada etapa, salvamos seu progresso para você continuar de
-                onde parou.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-muted-foreground">
-              <div className="rounded-lg bg-muted/50 p-4">
-                <p className="font-medium text-foreground">Dicas rápidas</p>
-                <ul className="mt-3 space-y-2 text-sm">
-                  <li>• Tenha documentos pessoais em mãos.</li>
-                  <li>• Revise seus dados antes de avançar.</li>
-                  <li>• Em caso de dúvida, nosso suporte está online.</li>
-                </ul>
-              </div>
-              <div className="rounded-lg border border-dashed border-muted/70 bg-background/60 p-4 text-sm">
-                <p className="text-foreground font-medium">Já tem uma conta?</p>
-                <p className="text-muted-foreground mb-3">
-                  Acesse para acompanhar seus serviços e dados.
-                </p>
-                <Button
-                  variant="outline"
-                  className="w-full border-primary text-primary hover:bg-primary/10"
-                  asChild
-                >
-                  <Link to="/login">Ir para login</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+            <Card className="shadow-sm h-full bg-card/60">
+              <CardHeader>
+                <CardTitle className="text-2xl text-primary">Boas-vindas!</CardTitle>
+                <CardDescription className="text-base text-foreground">
+                  Sua empresa começa aqui. A cada etapa, salvamos seu progresso para você continuar
+                  de onde parou.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4 text-muted-foreground">
+                <div className="rounded-lg bg-muted/50 p-4">
+                  <p className="font-medium text-foreground">Dicas rápidas</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    <li>• Tenha documentos pessoais em mãos.</li>
+                    <li>• Revise seus dados antes de avançar.</li>
+                    <li>• Em caso de dúvida, nosso suporte está online.</li>
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-dashed border-muted/70 bg-background/60 p-4 text-sm">
+                  <p className="text-foreground font-medium">Já tem uma conta?</p>
+                  <p className="text-muted-foreground mb-3">
+                    Acesse para acompanhar seus serviços e dados.
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="w-full border-primary text-primary hover:bg-primary/10"
+                    asChild
+                  >
+                    <Link to="/login">Ir para login</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       </main>

@@ -278,14 +278,15 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           };
 
           await rastreioUsuarioService.exec(dadosParaEnviar);
-          
+
           // Limpar dados do registro antes de redirecionar
           await clearAllData();
-          
+
           // Redirecionar para a página standalone de primeiro acesso
           navigate("/primeiro-acesso", {
             state: {
-              message: "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
+              message:
+                "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
             },
           });
         } else {
