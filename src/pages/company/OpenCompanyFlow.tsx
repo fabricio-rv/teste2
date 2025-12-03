@@ -145,7 +145,7 @@ export function OpenCompanyFlow() {
       const payload = {
         razaoSocial: data.razaoSocial,
         telefone: telefoneLimpo,
-        area: data.area,
+        area: data.area ?? "",
         email: data.email,
         capitalSocial: data.capitalSocial,
         endereco: {
