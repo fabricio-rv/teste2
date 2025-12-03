@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, FileUp, Loader2, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, FileUp, Loader2, Send, Sparkles, X, AlertTriangle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,26 +21,24 @@ import { EmpresaService } from "@/services/empresa/EmpresaService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import type { AtividadeEmpresa, DocumentoEmpresa } from "@/types/empresa";
+import { maskPhoneBR } from "@/utils/format/phoneBR";
 
-const addressSchema = z.object({
-  cep: z.string().min(5),
-  estado: z.string().min(2),
-  cidade: z.string().min(2),
-  bairro: z.string().min(2),
-  logradouro: z.string().min(2),
-  numero: z.string().min(1),
-});
+type DocumentoTipo = "iptu" | "contrato" | "avcb";
+
+type DocumentoObrigatorio = {
+  tipo: DocumentoTipo;
+  file: DocumentoEmpresa | null;
+};
 
 const formSchema = z.object({
   razaoSocial: z.string().min(3, "Informe a razão social"),
-  telefone: z.string().min(8, "Informe o telefone"),
-  area: z.string().min(2, "Informe a área"),
+  telefone: z.string().optional().or(z.literal("")),
+  area: z.string().optional().or(z.literal("")),
   email: z.string().email("E-mail inválido"),
   capitalSocial: z.coerce.number().nonnegative("Informe o capital social"),
   atividadeCodigo: z.string().min(1, "Selecione a atividade principal"),
   atividadeDescricao: z.string().optional(),
   atividadeServico: z.string().optional(),
-  endereco: addressSchema,
   observacoes: z.string().optional(),
 });
 
@@ -52,8 +50,14 @@ export function OpenCompanyFlow() {
   const clearSession = useSessionStore((s) => s.clearSession);
   const [atividades, setAtividades] = useState<AtividadeEmpresa[]>([]);
   const [loadingAtividades, setLoadingAtividades] = useState(false);
-  const [documents, setDocuments] = useState<DocumentoEmpresa[]>([]);
+  const [atividadesSecundarias, setAtividadesSecundarias] = useState<AtividadeEmpresa[]>([]);
+  const [documentosObrigatorios, setDocumentosObrigatorios] = useState<DocumentoObrigatorio[]>([
+    { tipo: "iptu", file: null },
+    { tipo: "contrato", file: null },
+    { tipo: "avcb", file: null },
+  ]);
   const [submitting, setSubmitting] = useState(false);
+  const [telefoneValue, setTelefoneValue] = useState("");
 
   const token = session?.token ?? localStorage.getItem("token") ?? undefined;
   const empresaService = useMemo(() => new EmpresaService(httpClientInstance, token), [token]);
@@ -83,14 +87,6 @@ export function OpenCompanyFlow() {
       atividadeCodigo: "",
       atividadeDescricao: "",
       atividadeServico: "",
-      endereco: {
-        cep: "",
-        estado: "",
-        cidade: "",
-        bairro: "",
-        logradouro: "",
-        numero: "",
-      },
       observacoes: "",
     },
   });
@@ -120,7 +116,21 @@ export function OpenCompanyFlow() {
     fetchAtividades();
   }, [fetchAtividades]);
 
+  // Validar documentos obrigatórios
+  const validarDocumentos = () => {
+    const faltando = documentosObrigatorios.filter((doc) => !doc.file);
+    if (faltando.length > 0) {
+      toast.error("Todos os documentos obrigatórios devem ser enviados.");
+      return false;
+    }
+    return true;
+  };
+
   const onSubmit = handleSubmit(async (data) => {
+    if (!validarDocumentos()) {
+      return;
+    }
+
     try {
       setSubmitting(true);
       const atividadePrincipal: AtividadeEmpresa = {
@@ -129,14 +139,24 @@ export function OpenCompanyFlow() {
         descricao: data.atividadeDescricao ?? "",
       };
 
+      // Remove caracteres não numéricos do telefone antes de enviar (se fornecido)
+      const telefoneLimpo = data.telefone ? data.telefone.replace(/\D/g, "") : "";
+
       const payload = {
         razaoSocial: data.razaoSocial,
-        telefone: data.telefone,
+        telefone: telefoneLimpo,
         area: data.area,
         email: data.email,
         capitalSocial: data.capitalSocial,
-        endereco: data.endereco,
-        atividades: [atividadePrincipal],
+        endereco: {
+          cep: "",
+          estado: "",
+          cidade: "",
+          bairro: "",
+          logradouro: "",
+          numero: "",
+        }, // Endereço será preenchido manualmente depois
+        atividades: [atividadePrincipal, ...atividadesSecundarias],
       };
 
       const response = await empresaService.cadastrarEmpresa(payload);
@@ -145,8 +165,12 @@ export function OpenCompanyFlow() {
         return;
       }
 
-      if (documents.length > 0) {
-        const docsResponse = await empresaService.enviarDocumentos(documents);
+      const todosDocumentos = documentosObrigatorios
+        .map((doc) => doc.file)
+        .filter((file): file is DocumentoEmpresa => file !== null);
+
+      if (todosDocumentos.length > 0) {
+        const docsResponse = await empresaService.enviarDocumentos(todosDocumentos);
         if (!docsResponse.sucesso || !("data" in docsResponse) || !docsResponse.data?.sucesso) {
           toast.warning("Empresa cadastrada, mas houve erro ao enviar documentos.");
         }
@@ -162,17 +186,64 @@ export function OpenCompanyFlow() {
     }
   });
 
-  async function handleFiles(files: FileList | null) {
-    if (!files) return;
-    const converters = Array.from(files).map(async (file) => {
-      const base64 = await toBase64(file);
-      return {
-        pdfbase64: base64,
-        fileName: file.name,
-      } satisfies DocumentoEmpresa;
-    });
-    const converted = await Promise.all(converters);
-    setDocuments((prev) => [...prev, ...converted]);
+  async function handleFileUpload(tipo: DocumentoTipo, files: FileList | null) {
+    if (!files || files.length === 0) return;
+
+    const file = files[0]; // Apenas um arquivo por tipo
+    if (file.type !== "application/pdf") {
+      toast.error("Apenas arquivos PDF são aceitos.");
+      return;
+    }
+
+    const base64 = await toBase64(file);
+    const documento: DocumentoEmpresa = {
+      pdfbase64: base64,
+      fileName: file.name,
+    };
+
+    setDocumentosObrigatorios((prev) =>
+      prev.map((doc) => (doc.tipo === tipo ? { ...doc, file: documento } : doc)),
+    );
+    toast.success("Documento enviado com sucesso!");
+  }
+
+  function removerDocumento(tipo: DocumentoTipo) {
+    setDocumentosObrigatorios((prev) =>
+      prev.map((doc) => (doc.tipo === tipo ? { ...doc, file: null } : doc)),
+    );
+  }
+
+  function adicionarAtividadeSecundaria() {
+    if (atividadesSecundarias.length >= 9) {
+      toast.warning("Você pode adicionar no máximo 9 atividades secundárias.");
+      return;
+    }
+    setAtividadesSecundarias((prev) => [
+      ...prev,
+      { codigo: "", servico: "", descricao: "" },
+    ]);
+  }
+
+  function removerAtividadeSecundaria(index: number) {
+    setAtividadesSecundarias((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function atualizarAtividadeSecundaria(
+    index: number,
+    codigo: string,
+    atividade: AtividadeEmpresa | undefined,
+  ) {
+    setAtividadesSecundarias((prev) =>
+      prev.map((atv, i) =>
+        i === index
+          ? {
+              codigo,
+              servico: atividade?.servico ?? "",
+              descricao: atividade?.descricao ?? "",
+            }
+          : atv,
+      ),
+    );
   }
 
   return (
@@ -192,45 +263,78 @@ export function OpenCompanyFlow() {
           </CardHeader>
 
           <CardContent className="space-y-8">
+            {/* Alerta sobre formato PDF */}
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-start gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+              <p className="text-sm text-amber-800">
+                Atenção: Os documentos devem estar no formato PDF
+              </p>
+            </div>
+
             <section className="grid gap-6 lg:grid-cols-2">
               <div className="space-y-3">
-                <Label htmlFor="razaoSocial">Razão social</Label>
+                <Label htmlFor="razaoSocial">
+                  Denominação da Razão Social (Nome da Empresa){" "}
+                  <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="razaoSocial"
-                  placeholder="Minha Empresa LTDA"
+                  placeholder="Digite o nome"
                   {...register("razaoSocial")}
                 />
                 {errors.razaoSocial && <ErrorText>{errors.razaoSocial.message}</ErrorText>}
 
-                <Label htmlFor="email">E-mail</Label>
+                <Label htmlFor="email">
+                  E-mail <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="contato@empresa.com"
+                  readOnly
+                  className="bg-muted cursor-not-allowed"
                   {...register("email")}
                 />
                 {errors.email && <ErrorText>{errors.email.message}</ErrorText>}
 
-                <Label htmlFor="telefone">Telefone</Label>
-                <Input id="telefone" placeholder="11999999999" {...register("telefone")} />
+                <Label htmlFor="telefone">
+                  Telefone <span className="text-muted-foreground text-sm">(opcional)</span>
+                </Label>
+                <Input
+                  id="telefone"
+                  placeholder="(11) 99999-9999"
+                  value={telefoneValue}
+                  onChange={(e) => {
+                    const masked = maskPhoneBR(e.target.value);
+                    setTelefoneValue(masked);
+                    const numbersOnly = e.target.value.replace(/\D/g, "");
+                    setValue("telefone", numbersOnly, { shouldValidate: true });
+                  }}
+                />
                 {errors.telefone && <ErrorText>{errors.telefone.message}</ErrorText>}
 
-                <Label htmlFor="area">Área de atuação</Label>
+                <Label htmlFor="area">
+                  Área de atuação <span className="text-muted-foreground text-sm">(opcional)</span>
+                </Label>
                 <Input id="area" placeholder="Consultoria, Comércio..." {...register("area")} />
                 {errors.area && <ErrorText>{errors.area.message}</ErrorText>}
 
-                <Label htmlFor="capitalSocial">Capital social</Label>
+                <Label htmlFor="capitalSocial">
+                  Valor do Capital Social <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="capitalSocial"
                   type="number"
                   step="0.01"
+                  placeholder="Ex: 1000.00"
                   {...register("capitalSocial")}
                 />
                 {errors.capitalSocial && <ErrorText>{errors.capitalSocial.message}</ErrorText>}
               </div>
 
               <div className="space-y-3">
-                <Label>Atividade principal (CNAE)</Label>
+                <Label>
+                  Atividade principal (CNAE) <span className="text-destructive">*</span>
+                </Label>
                 <Select
                   value={watch("atividadeCodigo")}
                   onValueChange={(value) => {
@@ -254,7 +358,9 @@ export function OpenCompanyFlow() {
                 </Select>
                 {errors.atividadeCodigo && <ErrorText>{errors.atividadeCodigo.message}</ErrorText>}
 
-                <Label htmlFor="observacoes">Observações (opcional)</Label>
+                <Label htmlFor="observacoes">
+                  Observações <span className="text-muted-foreground text-sm">(opcional)</span>
+                </Label>
                 <Textarea
                   id="observacoes"
                   placeholder="Algum detalhe adicional sobre a atividade ou operação."
@@ -263,47 +369,173 @@ export function OpenCompanyFlow() {
               </div>
             </section>
 
-            <section className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-3">
-                <Label>Endereço</Label>
-                <Input placeholder="CEP" {...register("endereco.cep")} />
-                <Input placeholder="Estado" {...register("endereco.estado")} />
-                <Input placeholder="Cidade" {...register("endereco.cidade")} />
-                <Input placeholder="Bairro" {...register("endereco.bairro")} />
-                <Input placeholder="Logradouro" {...register("endereco.logradouro")} />
-                <Input placeholder="Número" {...register("endereco.numero")} />
-                {errors.endereco && <ErrorText>Preencha todos os campos do endereço.</ErrorText>}
+            {/* Atividades Secundárias */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>
+                  Atividades secundárias{" "}
+                  <span className="text-muted-foreground text-sm font-normal">(opcional, até 9)</span>
+                </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={adicionarAtividadeSecundaria}
+                  disabled={atividadesSecundarias.length >= 9}
+                >
+                  + Adicionar atividade
+                </Button>
               </div>
+              {atividadesSecundarias.map((atividade, index) => (
+                <div key={index} className="flex gap-2 items-start">
+                  <Select
+                    value={atividade.codigo}
+                    onValueChange={(value) => {
+                      const atividadeEncontrada = atividades.find((a) => a.codigo === value);
+                      atualizarAtividadeSecundaria(index, value, atividadeEncontrada);
+                    }}
+                  >
+                    <SelectTrigger className="flex-1">
+                      <SelectValue placeholder="Selecione uma atividade" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[320px] min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]">
+                      {atividades
+                        .filter(
+                          (a) =>
+                            a.codigo !== watch("atividadeCodigo") &&
+                            !atividadesSecundarias.some(
+                              (atv, i) => i !== index && atv.codigo === a.codigo,
+                            ),
+                        )
+                        .map((a) => (
+                          <SelectItem key={a.codigo} value={a.codigo}>
+                            <span className="font-medium">{a.codigo}</span>
+                            <span className="ml-2 text-muted-foreground">{a.descricao}</span>
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removerAtividadeSecundaria(index)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </section>
 
-              <div className="space-y-3">
-                <Label>Documentos (PDF)</Label>
-                <div className="flex items-center gap-3">
-                  <Button variant="outline" asChild>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <FileUp className="h-4 w-4" /> Selecionar PDFs
+            {/* Documentos Obrigatórios */}
+            <section className="space-y-4">
+              <Label className="text-base font-semibold">Documentos obrigatórios</Label>
+
+              {/* IPTU */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">
+                  IPTU - 2024 ou 2025 - Página externa (Capa) com dados do imóvel - Cópia Simples,
+                  do local onde será estabelecido a empresa (obrigatório)
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" asChild className="flex-1">
+                    <label className="flex cursor-pointer items-center justify-center gap-2">
+                      <FileUp className="h-4 w-4" /> Escolha um arquivo
                       <input
                         type="file"
                         className="hidden"
                         accept="application/pdf"
-                        multiple
-                        onChange={(e) => handleFiles(e.target.files)}
+                        onChange={(e) => handleFileUpload("iptu", e.target.files)}
                       />
                     </label>
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => fetchAtividades()}>
-                    Recarregar atividades
-                  </Button>
+                  {documentosObrigatorios.find((d) => d.tipo === "iptu")?.file && (
+                    <div className="flex items-center gap-2 flex-1">
+                      <span className="text-sm text-muted-foreground truncate">
+                        {documentosObrigatorios.find((d) => d.tipo === "iptu")?.file?.fileName}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removerDocumento("iptu")}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
-                {documents.length > 0 && (
-                  <div className="rounded-lg border border-border/70 bg-muted/30 p-3 text-sm text-muted-foreground">
-                    <p className="font-medium text-foreground">Documentos selecionados</p>
-                    <ul className="mt-2 space-y-1">
-                      {documents.map((doc) => (
-                        <li key={doc.fileName}>{doc.fileName}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+              </div>
+
+              {/* Contrato de Locação/Escritura */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">
+                  Cópia do Contrato de Locação, as assinaturas deverão estar com firma reconhecida
+                  OU Escritura em nome do sócio. (obrigatório)
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" asChild className="flex-1">
+                    <label className="flex cursor-pointer items-center justify-center gap-2">
+                      <FileUp className="h-4 w-4" /> Escolha um arquivo
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept="application/pdf"
+                        onChange={(e) => handleFileUpload("contrato", e.target.files)}
+                      />
+                    </label>
+                  </Button>
+                  {documentosObrigatorios.find((d) => d.tipo === "contrato")?.file && (
+                    <div className="flex items-center gap-2 flex-1">
+                      <span className="text-sm text-muted-foreground truncate">
+                        {documentosObrigatorios.find((d) => d.tipo === "contrato")?.file?.fileName}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removerDocumento("contrato")}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* AVCB */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">
+                  Cópia do AVCB do imóvel - vigente (obrigatório)
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" asChild className="flex-1">
+                    <label className="flex cursor-pointer items-center justify-center gap-2">
+                      <FileUp className="h-4 w-4" /> Escolha um arquivo
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept="application/pdf"
+                        onChange={(e) => handleFileUpload("avcb", e.target.files)}
+                      />
+                    </label>
+                  </Button>
+                  {documentosObrigatorios.find((d) => d.tipo === "avcb")?.file && (
+                    <div className="flex items-center gap-2 flex-1">
+                      <span className="text-sm text-muted-foreground truncate">
+                        {documentosObrigatorios.find((d) => d.tipo === "avcb")?.file?.fileName}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removerDocumento("avcb")}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
