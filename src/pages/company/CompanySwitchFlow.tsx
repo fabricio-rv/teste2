@@ -21,7 +21,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { CompanySwitchService } from "@/services/empresa/CompanySwitchService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
-import type { DocumentoEmpresa } from "@/types/empresa";
 import type { BuscaCnpjResponse } from "@/types/empresa-troca";
 import { maskCnpj } from "@/utils/format/cnpj";
 import { maskPhoneBR } from "@/utils/format/phoneBR";
@@ -113,7 +112,6 @@ export function CompanySwitchFlow() {
   const token = session?.token ?? localStorage.getItem("token") ?? undefined;
   const service = useMemo(() => new CompanySwitchService(httpClientInstance, token), [token]);
 
-  const [documents, setDocuments] = useState<DocumentoEmpresa[]>([]);
   const [loadingCnpj, setLoadingCnpj] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cnpjBuscado, setCnpjBuscado] = useState(false);
@@ -139,7 +137,6 @@ export function CompanySwitchFlow() {
     register,
     handleSubmit,
     setValue,
-    getValues,
     watch,
     control,
     formState: { errors },
@@ -764,7 +761,7 @@ export function CompanySwitchFlow() {
                 </div>
                 <Label>Documentos obrigatórios</Label>
                 <div className="space-y-4">
-                  {documentosObrigatorios.map((doc, index) => (
+                  {documentosObrigatorios.map((doc) => (
                     <div key={doc.tipo} className="flex flex-col gap-2">
                       <Label
                         htmlFor={`doc-${doc.tipo}`}
