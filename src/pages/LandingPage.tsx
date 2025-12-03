@@ -26,12 +26,14 @@ export default function LandingPage() {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm text-white/90 hidden sm:inline">Já tem uma conta?</span>
-            <Button 
-              variant="ghost" 
-              className="border border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/50" 
+            <Button
+              variant="ghost"
+              className="border border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/50"
               asChild
             >
-              <Link to="/login" className="text-white">Fazer login</Link>
+              <Link to="/login" className="text-white">
+                Fazer login
+              </Link>
             </Button>
           </div>
         </div>

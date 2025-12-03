@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
@@ -54,7 +54,7 @@ export default function ScreenChangePasswordFirstAccess({
   const loadSavedData = useCallback(async () => {
     // Não carregar dados salvos no modo standalone
     if (isStandalone) return;
-    
+
     try {
       const savedProgress = await persistenceService.loadProgress();
 
@@ -77,7 +77,7 @@ export default function ScreenChangePasswordFirstAccess({
   const enviarDadosParaServidor = async () => {
     // Não enviar dados de rastreio no modo standalone
     if (isStandalone) return true;
-    
+
     try {
       const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
 
@@ -103,7 +103,7 @@ export default function ScreenChangePasswordFirstAccess({
   const saveCurrentData = useCallback(async () => {
     // Não salvar dados no modo standalone
     if (isStandalone) return;
-    
+
     try {
       const currentFormValues = watchedFields;
 
@@ -195,7 +195,9 @@ export default function ScreenChangePasswordFirstAccess({
         if (isStandalone) {
           // Modo standalone: redireciona para login
           await clearAllData();
-          navigate("/login", { state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." } });
+          navigate("/login", {
+            state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." },
+          });
         } else {
           // Modo registro: continua o fluxo
           await enviarDadosParaServidor();

@@ -3,6 +3,7 @@ import type { HttpClient, IUseApiConfig, ResponseApi } from "@/interface/HttpCli
 
 const API_URL = import.meta.env.VITE_API_URL;
 const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT;
+const IS_DEV = import.meta.env.DEV;
 
 class AxiosAdapter implements HttpClient {
   private apiClient: AxiosInstance;
@@ -10,7 +11,7 @@ class AxiosAdapter implements HttpClient {
   constructor() {
     this.apiClient = axios.create({
       baseURL: API_URL,
-      timeout: Number(API_TIMEOUT) || 15000,
+      timeout: Number(API_TIMEOUT) || 60000, // Aumentado para 60 segundos
       withCredentials: false,
     });
 
@@ -33,7 +34,9 @@ class AxiosAdapter implements HttpClient {
         return requestConfig;
       },
       (error) => {
-        console.error("❌ Erro no request interceptor:", error);
+        if (IS_DEV) {
+          console.error("❌ Erro no request interceptor:", error);
+        }
         return Promise.reject(error);
       },
     );
@@ -43,13 +46,15 @@ class AxiosAdapter implements HttpClient {
         return response;
       },
       (error) => {
-        console.error("❌ Axios Response Error:", {
-          status: error.response?.status,
-          data: error.response?.data,
-          url: error.config?.url,
-          message: error.message,
-          code: error.code,
-        });
+        if (IS_DEV) {
+          console.error("❌ Axios Response Error:", {
+            status: error.response?.status,
+            data: error.response?.data,
+            url: error.config?.url,
+            message: error.message,
+            code: error.code,
+          });
+        }
 
         return Promise.reject(error);
       },
@@ -72,11 +77,13 @@ class AxiosAdapter implements HttpClient {
         headers: config.headers || {},
       };
 
-      console.log("🔗 Fazendo requisição:", {
-        url: `${requestConfig.baseURL}${requestConfig.url}`,
-        method: requestConfig.method,
-        headers: requestConfig.headers,
-      });
+      if (IS_DEV) {
+        console.log("🔗 Fazendo requisição:", {
+          url: `${requestConfig.baseURL}${requestConfig.url}`,
+          method: requestConfig.method,
+          headers: requestConfig.headers,
+        });
+      }
 
       const response = await this.apiClient(requestConfig);
 
@@ -86,18 +93,27 @@ class AxiosAdapter implements HttpClient {
         data: response.data,
       };
     } catch (error: unknown) {
-      console.error("❌ Erro na requisição AxiosAdapter:");
-
       if (axios.isAxiosError(error)) {
-        console.error("🔍 Detalhes do erro Axios:");
-        console.error("Mensagem:", error.message);
-        console.error("Código:", error.code);
+        if (IS_DEV) {
+          console.error("❌ Erro na requisição AxiosAdapter:");
+          console.error("🔍 Detalhes do erro Axios:");
+          console.error("Mensagem:", error.message);
+          console.error("Código:", error.code);
+
+          if (error.response) {
+            console.error("Status:", error.response.status);
+            console.error("Dados do erro:", error.response.data);
+            console.error("Headers:", error.response.headers);
+          } else if (error.request) {
+            console.error("❌ Nenhuma resposta recebida - Verifique:");
+            console.error("1. Servidor está rodando?");
+            console.error("2. URL está correta?");
+            console.error("3. Problema de CORS?");
+            console.error("4. Conexão com internet?");
+          }
+        }
 
         if (error.response) {
-          console.error("Status:", error.response.status);
-          console.error("Dados do erro:", error.response.data);
-          console.error("Headers:", error.response.headers);
-
           return {
             sucesso: false,
             status: error.response.status,
@@ -105,12 +121,6 @@ class AxiosAdapter implements HttpClient {
             mensagem: error.response.data?.message || error.message,
           } as unknown as ResponseApi<ResponseSuccess>;
         } else if (error.request) {
-          console.error("❌ Nenhuma resposta recebida - Verifique:");
-          console.error("1. Servidor está rodando?");
-          console.error("2. URL está correta?");
-          console.error("3. Problema de CORS?");
-          console.error("4. Conexão com internet?");
-
           return {
             sucesso: false,
             status: 0,
@@ -121,7 +131,9 @@ class AxiosAdapter implements HttpClient {
       }
 
       // Erro inesperado
-      console.error("❌ Erro inesperado:", error);
+      if (IS_DEV) {
+        console.error("❌ Erro inesperado:", error);
+      }
       return {
         sucesso: false,
         status: 500,

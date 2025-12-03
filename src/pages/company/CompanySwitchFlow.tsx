@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, AlertTriangle, FileUp, Loader2, Search, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FileUp, Loader2, Search, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,11 +21,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { CompanySwitchService } from "@/services/empresa/CompanySwitchService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
-import type { BuscaCnpjResponse } from "@/types/empresa-troca";
+import type { BuscaCnpjResponse, TrocaContadorPayload } from "@/types/empresa-troca";
+import Checkbox from "@/utils/checkbox";
 import { maskCnpj } from "@/utils/format/cnpj";
 import { maskPhoneBR } from "@/utils/format/phoneBR";
 import { maskZipCode } from "@/utils/format/zipCode";
-import Checkbox from "@/utils/checkbox";
 
 const switchSchema = z
   .object({
@@ -41,14 +41,16 @@ const switchSchema = z
     numero: z.string().min(1, "Informe o número"),
     cep: z.string().min(5, "Informe o CEP"),
     codigoMunicipio: z.string().min(1, "Informe o código do município"),
-    inscricaoMunicipal: z.string().optional(),
-    regimeTributario: z.enum(["Simples Nacional", "Micro empresa", "(MEI)"], {
+    inscricaoMunicipal: z.string().min(1, "Informe a inscrição municipal"),
+    regimeTributario: z.enum(["Simples Nacional", "Micro empresa individual (MEI)"], {
       errorMap: () => ({ message: "Selecione o regime tributário" }),
     }),
     teveContador: z.boolean(),
     contadorNome: z.string().optional(),
     contadorTelefone: z.string().optional(),
-    contadorEmail: z.string().email().optional(),
+    contadorEmail: z
+      .union([z.string().email("E-mail inválido"), z.literal(""), z.undefined()])
+      .optional(),
     teveFuncionariosUltimosDozeMeses: z.boolean(),
     temFuncionariosAtivos: z.boolean(),
     pendencia: z.enum(["1", "2", "3"], {
@@ -65,19 +67,21 @@ const switchSchema = z
   .refine(
     (data) => {
       if (data.teveContador) {
-        return (
-          data.contadorNome &&
-          data.contadorNome.trim().length > 0 &&
-          data.contadorTelefone &&
-          data.contadorTelefone.trim().length > 0 &&
+        const nomeValido = data.contadorNome && data.contadorNome.trim().length > 0;
+        const telefoneValido = data.contadorTelefone && data.contadorTelefone.trim().length > 0;
+        const emailValido = data.contadorEmail && data.contadorEmail.trim().length > 0;
+        // Validação básica de email (contém @ e .)
+        const emailFormatValido =
+          emailValido &&
           data.contadorEmail &&
-          data.contadorEmail.trim().length > 0
-        );
+          data.contadorEmail.includes("@") &&
+          data.contadorEmail.includes(".");
+        return nomeValido && telefoneValido && emailFormatValido;
       }
       return true;
     },
     {
-      message: "Preencha todos os dados do contador anterior",
+      message: "Preencha todos os dados do contador anterior corretamente",
       path: ["contadorNome"],
     },
   )
@@ -119,6 +123,12 @@ export function CompanySwitchFlow() {
   const [telefoneValue, setTelefoneValue] = useState("");
   const [contadorTelefoneValue, setContadorTelefoneValue] = useState("");
   const [certificadoFile, setCertificadoFile] = useState<File | null>(null);
+  const [dadosCnpj, setDadosCnpj] = useState<{
+    capitalSocial?: number;
+    naturezaJuridica?: number;
+    fundacao?: string;
+    acronimoMe?: string;
+  }>({});
 
   type DocumentoTipo = "contrato-social" | "iptu" | "defis";
 
@@ -180,50 +190,70 @@ export function CompanySwitchFlow() {
 
     try {
       setSubmitting(true);
-      
+
       // Limpar telefone antes de enviar
       const telefoneLimpo = data.telefone.replace(/\D/g, "");
       const contadorTelefoneLimpo = data.contadorTelefone?.replace(/\D/g, "") ?? "";
       const cepLimpo = data.cep.replace(/\D/g, "");
       const cnpjLimpo = cnpjValue.replace(/\D/g, "");
 
-      const payload = {
+      const payload: Record<string, unknown> = {
         teveContador: data.teveContador,
-        contadorAntigo: data.teveContador
-          ? {
-              nome: data.contadorNome ?? "",
-              telefone: contadorTelefoneLimpo,
-              email: data.contadorEmail ?? "",
-            }
-          : undefined,
         teveFuncionariosUltimosDozeMeses: data.teveFuncionariosUltimosDozeMeses,
         temFuncionariosAtivos: data.temFuncionariosAtivos,
         pendencia: Number(data.pendencia),
         cnpj: cnpjLimpo,
-        inscricaoMunicipal: data.inscricaoMunicipal,
-        razaoSocial: data.razaoSocial,
         cep: cepLimpo,
+        razaoSocial: data.razaoSocial,
         telefone: telefoneLimpo,
-        codigoMunicipio: data.codigoMunicipio,
         uf: data.uf,
+        municipio: data.municipio,
         bairro: data.bairro,
         rua: data.rua,
         numero: data.numero,
-        area: data.area,
-        municipio: data.municipio,
         regimeTributario: data.regimeTributario,
+        codigoMunicipio: data.codigoMunicipio,
+        area: data.area,
+        capitalSocial: dadosCnpj.capitalSocial ?? 0,
+        naturezaJuridica: dadosCnpj.naturezaJuridica ?? 0,
+        fundacao: dadosCnpj.fundacao
+          ? new Date(dadosCnpj.fundacao).toISOString()
+          : new Date().toISOString(),
+        acronimoMe: dadosCnpj.acronimoMe ?? "",
+        inscricaoMunicipal: data.inscricaoMunicipal,
         temAlvara: data.temAlvara,
         registroConselhoClasse: data.registroConselhoClasse,
         descricaoAtividades: data.descricaoAtividades,
         possuiCertificadoDigital: data.possuiCertificadoDigital,
-        naturezaJuridica: undefined,
-        capitalSocial: undefined,
-        acronimoMe: undefined,
-        senhaCertificado: data.possuiCertificadoDigital ? data.senhaCertificado : undefined,
-        fundacao: undefined,
+        // Backend espera sempre o objeto contadorAntigo, mesmo sem contador prévio
+        contadorAntigo: {
+          nome: "",
+          telefone: "",
+          email: "",
+        },
       };
 
-      const resp = await service.cadastrarTroca(payload);
+      // Preencher dados do contador antigo quando informado
+      if (data.teveContador) {
+        payload.contadorAntigo = {
+          nome: data.contadorNome ?? "",
+          telefone: contadorTelefoneLimpo,
+          email: data.contadorEmail ?? "",
+        };
+      }
+
+      // Adicionar campos de certificado (sempre enviar, mesmo quando false)
+      payload.senhaCertificado = data.senhaCertificado ?? "";
+      payload.dataVencimentoCertificado = new Date().toISOString();
+
+      // Remover campos undefined/null do payload
+      const payloadLimpo = Object.fromEntries(
+        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== null),
+      );
+
+      console.log("📤 Payload sendo enviado:", JSON.stringify(payloadLimpo, null, 2));
+
+      const resp = await service.cadastrarTroca(payloadLimpo as TrocaContadorPayload);
       if (!resp.sucesso || !("data" in resp) || !resp.data?.sucesso) {
         toast.error("Falha ao cadastrar troca de contador");
         return;
@@ -233,7 +263,7 @@ export function CompanySwitchFlow() {
       const docsParaEnviar = documentosObrigatorios
         .filter((doc) => doc.file !== null)
         .map((doc) => doc.file as { pdfbase64: string; fileName: string });
-      
+
       if (docsParaEnviar.length > 0) {
         const docsResp = await service.enviarDocumentos(docsParaEnviar);
         if (!docsResp.sucesso || !("data" in docsResp) || !docsResp.data?.sucesso) {
@@ -295,7 +325,7 @@ export function CompanySwitchFlow() {
     const allowedTypes = ["application/pdf", "application/x-pkcs12"];
     const allowedExtensions = [".pdf", ".p12", ".pfx"];
     const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
-    
+
     if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
       toast.error("Apenas arquivos PDF ou certificados (.p12/.pfx) são aceitos");
       return;
@@ -363,6 +393,14 @@ export function CompanySwitchFlow() {
         setValue("descricaoAtividades", principal.atividade.descricao);
       }
     }
+
+    // Armazenar dados adicionais do CNPJ
+    setDadosCnpj({
+      capitalSocial: data.capitalSocial,
+      naturezaJuridica: data.naturezaJuridica,
+      fundacao: data.fundacao,
+      acronimoMe: data.acronimoMe,
+    });
   }
 
   return (
@@ -422,7 +460,9 @@ export function CompanySwitchFlow() {
                     <p className="text-base font-semibold">{cnpjValue}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-muted-foreground">Razão Social</Label>
+                    <Label className="text-sm font-medium text-muted-foreground">
+                      Razão Social
+                    </Label>
                     <p className="text-base font-semibold">{watch("razaoSocial")}</p>
                   </div>
                 </div>
@@ -449,19 +489,20 @@ export function CompanySwitchFlow() {
                     <Input
                       id="telefone"
                       value={telefoneValue}
-                      onChange={(e) => {
-                        const masked = maskPhoneBR(e.target.value);
-                        setTelefoneValue(masked);
-                        const limpo = masked.replace(/\D/g, "");
-                        setValue("telefone", limpo, { shouldValidate: true });
-                      }}
+                      readOnly
+                      className="bg-muted cursor-not-allowed"
                     />
                     {errors.telefone && <ErrorText>{errors.telefone.message}</ErrorText>}
 
                     <Label htmlFor="area">
                       Área <span className="text-destructive">*</span>
                     </Label>
-                    <Input id="area" {...register("area")} />
+                    <Input
+                      id="area"
+                      readOnly
+                      className="bg-muted cursor-not-allowed"
+                      {...register("area")}
+                    />
                     {errors.area && <ErrorText>{errors.area.message}</ErrorText>}
                   </div>
 
@@ -551,7 +592,9 @@ export function CompanySwitchFlow() {
                       className={cnpjBuscado ? "bg-muted cursor-not-allowed" : ""}
                       {...register("codigoMunicipio")}
                     />
-                    {errors.codigoMunicipio && <ErrorText>{errors.codigoMunicipio.message}</ErrorText>}
+                    {errors.codigoMunicipio && (
+                      <ErrorText>{errors.codigoMunicipio.message}</ErrorText>
+                    )}
                   </div>
                 </div>
               )}
@@ -573,8 +616,9 @@ export function CompanySwitchFlow() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="Simples Nacional">Simples Nacional</SelectItem>
-                          <SelectItem value="Micro empresa">Micro empresa</SelectItem>
-                          <SelectItem value="(MEI)">(MEI)</SelectItem>
+                          <SelectItem value="Micro empresa individual (MEI)">
+                            Micro empresa individual (MEI)
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     )}
@@ -591,8 +635,13 @@ export function CompanySwitchFlow() {
                     <ErrorText>{errors.descricaoAtividades.message}</ErrorText>
                   )}
 
-                  <Label htmlFor="inscricaoMunicipal">Inscrição municipal (opcional)</Label>
+                  <Label htmlFor="inscricaoMunicipal">
+                    Inscrição municipal <span className="text-destructive">*</span>
+                  </Label>
                   <Input id="inscricaoMunicipal" {...register("inscricaoMunicipal")} />
+                  {errors.inscricaoMunicipal && (
+                    <ErrorText>{errors.inscricaoMunicipal.message}</ErrorText>
+                  )}
                 </div>
 
                 <div className="space-y-3">
@@ -633,11 +682,7 @@ export function CompanySwitchFlow() {
                           )}
                         </div>
                         <div>
-                          <Input
-                            type="email"
-                            placeholder="E-mail"
-                            {...register("contadorEmail")}
-                          />
+                          <Input type="email" placeholder="E-mail" {...register("contadorEmail")} />
                           {errors.contadorEmail && (
                             <ErrorText>{errors.contadorEmail.message}</ErrorText>
                           )}
@@ -767,8 +812,7 @@ export function CompanySwitchFlow() {
                         htmlFor={`doc-${doc.tipo}`}
                         className="text-sm font-medium text-foreground"
                       >
-                        {doc.tipo === "contrato-social" &&
-                          "Contrato social (obrigatório)"}
+                        {doc.tipo === "contrato-social" && "Contrato social (obrigatório)"}
                         {doc.tipo === "iptu" &&
                           "Comprovante de residência da empresa (IPTU) (obrigatório)"}
                         {doc.tipo === "defis" && "DEFIS (opcional)"}
