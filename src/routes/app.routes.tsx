@@ -13,6 +13,7 @@ import PaymentPendingStatus from "@/pages/status/PaymentPendingStatus";
 import SubscriptionCancelledStatus from "@/pages/status/SubscriptionCancelledStatus";
 import SubscriptionPlan from "../pages/plan/SubscriptionPlan";
 import LoginDelete from "@/pages/login-delete/Login";
+import FormularioExclusao from "@/pages/formulario-delete/Formulario";
 
 export default function AppRouter() {
   return (
@@ -30,8 +31,8 @@ export default function AppRouter() {
       <Route path="/status/assinatura-cancelada" element={<SubscriptionCancelledStatus />} />
       <Route path="/status/ativacao" element={<ActivationPendingStatus />} />
       <Route path="/solicitar-exclusao" element={<LoginDelete />} />
-      <Route path="/formulario-exclusao" element={<LoginDelete />} />
-      
+      <Route path="/formulario-exclusao" element={<FormularioExclusao />} />
+
       <Route element={<AppLayout />}>
         <Route path="/meu-plano" element={<SubscriptionPlan />} />
         <Route path="/register-web" element={<RegisterWeb />} />
