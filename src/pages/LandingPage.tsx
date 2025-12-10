@@ -124,7 +124,9 @@ export default function LandingPage() {
             <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
               <CardHeader>
                 <CardTitle className="text-xl">Lybber Gestor</CardTitle>
-                <CardDescription>Ideal para MEIs e autônomos que precisam do básico.</CardDescription>
+                <CardDescription>
+                  Ideal para MEIs e autônomos que precisam do básico.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="text-3xl font-bold">
@@ -133,10 +135,12 @@ export default function LandingPage() {
                 </div>
                 <ul className="space-y-3 text-sm">
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de NF-e (com limite de 25/mês)
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de NF-e (com
+                    limite de 25/mês)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Controle financeiro básico
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Controle financeiro
+                    básico
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Cálculo de impostos (DAS)
@@ -148,10 +152,12 @@ export default function LandingPage() {
                     <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (1 sócio)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte via e-mail SLA 24hrs
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte via e-mail SLA
+                    24hrs
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Login compartilhado: vários acessos com um único usuário.
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Login compartilhado:
+                    vários acessos com um único usuário.
                   </li>
                 </ul>
                 <Button
@@ -187,7 +193,8 @@ export default function LandingPage() {
                     Emissão de NF-e (ilimitadas)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Emissão de boletos e Pix (ilimitados)
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Emissão de boletos e Pix
+                    (ilimitados)
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Cálculo de impostos (DAS)
@@ -196,16 +203,19 @@ export default function LandingPage() {
                     <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração anual (DEFIS)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração de faturamento assinada
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Declaração de faturamento
+                    assinada
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Pró-labore (1 sócio)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Suporte via e-mail + WhatsApp SLA de 2 hrs
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Suporte via e-mail +
+                    WhatsApp SLA de 2 hrs
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Login compartilhado: vários acessos com um único usuário.
+                    <CheckCircle2 className="mr-2 h-5 w-5 text-primary" /> Login compartilhado:
+                    vários acessos com um único usuário.
                   </li>
                 </ul>
                 <Button
@@ -228,7 +238,9 @@ export default function LandingPage() {
               </div>
               <CardHeader>
                 <CardTitle className="text-xl">Lybber Global</CardTitle>
-                <CardDescription>Para empresas com maior porte que buscam uma solução premium.</CardDescription>
+                <CardDescription>
+                  Para empresas com maior porte que buscam uma solução premium.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="text-3xl font-bold">
@@ -237,10 +249,12 @@ export default function LandingPage() {
                 </div>
                 <ul className="space-y-3 text-sm">
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de NF-e (ilimitadas)
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de NF-e
+                    (ilimitadas)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de boletos e Pix (ilimitados)
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Emissão de boletos e Pix
+                    (ilimitados)
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Cálculo de impostos (DAS)
@@ -249,19 +263,24 @@ export default function LandingPage() {
                     <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Declaração anual (DEFIS)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Declaração de faturamento assinada
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Declaração de faturamento
+                    assinada
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (múltiplos sócios)
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Pró-labore (múltiplos
+                    sócios)
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte prioritário via e-mail + WhatsApp + telefone SLA de 30 min
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Suporte prioritário via
+                    e-mail + WhatsApp + telefone SLA de 30 min
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Agendamento de reunião trimestral
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Agendamento de reunião
+                    trimestral
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Login compartilhado: vários acessos com um único usuário.
+                    <CheckCircle2 className="mr-2 h-4 w-4 text-primary" /> Login compartilhado:
+                    vários acessos com um único usuário.
                   </li>
                 </ul>
                 <Button variant="outline" className="w-full" asChild>

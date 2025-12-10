@@ -97,13 +97,11 @@ export default function LoginDelete() {
       }
 
       navigate("/formulario-exclusao");
-
     } catch (error) {
       console.error("Erro ao autenticar:", error);
       alert("Não foi possível entrar. Verifique suas credenciais.");
     }
   });
-
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -125,12 +123,13 @@ export default function LoginDelete() {
             <div className="space-y-4">
               <h1 className="text-3xl font-bold leading-tight">Bem-vindo(a) de volta à Lybber</h1>
               <p className="text-muted-foreground text-base">
-                Precisa excluir seus dados? Estamos aqui para ajudar.</p>
+                Precisa excluir seus dados? Estamos aqui para ajudar.
+              </p>
               <p className="text-muted-foreground text-base">
-                Respeitamos sua privacidade. Se quiser remover suas informações da Lybber, preencha o formulário apos fazer o login, e iremos processar sua solicitação com segurança.
+                Respeitamos sua privacidade. Se quiser remover suas informações da Lybber, preencha
+                o formulário apos fazer o login, e iremos processar sua solicitação com segurança.
               </p>
             </div>
-
           </div>
 
           <Card className="shadow-lg border-border/80 bg-card/90 backdrop-blur">
