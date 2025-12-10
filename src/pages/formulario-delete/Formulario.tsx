@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -51,11 +51,10 @@ export default function FormularioExclusao() {
       });
 
       // Simulação de envio (substitua pela sua chamada real)
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       // Após sucesso, redireciona para confirmação
       navigate("/confirmacao-exclusao");
-
     } catch (error) {
       console.error("Erro ao enviar solicitação:", error);
       alert("Não foi possível enviar sua solicitação. Tente novamente.");
@@ -82,12 +81,16 @@ export default function FormularioExclusao() {
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   Privacidade e segurança
                 </p>
-                <p className="text-xl font-semibold text-foreground">Solicitação de exclusão de dados</p>
+                <p className="text-xl font-semibold text-foreground">
+                  Solicitação de exclusão de dados
+                </p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-3xl font-bold leading-tight">Solicitar exclusão dos seus dados</h1>
+              <h1 className="text-3xl font-bold leading-tight">
+                Solicitar exclusão dos seus dados
+              </h1>
 
               {/* Alert personalizado (substituto) */}
               {/* <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
@@ -103,7 +106,9 @@ export default function FormularioExclusao() {
               </div> */}
 
               <div className="space-y-3">
-                <h3 className="font-semibold text-foreground">O que acontece após a solicitação:</h3>
+                <h3 className="font-semibold text-foreground">
+                  O que acontece após a solicitação:
+                </h3>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <div className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
@@ -111,11 +116,12 @@ export default function FormularioExclusao() {
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                    Você receberá um e-mail de confirmação no endereço: <strong className="text-foreground">{session?.email}</strong>
+                    Você receberá um e-mail de confirmação no endereço:{" "}
+                    <strong className="text-foreground">{session?.email}</strong>
                   </li>
                   <li className="flex items-start gap-2">
-                    <div className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                    O processo completo de exclusão pode levar até 10 dias úteis
+                    <div className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />O processo completo
+                    de exclusão pode levar até 10 dias úteis
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
@@ -125,7 +131,9 @@ export default function FormularioExclusao() {
               </div>
 
               <p className="text-sm text-muted-foreground">
-                Em conformidade com a <strong className="text-foreground">Lei Geral de Proteção de Dados (LGPD)</strong>, temos o compromisso de processar sua solicitação com segurança e transparência.
+                Em conformidade com a{" "}
+                <strong className="text-foreground">Lei Geral de Proteção de Dados (LGPD)</strong>,
+                temos o compromisso de processar sua solicitação com segurança e transparência.
               </p>
             </div>
           </div>
@@ -159,7 +167,9 @@ export default function FormularioExclusao() {
                           <p className="text-destructive">{errors.motivo.message}</p>
                         )}
                       </div>
-                      <div className={`text-xs ${caracteresRestantes < 20 ? "text-destructive" : "text-muted-foreground"}`}>
+                      <div
+                        className={`text-xs ${caracteresRestantes < 20 ? "text-destructive" : "text-muted-foreground"}`}
+                      >
                         {caracteresRestantes} caracteres restantes
                       </div>
                     </div>
@@ -198,8 +208,9 @@ export default function FormularioExclusao() {
                 </div>
 
                 <p className="text-center text-xs text-muted-foreground pt-2">
-                  Ao confirmar, você concorda com a exclusão permanente de todos os seus dados, conforme nossa{" "}
-                  <a href="#" className="text-primary hover:underline">
+                  Ao confirmar, você concorda com a exclusão permanente de todos os seus dados,
+                  conforme nossa{" "}
+                  <a href="/privacidade" className="text-primary hover:underline">
                     Política de Privacidade
                   </a>
                   .
