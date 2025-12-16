@@ -125,7 +125,7 @@ export default function LandingPage() {
               <CardHeader>
                 <CardTitle className="text-xl">Lybber Gestor</CardTitle>
                 <CardDescription>
-                  Ideal para MEIs e autônomos que precisam do básico.
+                  Ideal para empresas com operação essencial e estrutura enxuta
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -180,7 +180,7 @@ export default function LandingPage() {
               </div>
               <CardHeader>
                 <CardTitle className="text-2xl text-primary">Lybber Pro</CardTitle>
-                <CardDescription>Perfeito para MEIs em crescimento</CardDescription>
+                <CardDescription>Perfeito para empresas em fase de expansão operacional</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="text-4xl font-bold">
@@ -239,7 +239,7 @@ export default function LandingPage() {
               <CardHeader>
                 <CardTitle className="text-xl">Lybber Global</CardTitle>
                 <CardDescription>
-                  Para empresas com maior porte que buscam uma solução premium.
+                  Para empresas com operação estruturada e necessidades avançadas de gestão
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
