@@ -1,12 +1,19 @@
 import { useNavigate } from "@tanstack/react-router";
-import { BadgeCheck, CheckCircle2, FileText, LogOut, Mail, ShieldCheck, Wallet } from "lucide-react";
+import {
+  BadgeCheck,
+  CheckCircle2,
+  FileText,
+  LogOut,
+  Mail,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSessionStore } from "@/store/session";
 import { RegisterState } from "@/utils/enums";
-
 
 const PLAN_LABEL: Record<string, string> = {
   "1": "Plano Gestor",
@@ -98,14 +105,11 @@ export default function Dashboard() {
                 <FileText className="h-6 w-6" />
                 <div className="text-left">
                   <div className="font-semibold text-lg">Emitir nota fiscal</div>
-                  <div className="text-sm font-normal opacity-90">
-                    Emita uma nova nota fiscal
-                  </div>
+                  <div className="text-sm font-normal opacity-90">Emita uma nova nota fiscal</div>
                 </div>
               </Button>
 
               {/* adicionar mais botões aqui futuramente */}
-             
             </div>
           </CardContent>
         </Card>

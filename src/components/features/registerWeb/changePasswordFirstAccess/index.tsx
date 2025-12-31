@@ -198,7 +198,7 @@ export default function ScreenChangePasswordFirstAccess({
           navigate({
             to: "/auth/login",
             search: {
-              success: "Senha alterada com sucesso! Faça login com sua nova senha."
+              success: "Senha alterada com sucesso! Faça login com sua nova senha.",
             },
           });
         } else {

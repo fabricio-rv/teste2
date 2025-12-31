@@ -286,7 +286,8 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           navigate({
             to: "/auth/primeiro-acesso",
             search: {
-              message: "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
+              message:
+                "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
             },
           });
         } else {
