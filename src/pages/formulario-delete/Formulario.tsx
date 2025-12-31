@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ export default function FormularioExclusao() {
     try {
       if (!token) {
         alert("Sessão expirada. Por favor, faça login novamente para continuar.");
-        navigate("/solicitar-exclusao");
+        navigate({ to: "/exclusao/solicitar" });
         return;
       }
 
@@ -54,7 +54,7 @@ export default function FormularioExclusao() {
 
       alert("Sua solicitação de exclusão de conta foi recebida. Aguarde o retorno de nossa aquipe");
 
-      navigate("/solicitar-exclusao");
+      navigate({ to: "/exclusao/solicitar" });
     } catch (error) {
       console.error("Erro ao enviar solicitação:", error);
       alert("Não foi possível enviar sua solicitação. Tente novamente.");
@@ -63,7 +63,7 @@ export default function FormularioExclusao() {
 
   const handleCancelar = () => {
     if (confirm("Deseja cancelar a solicitação de exclusão?")) {
-      navigate("/solicitar-exclusao");
+      navigate({ to: "/exclusao/solicitar" });
     }
   };
 

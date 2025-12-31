@@ -1,6 +1,6 @@
+import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, FileCheck, FileWarning, LogOut } from "lucide-react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +21,7 @@ export default function DocumentationStatus() {
     clearSession();
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
-    navigate("/login");
+    navigate({ to: "/auth/login" });
   };
 
   return (

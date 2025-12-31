@@ -1,12 +1,11 @@
+import { Link, useRouterState } from "@tanstack/react-router";
 import { LayoutDashboard, UserPlus, Users } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-export function Sidebar({ className }: SidebarProps) {
-  const location = useLocation();
+// ✅ Removida interface vazia - use apenas o tipo diretamente
+export function Sidebar({ className }: { className?: string }) {
+  const { location } = useRouterState();
   const pathname = location.pathname;
 
   const routes = [

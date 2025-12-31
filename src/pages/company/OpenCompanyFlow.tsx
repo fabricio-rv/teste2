@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, FileUp, Loader2, Search, Send, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function OpenCompanyFlow() {
     if (!token) {
       toast.error("Sessão expirada. Faça login novamente.");
       clearSession();
-      navigate("/login");
+      navigate({ to: "/auth/login" });
     }
   }, [token, clearSession, navigate]);
 
@@ -212,7 +212,7 @@ export function OpenCompanyFlow() {
       }
 
       toast.success("Empresa cadastrada com sucesso!");
-      navigate("/dashboard");
+      navigate({ to: "/dashboard" });
     } catch (error) {
       console.error(error);
       toast.error("Erro ao cadastrar empresa");

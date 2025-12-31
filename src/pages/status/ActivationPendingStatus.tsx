@@ -1,6 +1,6 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, LogOut, Repeat2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,7 @@ export default function ActivationPendingStatus() {
     clearSession();
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
-    navigate("/login");
+    navigate({ to: "/auth/login" });
   };
 
   return (
@@ -79,10 +79,14 @@ export default function ActivationPendingStatus() {
               {allTermsAccepted ? (
                 <>
                   <Button variant="outline" asChild className="w-full sm:w-auto">
-                    <Link to="/company?flow=abrir-empresa">Abrir nova empresa</Link>
+                    <Link to="/company" search={{ flow: "abrir-empresa" }}>
+                      Abrir nova empresa
+                    </Link>
                   </Button>
                   <Button variant="outline" asChild className="w-full sm:w-auto">
-                    <Link to="/company?flow=trocar-contador">Trocar contador</Link>
+                    <Link to="/company" search={{ flow: "trocar-contador" }}>
+                      Trocar contador
+                    </Link>
                   </Button>
                 </>
               ) : (

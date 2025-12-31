@@ -1,5 +1,5 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import ScreenChangePasswordFirstAccess from "@/components/registerWeb/changePasswordFirstAccess";
 import OpenBusiness from "@/components/registerWeb/openBusiness";
 import RegisterBusiness from "@/components/registerWeb/RegisterBusiness";
@@ -131,7 +131,7 @@ export default function RegisterWeb() {
     if (currentIndex > 0) {
       setPage(pageArray[currentIndex - 1]);
     } else {
-      navigate("/login");
+      navigate({ to: "/auth/login" });
     }
   }, [page, navigate, pageArray]);
 

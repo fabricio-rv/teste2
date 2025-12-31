@@ -1,6 +1,6 @@
+import { useNavigate } from "@tanstack/react-router";
 import { BadgeCheck, CheckCircle2, LogOut, Mail, ShieldCheck, Wallet } from "lucide-react";
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -112,7 +112,7 @@ export default function Dashboard() {
     clearSession();
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
-    navigate("/login");
+    navigate({ to: "/auth/login" });
   }
 }
 

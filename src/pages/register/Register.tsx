@@ -1,5 +1,5 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -140,7 +140,7 @@ export default function Register() {
     if (currentIndex > 0) {
       setPage(pageArray[currentIndex - 1]);
     } else {
-      navigate("/login");
+      navigate({ to: "/auth/login" });
     }
   }, [page, navigate, pageArray]);
 
@@ -249,7 +249,7 @@ export default function Register() {
                     className="w-full border-primary text-primary hover:bg-primary/10"
                     asChild
                   >
-                    <Link to="/login">Ir para login</Link>
+                    <Link to="/auth/login">Ir para login</Link>
                   </Button>
                 </div>
               </CardContent>
