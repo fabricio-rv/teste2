@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
+import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
 import { Route as AppLayoutRouteImport } from './routes/app/_layout'
 import { Route as StatusPagamentoPendenteIndexRouteImport } from './routes/status/pagamento-pendente/index'
 import { Route as StatusDocumentacaoIndexRouteImport } from './routes/status/documentacao/index'
@@ -38,6 +39,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const CompanyIndexRoute = CompanyIndexRouteImport.update({
   id: '/company/',
   path: '/company/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotaFiscalEmitirRoute = NotaFiscalEmitirRouteImport.update({
+  id: '/nota-fiscal/emitir',
+  path: '/nota-fiscal/emitir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLayoutRoute = AppLayoutRouteImport.update({
@@ -106,6 +112,7 @@ const AppMeuPlanoIndexRoute = AppMeuPlanoIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/app/meu-plano': typeof AppMeuPlanoIndexRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/app/meu-plano': typeof AppMeuPlanoIndexRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app/_layout': typeof AppLayoutRoute
+  '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company/': typeof CompanyIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/app/meu-plano/': typeof AppMeuPlanoIndexRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/nota-fiscal/emitir'
     | '/company'
     | '/dashboard'
     | '/app/meu-plano'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/nota-fiscal/emitir'
     | '/company'
     | '/dashboard'
     | '/app/meu-plano'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app/_layout'
+    | '/nota-fiscal/emitir'
     | '/company/'
     | '/dashboard/'
     | '/app/meu-plano/'
@@ -212,6 +224,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppLayoutRoute: typeof AppLayoutRoute
+  NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   AppMeuPlanoIndexRoute: typeof AppMeuPlanoIndexRoute
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/company'
       fullPath: '/company'
       preLoaderRoute: typeof CompanyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nota-fiscal/emitir': {
+      id: '/nota-fiscal/emitir'
+      path: '/nota-fiscal/emitir'
+      fullPath: '/nota-fiscal/emitir'
+      preLoaderRoute: typeof NotaFiscalEmitirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/_layout': {
@@ -340,6 +360,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppLayoutRoute: AppLayoutRoute,
+  NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
   CompanyIndexRoute: CompanyIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   AppMeuPlanoIndexRoute: AppMeuPlanoIndexRoute,
