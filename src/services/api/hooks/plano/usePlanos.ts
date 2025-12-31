@@ -39,6 +39,10 @@ export function usePlanos() {
     return useQuery({
         queryKey: ["planos"],
         queryFn: fetchPlanos,
-        staleTime: 1000 * 60 * 5, // 5 minutos
+        staleTime: 0,              // dados ficam stale imediatamente
+        gcTime: 0,                 // remove do cache assim que o componente desmonta
+        refetchOnMount: 'always',  // sempre refaz ao montar
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
     });
 }
