@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Lock, Mail } from "lucide-react";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ export default function Login() {
       }
 
       const nextRoute = getRouteByRegisterState(response.estadoRegistro);
-      navigate(nextRoute);
+      navigate({ to: nextRoute });
     } catch (error) {
       console.error("Erro ao autenticar:", error);
       alert("Não foi possível entrar. Verifique suas credenciais.");
@@ -157,7 +157,7 @@ export default function Login() {
           <div className="space-y-6">
             <button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={() => window.history.back()}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
               aria-label="Voltar"
             >
@@ -198,7 +198,7 @@ export default function Login() {
               <Separator className="my-6" />
               <p className="text-sm text-muted-foreground">
                 Ainda não tem conta?
-                <Link to="/register" className="text-primary font-semibold hover:underline">
+                <Link to="/auth/register" className="text-primary font-semibold hover:underline">
                   Abra sua conta Lybber
                 </Link>
               </p>
@@ -259,10 +259,17 @@ export default function Login() {
                     Lembrar de mim
                   </label>
                   <div className="flex flex-col items-end gap-1">
-                    <Link to="#" className="text-primary hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => console.log("Esqueci senha")}
+                      className="text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    >
                       Esqueci minha senha
-                    </Link>
-                    <Link to="/primeiro-acesso" className="text-primary hover:underline text-xs">
+                    </button>
+                    <Link
+                      to="/auth/primeiro-acesso"
+                      className="text-primary hover:underline text-xs"
+                    >
                       Primeiro acesso?
                     </Link>
                   </div>
@@ -278,7 +285,7 @@ export default function Login() {
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Novo na Lybber?</span>
                 <Button variant="ghost" className="gap-2" asChild>
-                  <Link to="/register">
+                  <Link to="/auth/register">
                     Criar conta
                     <ArrowRight className="h-4 w-4" />
                   </Link>

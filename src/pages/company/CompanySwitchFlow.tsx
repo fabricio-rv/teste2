@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, FileUp, Loader2, Search, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -180,7 +180,7 @@ export function CompanySwitchFlow() {
     if (!token) {
       toast.error("Sessão expirada. Faça login novamente.");
       clearSession();
-      navigate("/login");
+      navigate({ to: "/auth/login" });
     }
   }, [token, clearSession, navigate]);
 
@@ -254,7 +254,7 @@ export function CompanySwitchFlow() {
 
       // Remover campos undefined/null do payload
       const payloadLimpo = Object.fromEntries(
-        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== null),
+        Object.entries(payload).filter(([value]) => value !== undefined && value !== null),
       );
 
       console.log("📤 Payload sendo enviado:", JSON.stringify(payloadLimpo, null, 2));
@@ -298,7 +298,7 @@ export function CompanySwitchFlow() {
       await atualizarEstadoRegistro();
 
       toast.success("Documentos enviados. Faça login novamente para continuar.");
-      navigate("/login");
+      navigate({ to: "/auth/login" });
     } catch (error) {
       console.error(error);
       toast.error("Erro ao registrar troca de contador");

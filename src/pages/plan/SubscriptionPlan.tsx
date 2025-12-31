@@ -1,7 +1,7 @@
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { httpClientInstance } from "../../services/httpClientInstance";
 import { GetClientSecretService } from "../../services/plano/cancellationService";
 import { type Card, CardPaynt } from "../../services/plano/cardPaynt";
@@ -13,7 +13,8 @@ const stripePromise = loadStripe(stripeKey);
 type SubscriptionPlanScreenWebProps = Record<string, unknown>;
 
 function SubscriptionPlanScreenContent() {
-  const [searchParams] = useSearchParams();
+  const { location } = useRouterState();
+  const searchParams = new URLSearchParams(location.search);
   const [isLoading, setIsLoading] = useState(true);
   const [isChangingCard, setIsChangingCard] = useState(false);
   const client = new GetClientSecretService(httpClientInstance);
@@ -25,9 +26,8 @@ function SubscriptionPlanScreenContent() {
   const getPlanos = new PlanosService(httpClientInstance);
   const stripe = useStripe();
   const elements = useElements();
-
-  const token = searchParams.get("token");
-  const subscriptionPlan = searchParams.get("subscriptionPlan");
+  const token = searchParams.get("token") || undefined;
+  const subscriptionPlan = searchParams.get("subscriptionPlan") || undefined;
 
   const loadPlanos = useCallback(async () => {
     try {

@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Lock, Mail } from "lucide-react";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,7 @@ export default function LoginDelete() {
         console.warn("Falha ao enviar log de acesso:", logError);
       }
 
-      navigate("/formulario-exclusao");
+      navigate({ to: "/exclusao/formulario" });
     } catch (error) {
       console.error("Erro ao autenticar:", error);
       alert("Não foi possível entrar. Verifique suas credenciais.");
@@ -186,10 +186,17 @@ export default function LoginDelete() {
                     Lembrar de mim
                   </label>
                   <div className="flex flex-col items-end gap-1">
-                    <Link to="#" className="text-primary hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => console.log("Esqueci senha")}
+                      className="text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
+                    >
                       Esqueci minha senha
-                    </Link>
-                    <Link to="/primeiro-acesso" className="text-primary hover:underline text-xs">
+                    </button>
+                    <Link
+                      to="/auth/primeiro-acesso"
+                      className="text-primary hover:underline text-xs"
+                    >
                       Primeiro acesso?
                     </Link>
                   </div>

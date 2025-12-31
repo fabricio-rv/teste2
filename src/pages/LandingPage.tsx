@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Bell,
@@ -10,7 +11,6 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import Logo from "@/assets/LogoLarge.png";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +31,7 @@ export default function LandingPage() {
               className="border border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/50"
               asChild
             >
-              <Link to="/login" className="text-white">
+              <Link to="/auth/login" className="text-white">
                 Fazer login
               </Link>
             </Button>
@@ -50,7 +50,7 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-col w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto text-lg px-8 py-6" asChild>
-              <Link to="/register">
+              <Link to="/auth/register">
                 Quero abrir uma conta Lybber <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
@@ -165,7 +165,7 @@ export default function LandingPage() {
                   className="w-full border-primary text-primary hover:bg-primary/10"
                   asChild
                 >
-                  <Link to="/register">Contratar plano</Link>
+                  <Link to="/auth/register">Contratar plano</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
@@ -180,7 +180,9 @@ export default function LandingPage() {
               </div>
               <CardHeader>
                 <CardTitle className="text-2xl text-primary">Lybber Pro</CardTitle>
-                <CardDescription>Perfeito para empresas em fase de expansão operacional</CardDescription>
+                <CardDescription>
+                  Perfeito para empresas em fase de expansão operacional
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="text-4xl font-bold">
@@ -223,7 +225,7 @@ export default function LandingPage() {
                   className="w-full font-bold text-lg shadow-lg hover:shadow-xl transition-all bg-primary hover:bg-primary/90 text-white"
                   asChild
                 >
-                  <Link to="/register">Contratar plano</Link>
+                  <Link to="/auth/register">Contratar plano</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
@@ -284,7 +286,7 @@ export default function LandingPage() {
                   </li>
                 </ul>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link to="/register">Contratar plano</Link>
+                  <Link to="/auth/register">Contratar plano</Link>
                 </Button>
                 <p className="text-xs text-center text-muted-foreground">
                   Sem fidelidade. Cancele quando quiser.
@@ -401,12 +403,22 @@ export default function LandingPage() {
             © 2025 Lybber™ – Sua contabilidade digital, simplificada.
           </p>
           <div className="flex gap-4">
-            <Link to="#" className="text-sm text-muted-foreground hover:underline">
-              Termos de Uso
-            </Link>
-            <Link to="#" className="text-sm text-muted-foreground hover:underline">
-              Privacidade
-            </Link>
+            <div className="flex gap-4">
+              <button
+                type="button"
+                onClick={() => console.log("Termos de Uso")}
+                className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
+              >
+                Termos de Uso
+              </button>
+              <button
+                type="button"
+                onClick={() => console.log("Privacidade")}
+                className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
+              >
+                Privacidade
+              </button>
+            </div>
           </div>
         </div>
       </footer>

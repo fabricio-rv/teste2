@@ -1,9 +1,9 @@
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import type { StripeCardElement, StripeCardElementOptions } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
@@ -283,10 +283,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           await clearAllData();
 
           // Redirecionar para a página standalone de primeiro acesso
-          navigate("/primeiro-acesso", {
-            state: {
-              message:
-                "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
+          navigate({
+            to: "/auth/primeiro-acesso",
+            search: {
+              message: "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
             },
           });
         } else {

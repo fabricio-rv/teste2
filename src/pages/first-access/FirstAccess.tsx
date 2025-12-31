@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, KeyRound, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
 import Logo from "@/assets/LogoLarge.png";
@@ -36,18 +36,21 @@ type FirstAccessFormData = z.infer<typeof firstAccessSchema>;
 
 export default function FirstAccess() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { location } = useRouterState();
   const [loading, setLoading] = useState(false);
   const validateUserFirstAccessService = new ValidateUserFirstAccessService(httpClientInstance);
 
-  // Exibir mensagem de estado se houver (ex: após pagamento bem-sucedido)
   useEffect(() => {
-    if (location.state?.message) {
-      toast.success(location.state.message);
-      // Limpar o state para não mostrar novamente
-      window.history.replaceState({}, document.title);
+    const searchParams = new URLSearchParams(location.search);
+    const message = searchParams.get("message");
+
+    if (message) {
+      toast.success(message);
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete("message");
+      window.history.replaceState({}, document.title, newUrl.toString());
     }
-  }, [location.state]);
+  }, [location.search]);
 
   const {
     register,
@@ -81,8 +84,12 @@ export default function FirstAccess() {
 
       if (response.sucesso) {
         toast.success("A sua senha foi alterada com sucesso!");
-        navigate("/login", {
-          state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." },
+        navigate({
+          to: "/auth/login",
+          state: (prev) => ({
+            ...prev,
+            message: "Senha alterada com sucesso! Faça login com sua nova senha.",
+          }),
         });
       } else {
         toast.error("Erro ao alterar a senha. Verifique os dados informados.");
@@ -108,7 +115,7 @@ export default function FirstAccess() {
           <div className="space-y-6">
             <button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={() => window.history.back()}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
               aria-label="Voltar"
             >
@@ -150,7 +157,7 @@ export default function FirstAccess() {
               <Separator className="my-6" />
               <p className="text-sm text-muted-foreground">
                 Já tem uma conta?
-                <Link to="/login" className="text-primary font-semibold hover:underline ml-1">
+                <Link to="/auth/login" className="text-primary font-semibold hover:underline ml-1">
                   Faça login
                 </Link>
               </p>
@@ -248,7 +255,7 @@ export default function FirstAccess() {
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Já tem uma conta?</span>
                 <Button variant="ghost" className="gap-2" asChild>
-                  <Link to="/login">Fazer login</Link>
+                  <Link to="/auth/login">Fazer login</Link>
                 </Button>
               </div>
             </CardContent>

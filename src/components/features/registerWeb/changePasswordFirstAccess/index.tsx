@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import lybber from "@/assets/LogoLarge.png";
 import type { IPagesRegisterWeb } from "@/pages/registerWeb/RegisterWeb";
 import { ButtonPersonalizado } from "../../../components/button/ButtonPersonalizado/ButtonPersonalizado";
@@ -195,8 +195,11 @@ export default function ScreenChangePasswordFirstAccess({
         if (isStandalone) {
           // Modo standalone: redireciona para login
           await clearAllData();
-          navigate("/login", {
-            state: { message: "Senha alterada com sucesso! Faça login com sua nova senha." },
+          navigate({
+            to: "/auth/login",
+            search: {
+              success: "Senha alterada com sucesso! Faça login com sua nova senha."
+            },
           });
         } else {
           // Modo registro: continua o fluxo

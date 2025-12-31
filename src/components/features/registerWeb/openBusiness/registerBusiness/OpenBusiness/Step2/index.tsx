@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaFileUpload } from "react-icons/fa";
 import { IoChevronBack, IoClose, IoDocument } from "react-icons/io5";
-import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import lybber from "@/assets/LogoLarge.png";
 import AlertBox from "@/components/alertBox";
@@ -183,8 +183,7 @@ export default function Step2({ nextStep, onBack }: StepTwoProps) {
     if (onBack) {
       onBack();
     } else {
-      navigate("/register-web");
-    }
+      navigate({ to: "/app/register-web" });    }
   };
 
   return (

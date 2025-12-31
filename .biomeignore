@@ -1,2 +1,4 @@
 openapi.json
 ./openapi.json
+routeTree.gen.ts
+src/routeTree.gen.ts

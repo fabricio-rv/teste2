@@ -1,6 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { AlertCircle, CreditCard, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,7 +48,7 @@ export default function PaymentPendingStatus() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
               <Button variant="outline" asChild className="w-full sm:w-auto">
-                <Link to="/register">Ver opções de pagamento</Link>
+                <Link to="/auth/register">Ver opções de pagamento</Link>
               </Button>
               <Button asChild className="w-full sm:w-auto">
                 <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">

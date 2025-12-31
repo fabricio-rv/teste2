@@ -1,11 +1,15 @@
+import { useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { useLocation } from "react-router-dom";
 import { CompanySwitchFlow } from "./CompanySwitchFlow";
 import { OpenCompanyFlow } from "./OpenCompanyFlow";
 
 export default function CompanyFlow() {
-  const { search } = useLocation();
-  const flow = useMemo(() => new URLSearchParams(search).get("flow") ?? "abrir-empresa", [search]);
+  const { location } = useRouterState();
+  const search = location.search;
+  const flow = useMemo(() => {
+    const params = new URLSearchParams(search);
+    return params.get("flow") ?? "abrir-empresa";
+  }, [search]);
 
   if (flow === "trocar-contador") {
     return <CompanySwitchFlow />;
