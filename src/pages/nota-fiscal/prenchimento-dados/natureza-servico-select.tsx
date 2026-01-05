@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { NaturezaServicoSelectProps } from "@/DTO/natureza-servico";
+import type { NaturezaServicoSelectProps } from "@/DTO/nota-fiscal/natureza-servico";
 
 const NATUREZAS_SERVICO = [
   { label: "Tributação no município", value: "1" },

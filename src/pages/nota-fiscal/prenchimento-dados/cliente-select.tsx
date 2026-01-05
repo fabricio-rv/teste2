@@ -1,5 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -8,9 +6,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Cliente } from "@/DTO/listar-clientes";
+import type { Cliente } from "@/DTO/nota-fiscal/listar-clientes";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { ListaClentesService } from "@/services/nota-fiscal/listar-cliente";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 interface ClienteSelectProps {
   value: string;
@@ -31,7 +31,6 @@ export function ClienteSelect({
 }: ClienteSelectProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-
   const listCustomersService = new ListaClentesService(httpClientInstance);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import type { Cliente } from "@/DTO/listar-clientes";
+import type { Cliente } from "@/DTO/nota-fiscal/listar-clientes";
 import type { HttpClient } from "@/interface/HttpClient";
 
 export interface ClientesData {

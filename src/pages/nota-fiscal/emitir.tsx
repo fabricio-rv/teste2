@@ -1,8 +1,7 @@
 // pages/notas-fiscais/emitir.tsx
-
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, DollarSign, FileText, MapPin } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Calendar, DollarSign, FileText } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,14 +17,15 @@ import { Textarea } from "@/components/ui/textarea";
 import Checkbox from "@/utils/checkbox";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
+import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
 
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
 
-  // Estados iniciais (iguais ao app)
+  // Estados iniciais
   const [customerCollectTaxes, setCustomerCollectTaxes] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
-  const [isSaoPauloSelected, _setIsSaoPauloSelected] = useState(false);
+  const [isSaoPauloSelected, setIsSaoPauloSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Estados para os campos do formulário
@@ -40,12 +40,35 @@ export default function EmitirNotaFiscal() {
     tipoServico: "",
   });
 
+  // Use o hook de municípios para acessar a função de verificação
+  const { isMunicipioSaoPaulo } = useMunicipios();
+
+  // Efeito para verificar quando o município mudar
+  useEffect(() => {
+    if (formData.codigoMunicipio) {
+      const isSaoPaulo = isMunicipioSaoPaulo(formData.codigoMunicipio);
+      setIsSaoPauloSelected(isSaoPaulo);
+
+      // Se for São Paulo, limpar o tipo de serviço selecionado
+      if (isSaoPaulo) {
+        setFormData(prev => ({
+          ...prev,
+          codigoTributacaoMunicipio: ""
+        }));
+      }
+    } else {
+      setIsSaoPauloSelected(false);
+    }
+  }, [formData.codigoMunicipio, isMunicipioSaoPaulo]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
       console.log("Dados do formulário:", formData);
+      console.log("É São Paulo?", isSaoPauloSelected);
+
       // Simulação de processamento
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
@@ -65,6 +88,11 @@ export default function EmitirNotaFiscal() {
       ...prev,
       [field]: value,
     }));
+  };
+
+  // Função específica para lidar com mudança de município
+  const handleMunicipioChange = (value: string) => {
+    handleInputChange("codigoMunicipio", value);
   };
 
   return (
@@ -105,27 +133,12 @@ export default function EmitirNotaFiscal() {
                   value={formData.naturezaDoServico}
                   onChange={(value) => handleInputChange("naturezaDoServico", value)}
                 />
+
                 {/* Município */}
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2 text-base">
-                    <MapPin className="h-4 w-4" />
-                    Município de prestação do serviço
-                  </Label>
-                  <Select
-                    value={formData.codigoMunicipio}
-                    onValueChange={(value) => handleInputChange("codigoMunicipio", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione o município" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {/* TODO: Adicionar dados de municípios da API */}
-                      <SelectItem value="3550308">São Paulo - SP</SelectItem>
-                      <SelectItem value="3304557">Rio de Janeiro - RJ</SelectItem>
-                      <SelectItem value="3106200">Belo Horizonte - MG</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <MunicipioSelect
+                  value={formData.codigoMunicipio}
+                  onChange={handleMunicipioChange}
+                />
 
                 {/* Tipo do Serviço */}
                 <div className="space-y-2">
@@ -136,7 +149,11 @@ export default function EmitirNotaFiscal() {
                     disabled={isSaoPauloSelected}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione o tipo do serviço" />
+                      <SelectValue placeholder={
+                        isSaoPauloSelected
+                          ? "Tipo definido automaticamente para São Paulo"
+                          : "Selecione o tipo do serviço"
+                      } />
                     </SelectTrigger>
                     <SelectContent>
                       {/* TODO: Adicionar dados da API baseado no município */}
@@ -203,6 +220,17 @@ export default function EmitirNotaFiscal() {
                       value={formData.day}
                       onChange={(e) => handleInputChange("day", e.target.value)}
                     />
+                  </div>
+                )}
+
+                {/* Debug (opcional - remover em produção) */}
+                {process.env.NODE_ENV === 'development' && (
+                  <div className="pt-4 border-t">
+                    <p className="text-sm text-muted-foreground">
+                      Debug: Município selecionado: {formData.codigoMunicipio}
+                      <br />
+                      É São Paulo? {isSaoPauloSelected ? 'Sim' : 'Não'}
+                    </p>
                   </div>
                 )}
               </CardContent>
