@@ -17,6 +17,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import Checkbox from "@/utils/checkbox";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
+import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
 
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export default function EmitirNotaFiscal() {
   // Estados iniciais (iguais ao app)
   const [customerCollectTaxes, setCustomerCollectTaxes] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
-  const [isSaoPauloSelected, setIsSaoPauloSelected] = useState(false);
+  const [isSaoPauloSelected, _setIsSaoPauloSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Estados para os campos do formulário
@@ -100,24 +101,10 @@ export default function EmitirNotaFiscal() {
                 />
 
                 {/* Natureza do Serviço */}
-                <div className="space-y-2">
-                  <Label className="text-base">Natureza do serviço:</Label>
-                  <Select
-                    value={formData.naturezaDoServico}
-                    onValueChange={(value) => handleInputChange("naturezaDoServico", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione a natureza do serviço" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {/* TODO: Adicionar dados da API */}
-                      <SelectItem value="1.01">Serviços de informática</SelectItem>
-                      <SelectItem value="1.02">Consultoria técnica</SelectItem>
-                      <SelectItem value="1.03">Serviços de engenharia</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
+                <NaturezaServicoSelectSimple
+                  value={formData.naturezaDoServico}
+                  onChange={(value) => handleInputChange("naturezaDoServico", value)}
+                />
                 {/* Município */}
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2 text-base">

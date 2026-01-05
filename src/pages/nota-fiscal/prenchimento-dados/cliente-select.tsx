@@ -1,5 +1,3 @@
-// components/form/cliente-select.tsx
-
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
