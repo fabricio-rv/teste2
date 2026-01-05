@@ -6,18 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import Checkbox from "@/utils/checkbox";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
 import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
+import { TipoServicoSelect } from "./prenchimento-dados/tipo-servico-select";
 
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
@@ -141,7 +135,7 @@ export default function EmitirNotaFiscal() {
                 />
 
                 {/* Tipo do Serviço */}
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label className="text-base">Tipo do serviço:</Label>
                   <Select
                     value={formData.codigoTributacaoMunicipio}
@@ -158,7 +152,7 @@ export default function EmitirNotaFiscal() {
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {/* TODO: Adicionar dados da API baseado no município */}
+                     
                       <SelectItem value="14.01">Desenvolvimento de software</SelectItem>
                       <SelectItem value="14.02">Manutenção de software</SelectItem>
                       <SelectItem value="14.03">Consultoria em TI</SelectItem>
@@ -169,7 +163,21 @@ export default function EmitirNotaFiscal() {
                       Para São Paulo, o tipo de serviço será definido automaticamente.
                     </p>
                   )}
-                </div>
+                </div> */}
+                <TipoServicoSelect
+                  value={formData.codigoTributacaoMunicipio}
+                  onChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
+                  municipioId={formData.codigoMunicipio}
+                  required
+                  onTipoSaoPauloChange={(codigo, descricao, aliqota) => {
+                    console.log("Tipo de São Paulo selecionado:", { codigo, descricao, aliqota });
+                    // Aqui você pode salvar a alíquota em um estado se precisar
+                  }}
+                  onServicoChange={(servico) => {
+                    console.log("Serviço selecionado:", servico);
+                    handleInputChange("tipoServico", servico);
+                  }}
+                />
 
                 {/* Descrição do Serviço */}
                 <div className="space-y-2">
