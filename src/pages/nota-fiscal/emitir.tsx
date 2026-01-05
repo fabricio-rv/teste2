@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import Checkbox from "@/utils/checkbox";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
+import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-input";
 import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
 import { TipoServicoSelect } from "./prenchimento-dados/tipo-servico-select";
@@ -134,61 +134,25 @@ export default function EmitirNotaFiscal() {
                   onChange={handleMunicipioChange}
                 />
 
-                {/* Tipo do Serviço */}
-                {/* <div className="space-y-2">
-                  <Label className="text-base">Tipo do serviço:</Label>
-                  <Select
-                    value={formData.codigoTributacaoMunicipio}
-                    onValueChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
-                    disabled={isSaoPauloSelected}
-                  >
-                    <SelectTrigger>
-                      <SelectValue
-                        placeholder={
-                          isSaoPauloSelected
-                            ? "Tipo definido automaticamente para São Paulo"
-                            : "Selecione o tipo do serviço"
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                     
-                      <SelectItem value="14.01">Desenvolvimento de software</SelectItem>
-                      <SelectItem value="14.02">Manutenção de software</SelectItem>
-                      <SelectItem value="14.03">Consultoria em TI</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {isSaoPauloSelected && (
-                    <p className="text-sm text-muted-foreground">
-                      Para São Paulo, o tipo de serviço será definido automaticamente.
-                    </p>
-                  )}
-                </div> */}
                 <TipoServicoSelect
                   value={formData.codigoTributacaoMunicipio}
                   onChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
                   municipioId={formData.codigoMunicipio}
                   required
-                  onTipoSaoPauloChange={(codigo, descricao, aliqota) => {
-                    console.log("Tipo de São Paulo selecionado:", { codigo, descricao, aliqota });
-                    // Aqui você pode salvar a alíquota em um estado se precisar
-                  }}
                   onServicoChange={(servico) => {
-                    console.log("Serviço selecionado:", servico);
                     handleInputChange("tipoServico", servico);
                   }}
                 />
 
                 {/* Descrição do Serviço */}
-                <div className="space-y-2">
-                  <Label className="text-base">Qual a descrição do serviço:</Label>
-                  <Textarea
-                    value={formData.descricaoServico}
-                    onChange={(e) => handleInputChange("descricaoServico", e.target.value)}
-                    placeholder="Descreva o seu serviço"
-                    className="min-h-[120px]"
-                  />
-                </div>
+                <DescricaoServicoInput
+                  value={formData.descricaoServico}
+                  onChange={(value) => handleInputChange("descricaoServico", value)}
+                  required
+                  maxLength={250}
+                  minRows={3}
+                  showCharacterCount={true}
+                />
 
                 {/* Valor Total */}
                 <div className="space-y-2">
