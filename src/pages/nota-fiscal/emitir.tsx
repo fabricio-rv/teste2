@@ -1,6 +1,6 @@
 // pages/notas-fiscais/emitir.tsx
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, DollarSign, FileText } from "lucide-react";
+import { ArrowLeft, Calendar, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-in
 import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
 import { TipoServicoSelect } from "./prenchimento-dados/tipo-servico-select";
+import { ValorTotalInput } from "./prenchimento-dados/valor-total-input";
 
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
@@ -155,21 +156,11 @@ export default function EmitirNotaFiscal() {
                 />
 
                 {/* Valor Total */}
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2 text-base">
-                    <DollarSign className="h-4 w-4" />
-                    Valor total (R$):
-                  </Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={formData.valor}
-                    onChange={(e) => handleInputChange("valor", e.target.value)}
-                    placeholder="Digite o valor total"
-                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                </div>
+                <ValorTotalInput
+                  value={Number(formData.valor)}
+                  onChange={(value) => handleInputChange("valor", String(value))}
+                  required
+                />
 
                 {/* Checkboxes */}
                 <div className="space-y-4 pt-4 border-t">
