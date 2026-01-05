@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -9,8 +11,6 @@ import {
 import type { Cliente } from "@/DTO/nota-fiscal/listar-clientes";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { ListaClentesService } from "@/services/nota-fiscal/listar-cliente";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 
 interface ClienteSelectProps {
   value: string;
