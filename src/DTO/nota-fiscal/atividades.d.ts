@@ -9,7 +9,7 @@ export interface AtividadeEmpresaDTO {
   codigo: string;
   descricao: string;
   servico?: string;
-};
+}
 
 export interface AtividadeSPFormatada {
   label: string;
