@@ -6,6 +6,7 @@ export interface IUseApiConfig {
   params?: Record<string, unknown>;
   data?: Record<string, unknown> | string | number | boolean;
   headers?: Record<string, string>;
+  responseType?: string;
 }
 
 type ResponseSuccess<data> = {
