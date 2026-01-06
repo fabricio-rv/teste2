@@ -11,13 +11,25 @@ import { ClienteSelect } from "./prenchimento-dados/cliente-select";
 import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-input";
 import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
-import { TipoServicoSelect } from "./prenchimento-dados/tipo-servico-select";
+import { TipoServicoSelect, useTipoServico } from "./prenchimento-dados/tipo-servico-select";
 import { ValorTotalInput } from "./prenchimento-dados/valor-total-input";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { GenerateNFPreviewService } from "@/services/api/nota-fiscal/preview-nota.service";
+import { useSessionStore } from "@/store/session";
+import { CompanySocioDTO, GetUserCompanyService } from "@/services/api/nota-fiscal/get-user-company.service";
 import { createPDFUrl, downloadPDF, openPDFInNewTab, revokePDFUrl } from "@/utils/nota-fiscal/pdf-utils";
-import { PreviewCard } from "./previwer-pdf/preview-card";
+import { PreviewCard } from "./preview-pdf/preview-card";
+import { NewNF } from "@/DTO/nota-fiscal/nova-nota";
+import { addMinutes } from "date-fns";
+import { useEmitirNotaFiscal } from "./preview-pdf/nota-fiscal.tsx/use-emitir-nota-fiscal";
 
+interface AtividadeSP {
+  codigo: string;
+  descricao: string;
+  aliqota: number;
+  label?: string;
+  value?: string;
+}
 
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
@@ -29,9 +41,15 @@ export default function EmitirNotaFiscal() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [activeTab, setActiveTab] = useState("form");
+  const [generateBoleto, setGenerateBoleto] = useState(false);
+  const [temChaveStripe, setTemChaveStripe] = useState(false);
+  const [empresaLoading, setEmpresaLoading] = useState(true);
+  const [empresaError, setEmpresaError] = useState<string | null>(null);
+  const [selectedAtividadeSP, setSelectedAtividadeSP] = useState<AtividadeSP | null>(null);
 
   const generateNFPreviewService = new GenerateNFPreviewService(httpClientInstance);
-
+  const getUserCompanyService = new GetUserCompanyService();
+  const { subscriptionPlan } = useSessionStore();
   const [formData, setFormData] = useState({
     clientId: "",
     naturezaDoServico: "",
@@ -42,8 +60,62 @@ export default function EmitirNotaFiscal() {
     day: "",
     tipoServico: "",
   });
+  const {
+    //isSaoPaulo: isSaoPauloHook,
+    getAliquotaSaoPaulo,
+    atividadesSPFormatado,
+    companyActivitiesFormatado,
+    getServicoByCodigo
+  } = useTipoServico(formData.codigoMunicipio);
+
+  const { loading: isEmitting, isPolling, emitirNotaFiscal } = useEmitirNotaFiscal({
+    onSuccess: () => {
+      alert("✅ Nota fiscal emitida com sucesso!");
+      handleClosePreview();
+      setFormData({
+        clientId: "",
+        naturezaDoServico: "",
+        codigoMunicipio: "",
+        codigoTributacaoMunicipio: "",
+        descricaoServico: "",
+        valor: "",
+        day: "",
+        tipoServico: "",
+      });
+      setCustomerCollectTaxes(false);
+      setHasSchedule(false);
+      setGenerateBoleto(false);
+      setSelectedAtividadeSP(null);
+    },
+    onError: (error) => {
+      alert(`❌ Erro: ${error}`);
+    }
+  });
+
+
 
   const { isMunicipioSaoPaulo } = useMunicipios();
+
+  useEffect(() => {
+    const fetchEmpresaInfo = async () => {
+      try {
+        setEmpresaLoading(true);
+        setEmpresaError(null);
+
+        const empresa: CompanySocioDTO = await getUserCompanyService.exec();
+        setTemChaveStripe(empresa.temChaveStripe || false);
+
+      } catch (error: any) {
+        console.error("❌ Erro ao carregar informações da empresa:", error);
+        setEmpresaError(error.message || "Erro ao buscar dados da empresa");
+        setTemChaveStripe(false);
+      } finally {
+        setEmpresaLoading(false);
+      }
+    };
+
+    fetchEmpresaInfo();
+  }, [subscriptionPlan]);
 
   useEffect(() => {
     if (formData.codigoMunicipio) {
@@ -56,6 +128,9 @@ export default function EmitirNotaFiscal() {
           codigoTributacaoMunicipio: "",
           tipoServico: "",
         }));
+        setSelectedAtividadeSP(null);
+      } else {
+        setSelectedAtividadeSP(null);
       }
     } else {
       setIsSaoPauloSelected(false);
@@ -63,20 +138,119 @@ export default function EmitirNotaFiscal() {
   }, [formData.codigoMunicipio, isMunicipioSaoPaulo]);
 
   useEffect(() => {
+    const atualizarAtividadeSP = () => {
+      if (isSaoPauloSelected && formData.codigoTributacaoMunicipio && atividadesSPFormatado) {
+        const atividadeSelecionada = atividadesSPFormatado.find(
+          atividade => atividade.value === formData.codigoTributacaoMunicipio
+        );
+
+        if (atividadeSelecionada) {
+          const aliqota = getAliquotaSaoPaulo?.(formData.codigoTributacaoMunicipio) || 0;
+
+          setSelectedAtividadeSP({
+            codigo: atividadeSelecionada.value,
+            descricao: atividadeSelecionada.label,
+            aliqota: aliqota,
+            label: atividadeSelecionada.label,
+            value: atividadeSelecionada.value,
+          });
+
+          setFormData(prev => ({
+            ...prev,
+            tipoServico: atividadeSelecionada.label,
+          }));
+
+        } else {
+          setSelectedAtividadeSP(null);
+        }
+      } else if (!isSaoPauloSelected && formData.codigoTributacaoMunicipio) {
+        if (companyActivitiesFormatado) {
+          const atividadeSelecionada = companyActivitiesFormatado.find(
+            atividade => atividade.value === formData.codigoTributacaoMunicipio
+          );
+
+          if (atividadeSelecionada) {
+            const servico = getServicoByCodigo?.(formData.codigoTributacaoMunicipio) || "";
+            setFormData(prev => ({
+              ...prev,
+              tipoServico: servico,
+            }));
+            setSelectedAtividadeSP(null);
+          }
+        }
+      } else {
+        setSelectedAtividadeSP(null);
+      }
+    };
+
+    atualizarAtividadeSP();
+  }, [
+    formData.codigoTributacaoMunicipio,
+    isSaoPauloSelected,
+    atividadesSPFormatado,
+    companyActivitiesFormatado,
+    getAliquotaSaoPaulo,
+    getServicoByCodigo
+  ]);
+
+  useEffect(() => {
     return () => {
       revokePDFUrl(pdfUrl);
     };
   }, [pdfUrl]);
+
+  const planoCompativel = subscriptionPlan !== "1";
+
+  const podeGerarBoleto = (
+    valorTotal: number,
+    hasScheduleLocal: boolean = hasSchedule,
+    temChaveStripeLocal: boolean = temChaveStripe,
+    planoCompativelLocal: boolean = planoCompativel
+  ) => {
+    return valorTotal >= 5 &&
+      !hasScheduleLocal &&
+      temChaveStripeLocal &&
+      planoCompativelLocal;
+  };
+
+  const handleTipoSaoPauloChange = (codigo: string, descricao: string, aliqota?: number) => {
+
+    if (codigo && descricao) {
+      setSelectedAtividadeSP({
+        codigo,
+        descricao,
+        aliqota: aliqota || 0,
+        label: descricao,
+        value: codigo,
+      });
+
+      setFormData(prev => ({
+        ...prev,
+        tipoServico: descricao,
+      }));
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      console.log("📋 Iniciando geração de preview...");
-
-      if (!formData.clientId || !formData.codigoMunicipio || !formData.codigoTributacaoMunicipio || !formData.descricaoServico || !formData.valor) {
+    
+      if (!formData.clientId || !formData.codigoMunicipio || !formData.descricaoServico || !formData.valor) {
         alert("Preencha todos os campos obrigatórios");
+        setIsLoading(false);
+        return;
+      }
+
+      if (isSaoPauloSelected && !formData.codigoTributacaoMunicipio) {
+        alert("Para São Paulo, é necessário selecionar uma atividade");
+        setIsLoading(false);
+        return;
+      }
+
+      if (!isSaoPauloSelected && !formData.codigoTributacaoMunicipio) {
+        alert("Selecione o tipo de serviço");
         setIsLoading(false);
         return;
       }
@@ -91,7 +265,7 @@ export default function EmitirNotaFiscal() {
         return;
       }
 
-      const previewPayload = {
+      const previewPayload: any = {
         naturezaOperacao: Number(formData.naturezaDoServico),
         codigoMunicipio: formData.codigoMunicipio,
         codigoTributacaoMunicipio: formData.codigoTributacaoMunicipio,
@@ -99,25 +273,19 @@ export default function EmitirNotaFiscal() {
         descricao: formData.descricaoServico.trim(),
         valorTotal: valorNumerico,
         recolherImposto: customerCollectTaxes,
-        tipoServico: formData.tipoServico || undefined,
       };
 
-      if (isSaoPauloSelected) {
-        (previewPayload as any).aliqota = 5;
-        (previewPayload as any).tipoServicoSP = formData.codigoTributacaoMunicipio;
+      if (isSaoPauloSelected && selectedAtividadeSP) {
+        previewPayload.aliqota = selectedAtividadeSP.aliqota;
+        previewPayload.tipoServicoSP = formData.codigoTributacaoMunicipio;
+        previewPayload.tipoServico = selectedAtividadeSP.descricao;
+      } else {
+        previewPayload.tipoServico = formData.tipoServico || undefined;
       }
-
-      console.log("📦 Payload para preview:", previewPayload);
 
       const token = localStorage.getItem("token") || undefined;
 
-      console.log("⏳ Chamando serviço de preview...");
       const pdfBlob = await generateNFPreviewService.exec(previewPayload, token);
-
-      console.log("✅ PDF gerado:", {
-        tamanho: pdfBlob.size,
-        tipo: pdfBlob.type
-      });
 
       const url = createPDFUrl(pdfBlob);
 
@@ -127,8 +295,7 @@ export default function EmitirNotaFiscal() {
       setPdfUrl(url);
       setShowPreview(true);
       setActiveTab("preview");
-
-      console.log("🎉 Preview criado com sucesso!");
+      setGenerateBoleto(false);
       console.log("🔗 Blob URL:", url);
 
     } catch (err: any) {
@@ -157,11 +324,63 @@ export default function EmitirNotaFiscal() {
     revokePDFUrl(pdfUrl);
     setPdfUrl(null);
     setPdfBlob(null);
+    setGenerateBoleto(false);
+    setSelectedAtividadeSP(null);
   };
 
-  const handleConfirmEmit = () => {
-    // Aqui você implementará o envio final da nota
-    alert("Nota fiscal enviada com sucesso!");
+  const handleConfirmEmit = async () => {
+    const valorNumerico = parseFloat(
+      formData.valor.replace(/\./g, "").replace(",", ".")
+    ) || 0;
+
+    const podeGerar = podeGerarBoleto(valorNumerico);
+
+    if (generateBoleto && !podeGerar) {
+      alert("Não é possível gerar boleto com as configurações atuais");
+      return;
+    }
+
+    if (isSaoPauloSelected && (!formData.codigoTributacaoMunicipio || !selectedAtividadeSP)) {
+      alert("Para São Paulo, é necessário selecionar uma atividade");
+      return;
+    }
+
+    const formatAgendamentoData = (dataAgendamento: string) => {
+      const selectedDate = new Date(dataAgendamento);
+      const dateWith3Minutes = addMinutes(selectedDate, 3);
+      const utcDate = new Date(dateWith3Minutes.getTime() - (3 * 60 * 60 * 1000));
+      return utcDate.toISOString();
+    };
+
+    const novaNotaPayload: NewNF = {
+      naturezaOperacao: Number(formData.naturezaDoServico),
+      codigoMunicipio: formData.codigoMunicipio,
+      codigoTributacaoMunicipio: formData.codigoTributacaoMunicipio,
+      clientId: Number(formData.clientId),
+      descricao: formData.descricaoServico.trim(),
+      valorTotal: valorNumerico,
+      recolherImposto: customerCollectTaxes,
+      tipoServico: formData.tipoServico || "",
+    };
+
+    if (isSaoPauloSelected && selectedAtividadeSP) {
+      novaNotaPayload.aliqota = selectedAtividadeSP.aliqota;
+      novaNotaPayload.tipoServicoSP = formData.codigoTributacaoMunicipio;
+      novaNotaPayload.tipoServico = selectedAtividadeSP.descricao;
+    }
+
+    let dataAgendamentoFormatada: string | undefined = undefined;
+
+    if (hasSchedule && formData.day) {
+      dataAgendamentoFormatada = formatAgendamentoData(formData.day);
+    }
+
+    await emitirNotaFiscal({
+      novaNota: novaNotaPayload,
+      hasSchedule,
+      generateBoleto: generateBoleto && podeGerar,
+      dataAgendamento: dataAgendamentoFormatada,
+    });
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -174,6 +393,9 @@ export default function EmitirNotaFiscal() {
   const handleMunicipioChange = (value: string) => {
     handleInputChange("codigoMunicipio", value);
   };
+
+  const valorTotal = parseFloat(formData.valor.replace(/\./g, "").replace(",", ".")) || 0;
+  const podeGerar = podeGerarBoleto(valorTotal);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -197,6 +419,24 @@ export default function EmitirNotaFiscal() {
           </div>
         </div>
 
+        {empresaLoading && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-sm text-blue-700 flex items-center gap-2">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+              Carregando informações da empresa...
+            </p>
+          </div>
+        )}
+
+        {empresaError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-sm text-red-700">
+              ⚠️ {empresaError}
+            </p>
+          </div>
+        )}
+
+    
         <div className={`grid ${showPreview ? "lg:grid-cols-2" : "grid-cols-1"} gap-6`}>
           <div>
             <Card>
@@ -238,7 +478,7 @@ export default function EmitirNotaFiscal() {
                     onChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
                     municipioId={formData.codigoMunicipio}
                     required
-                    // isSaoPaulo={isSaoPauloSelected}
+                    onTipoSaoPauloChange={handleTipoSaoPauloChange}
                     onServicoChange={(servico) => {
                       handleInputChange("tipoServico", servico);
                     }}
@@ -290,7 +530,7 @@ export default function EmitirNotaFiscal() {
                         Cancelar
                       </Button>
 
-                      <Button type="submit" disabled={isLoading} className="min-w-[200px] gap-2">
+                      <Button type="submit" disabled={isLoading || isEmitting} className="min-w-[200px] gap-2">
                         {isLoading ? (
                           <>
                             <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -316,14 +556,66 @@ export default function EmitirNotaFiscal() {
               pdfBlob={pdfBlob}
               pdfUrl={pdfUrl}
               activeTab={activeTab}
+              valorTotal={ Number(formData.valor)}
+              hasSchedule={hasSchedule}
+              generateBoleto={generateBoleto}
+              setGenerateBoleto={setGenerateBoleto}
+              temChaveStripe={temChaveStripe}
+              planoCompativel={planoCompativel}
               onDownload={handleDownloadPDF}
               onOpenNewTab={handleOpenInNewTab}
               onClosePreview={handleClosePreview}
               onConfirmEmit={handleConfirmEmit}
+              loading={isEmitting}
+
             />
           </div>
         </div>
+
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
+            <h3 className="text-sm font-medium mb-2">Debug - Status da Emissão</h3>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="font-medium">É São Paulo:</span> {isSaoPauloSelected ? "✅" : "❌"}
+              </div>
+              <div>
+                <span className="font-medium">Atividade SP selecionada:</span> {selectedAtividadeSP ? "✅" : "❌"}
+              </div>
+              <div>
+                <span className="font-medium">Código atividade:</span> {formData.codigoTributacaoMunicipio || "Não selecionado"}
+              </div>
+              <div>
+                <span className="font-medium">Alíquota:</span> {selectedAtividadeSP ? `${selectedAtividadeSP.aliqota}%` : "N/A"}
+              </div>
+              <div>
+                <span className="font-medium">Tipo serviço:</span> {formData.tipoServico || "N/A"}
+              </div>
+              <div>
+                <span className="font-medium">Valor total:</span> R$ {valorTotal.toFixed(2)}
+              </div>
+              <div>
+                <span className="font-medium">Pode gerar boleto:</span> {podeGerar ? "✅ SIM" : "❌ NÃO"}
+              </div>
+              <div>
+                <span className="font-medium">Emissão em andamento:</span> {isEmitting ? "⏳" : "✅"}
+              </div>
+              <div>
+                <span className="font-medium">Polling ativo:</span> {isPolling ? "🔄" : "✅"}
+              </div>
+            </div>
+            {selectedAtividadeSP && (
+              <div className="mt-2 pt-2 border-t">
+                <p className="font-medium">Detalhes Atividade SP:</p>
+                <pre className="text-xs bg-gray-800 text-white p-2 rounded mt-1 overflow-auto">
+                  {JSON.stringify(selectedAtividadeSP, null, 2)}
+                </pre>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
+

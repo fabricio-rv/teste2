@@ -24,7 +24,7 @@ export function openPDFInNewTab(blob: Blob): void {
     const url = createPDFUrl(blob);
     window.open(url, '_blank', 'noopener,noreferrer');
     setTimeout(() => revokePDFUrl(url), 1000);
-};
+}; 
 
 export async function isValidPDF(blob: Blob): Promise<boolean> {
     if (blob.type !== 'application/pdf') {
@@ -35,7 +35,7 @@ export async function isValidPDF(blob: Blob): Promise<boolean> {
         const arrayBuffer = await blob.arrayBuffer();
         const uint8Array = new Uint8Array(arrayBuffer.slice(0, 5));
 
-        return (
+      return (
             uint8Array[0] === 0x25 && 
             uint8Array[1] === 0x50 && 
             uint8Array[2] === 0x44 && 
@@ -46,3 +46,19 @@ export async function isValidPDF(blob: Blob): Promise<boolean> {
         return false;
     }
 };
+
+export function calcularValorComDesconto(valorTotal: number): number {
+    return valorTotal - 3.45;
+};
+
+export function podeGerarBoleto(
+    valorTotal: number,
+    hasSchedule: boolean,
+    temChaveStripe: boolean,
+    planoCompativel: boolean
+): boolean {
+    return valorTotal >= 5 &&
+        !hasSchedule &&
+        temChaveStripe &&
+        planoCompativel;
+}

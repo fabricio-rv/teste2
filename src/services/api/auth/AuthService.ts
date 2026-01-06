@@ -44,7 +44,6 @@ export class AuthService implements IAuthService {
       const message = "Falha ao autenticar";
       throw new Error(message);
     }
-
     return response.data;
   }
 

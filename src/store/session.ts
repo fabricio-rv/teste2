@@ -7,6 +7,8 @@ interface SessionState {
   setSession: (session: IUserSession | null) => void;
   setToken: (token: string) => void;
   clearSession: () => void;
+  subscriptionPlan: string;
+  setSubscriptionPlan: (plan: string | undefined) => void;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -15,4 +17,6 @@ export const useSessionStore = create<SessionState>((set) => ({
   setSession: (session) => set({ session }),
   setToken: (token) => set({ token }),
   clearSession: () => set({ session: null, token: "" }),
+  subscriptionPlan: "", 
+  setSubscriptionPlan: (plan) => set({ subscriptionPlan: plan }),
 }));
