@@ -183,7 +183,8 @@ export default function Step2({ nextStep, onBack }: StepTwoProps) {
     if (onBack) {
       onBack();
     } else {
-      navigate({ to: "/app/register-web" });    }
+      navigate({ to: "/app/register-web" });
+    }
   };
 
   return (

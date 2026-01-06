@@ -185,8 +185,7 @@ export default function Step2({ nextStep, onBack }: StepTwoProps) {
     } else {
       navigate({ to: "/app/register-web" });
     }
-    }
-
+  };
 
   return (
     <S.Container>

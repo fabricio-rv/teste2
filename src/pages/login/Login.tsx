@@ -28,6 +28,7 @@ export default function Login() {
   const navigate = useNavigate();
   const setSession = useSessionStore((state) => state.setSession);
   const setToken = useSessionStore((state) => state.setToken);
+  const { setSubscriptionPlan } = useSessionStore();
   const authService = useMemo(() => new AuthService(httpClientInstance), []);
   const ipService = useMemo(() => new IpService(), []);
 
@@ -59,7 +60,6 @@ export default function Login() {
     const hora = pad(br.getHours());
     const min = pad(br.getMinutes());
     const seg = pad(br.getSeconds());
-    // ISO com offset de Brasília (-03:00). Ajustar se horário de verão voltar.
     return `${ano}-${mes}-${dia}T${hora}:${min}:${seg}.000-03:00`;
   }
 
@@ -70,7 +70,6 @@ export default function Login() {
     const firefox = ua.match(/Firefox\/([\d.]+)/i);
     const safari = ua.match(/Version\/([\d.]+).*Safari/i);
 
-    // Se estiver em Electron (ex.: Cursor), priorizar o Chrome interno para registrar navegador real
     if (electron && chrome) return `Chrome ${chrome[1]}`;
     if (edge) return `Edge ${edge[1]}`;
     if (chrome) return `Chrome ${chrome[1]}`;
@@ -85,15 +84,15 @@ export default function Login() {
         login: data.email,
         senha: data.password,
       });
-
+      setSubscriptionPlan(response.subscriptionPlan)
       setSession(response);
       setToken(response.token);
+
       localStorage.setItem("token", response.token);
       if (response.refreshToken) {
         localStorage.setItem("refreshToken", response.refreshToken);
       }
 
-      // Enviar log de acesso (não bloqueia login em caso de falha)
       try {
         const ip = await ipService.exec();
         const dataDeAcesso = getDataHoraBrasiliaISO();
@@ -101,7 +100,7 @@ export default function Login() {
         await authService.enviarLogs({
           nome: response.nome,
           email: response.email,
-          nomeEmpresa: "", // não retornado no payload de login
+          nomeEmpresa: "", 
           ip,
           dataDeAcesso,
           tipo,

@@ -3,3 +3,12 @@ export type AtividadeDTO = {
   descricao: string;
   servico: string;
 };
+
+export interface CompanySocioDTO {
+  temChaveStripe: boolean;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+}

@@ -1,26 +1,61 @@
-/* IMPORTS PRIMEIRO */
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* DEPOIS as regras @font-face */
 @font-face {
   font-family: Roboto;
   src: url("./assets/fonts/Roboto-VariableFont_wdth,wght.ttf");
 }
 
+.rpv-core__viewer {
+  height: 100% !important;
+  background-color: white !important;
+}
+
+.rpv-core__inner-page {
+  background-color: white !important;
+}
+
+.rpv-default-layout__container {
+  border: none !important;
+}
+
+.rpv-default-layout__toolbar {
+  border-bottom: 1px solid #e5e7eb !important;
+  background-color: #f9fafb !important;
+}
+
+.rpv-core__page-layer {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin: 16px auto;
+}
+
+.pdf-viewer-container {
+  height: 700px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+}
+
+.rpv-core__minimal-button,
+.rpv-core__menu-item {
+  border: none !important;
+}
+
+.rpv-core__tooltip-body {
+  background-color: #374151 !important;
+  color: white !important;
+}
+
 .styled-scroll::-webkit-scrollbar {
   width: 4px;
-  /* Largura da barra vertical */
 }
 
 .styled-scroll::-webkit-scrollbar-track {
   background: transparent;
-  /* ou #f1f1f1 se quiser um fundo */
 }
 
 .styled-scroll::-webkit-scrollbar-thumb {
   background-color: #888;
-  /* Cor do scroll */
   border-radius: 6px;
 }
 
