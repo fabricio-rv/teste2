@@ -126,7 +126,7 @@ export function PreviewCard({
             </div>
           </>
         ) : (
-          <></>
+          <p>PDF não disponível</p>
         )}
       </CardContent>
     </Card>

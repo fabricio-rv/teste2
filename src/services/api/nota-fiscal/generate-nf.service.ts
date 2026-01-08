@@ -33,11 +33,11 @@ export class GenerateNFService implements IGenerateNFService {
 
       console.log("✅ Nota fiscal emitida com sucesso:", response.data);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro ao emitir nota fiscal:", error);
-      throw new Error(
-        error.response?.data?.mensagem || error.message || "Não foi possível emitir a nota fiscal",
-      );
+      if (error instanceof Error) {
+        throw new Error(error.message || "Não foi possível emitir a nota fiscal");
+      }
     }
   }
 }

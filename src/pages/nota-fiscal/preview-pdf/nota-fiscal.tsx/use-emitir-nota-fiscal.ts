@@ -150,10 +150,11 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
 
       console.log("🎉 Processo concluído com sucesso!");
       onSuccess?.();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro no processo de emissão:", error);
-
-      onError?.(error.message || "Ocorreu um erro ao emitir a nota fiscal");
+      if (error instanceof Error) {
+        onError?.(error.message || "Ocorreu um erro ao emitir a nota fiscal");
+      }
     } finally {
       setLoading(false);
       setIsPolling(false);

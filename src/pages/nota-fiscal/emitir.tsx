@@ -113,9 +113,11 @@ export default function EmitirNotaFiscal() {
 
         const empresa: CompanySocioDTO = await getUserCompanyService.exec();
         setTemChaveStripe(empresa.temChaveStripe || false);
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("❌ Erro ao carregar informações da empresa:", error);
-        setEmpresaError(error.message || "Erro ao buscar dados da empresa");
+        if (error instanceof Error) {
+          setEmpresaError(error.message || "Erro ao buscar dados da empresa");
+        }
         setTemChaveStripe(false);
       } finally {
         setEmpresaLoading(false);
@@ -123,7 +125,7 @@ export default function EmitirNotaFiscal() {
     };
 
     fetchEmpresaInfo();
-  }, [subscriptionPlan]);
+  }, [getUserCompanyService.exec]);
 
   useEffect(() => {
     if (formData.codigoMunicipio) {
@@ -270,7 +272,7 @@ export default function EmitirNotaFiscal() {
         return;
       }
 
-      const previewPayload: any = {
+      const previewPayload: NewNF = {
         naturezaOperacao: Number(formData.naturezaDoServico),
         codigoMunicipio: formData.codigoMunicipio,
         codigoTributacaoMunicipio: formData.codigoTributacaoMunicipio,
@@ -278,6 +280,7 @@ export default function EmitirNotaFiscal() {
         descricao: formData.descricaoServico.trim(),
         valorTotal: valorNumerico,
         recolherImposto: customerCollectTaxes,
+        tipoServico: "",
       };
 
       if (isSaoPauloSelected && selectedAtividadeSP) {
@@ -285,7 +288,7 @@ export default function EmitirNotaFiscal() {
         previewPayload.tipoServicoSP = formData.codigoTributacaoMunicipio;
         previewPayload.tipoServico = selectedAtividadeSP.descricao;
       } else {
-        previewPayload.tipoServico = formData.tipoServico || undefined;
+        previewPayload.tipoServico = formData.tipoServico || "";
       }
 
       const token = localStorage.getItem("token") || undefined;
@@ -307,7 +310,6 @@ export default function EmitirNotaFiscal() {
       if (err instanceof Error) {
         alert(`Erro: ${err.message || "Não foi possível gerar o preview"}`);
       }
-      
     } finally {
       setIsLoading(false);
     }

@@ -41,11 +41,11 @@ export class GenerateBoletoService implements IGenerateBoletoService {
 
       console.log("✅ Boleto gerado com sucesso:", response);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro ao gerar boleto:", error);
-      throw new Error(
-        error.response?.data?.mensagem || error.message || "Não foi possível gerar o boleto",
-      );
+      if (error instanceof Error) {
+        throw new Error(error.message || "Não foi possível gerar o boleto");
+      }
     }
   }
 }

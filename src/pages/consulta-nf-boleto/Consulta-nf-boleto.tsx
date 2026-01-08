@@ -40,11 +40,11 @@ export default function ListNFPage() {
   // Use o hook
   const {
     notas,
-    handleEndReached,
+    //handleEndReached,
     isFetching,
-    isFetchingNextPage,
+    //isFetchingNextPage,
     refetch,
-    totalValid,
+    // totalValid,
     totalCancelled,
     selectedPeriod,
     setSelectedPeriod,
