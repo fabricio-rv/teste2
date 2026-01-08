@@ -17,6 +17,6 @@ export const useSessionStore = create<SessionState>((set) => ({
   setSession: (session) => set({ session }),
   setToken: (token) => set({ token }),
   clearSession: () => set({ session: null, token: "" }),
-  subscriptionPlan: "", 
+  subscriptionPlan: "",
   setSubscriptionPlan: (plan) => set({ subscriptionPlan: plan }),
 }));

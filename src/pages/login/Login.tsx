@@ -84,7 +84,7 @@ export default function Login() {
         login: data.email,
         senha: data.password,
       });
-      setSubscriptionPlan(response.subscriptionPlan)
+      setSubscriptionPlan(response.subscriptionPlan);
       setSession(response);
       setToken(response.token);
 
@@ -100,7 +100,7 @@ export default function Login() {
         await authService.enviarLogs({
           nome: response.nome,
           email: response.email,
-          nomeEmpresa: "", 
+          nomeEmpresa: "",
           ip,
           dataDeAcesso,
           tipo,

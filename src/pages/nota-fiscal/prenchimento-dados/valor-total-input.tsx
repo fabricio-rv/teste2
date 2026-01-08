@@ -77,9 +77,7 @@ export function ValorTotalInput({
 
   return (
     <div className="space-y-2">
-      <Label className="flex items-center gap-2">
-        {label}
-      </Label>
+      <Label className="flex items-center gap-2">{label}</Label>
 
       <Input
         ref={inputRef}

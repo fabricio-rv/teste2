@@ -1,12 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-  BadgeCheck,
-  CheckCircle2,
-  LogOut,
-  Mail,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { BadgeCheck, CheckCircle2, LogOut, Mail, ShieldCheck, Wallet } from "lucide-react";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

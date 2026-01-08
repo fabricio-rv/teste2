@@ -173,9 +173,7 @@ export function MunicipioSelect({
 
   return (
     <div className="space-y-2">
-      <Label className="flex items-center gap-2 text-base">
-        {label}
-      </Label>
+      <Label className="flex items-center gap-2 text-base">{label}</Label>
 
       <Select
         value={value}

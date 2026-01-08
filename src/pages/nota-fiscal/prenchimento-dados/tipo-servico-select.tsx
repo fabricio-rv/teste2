@@ -173,8 +173,8 @@ export function useTipoServico(municipioId?: string) {
     refetch: municipioId === "3550308" ? refetchSP : refetchCompany,
     getAtividadeSPByCodigo: (codigo: string) => {
       if (!atividadesSPData || !Array.isArray(atividadesSPData)) return null;
-      return atividadesSPData.find(a => a.codigo === codigo) || null;
-    }
+      return atividadesSPData.find((a) => a.codigo === codigo) || null;
+    },
   };
 }
 

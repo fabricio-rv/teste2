@@ -23,7 +23,7 @@ export const Container = styled.div`
 export const Label = styled.span<{
   color: "INPUT_LABEL_WHITE" | "INPUT_LABEL_BLACK";
 }>`
-  color: ${({ color }) => (color === "INPUT_LABEL_WHITE" ? "#FFFFFF" : "#000000")} !important;
+  color: ${({ color }) => (color === "INPUT_LABEL_WHITE" ? "#FFFFFF" : "#000000")} ;
   font-family: var(--font-roboto, "Roboto", sans-serif);
   font-size: 14px;
   margin-bottom: 4px;

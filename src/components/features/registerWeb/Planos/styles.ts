@@ -13,7 +13,7 @@ export const Container = styled.div`
 export const Title = styled.h1`
   text-align: center;
   font-size: 18px;
-  color: #000000 !important;
+  color: #000000 ;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   margin: 0;
