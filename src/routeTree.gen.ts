@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
 import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
 import { Route as AppLayoutRouteImport } from './routes/app/_layout'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultaNfBoletoIndexRoute = ConsultaNfBoletoIndexRouteImport.update({
+  id: '/consulta-nf-boleto/',
+  path: '/consulta-nf-boleto/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompanyIndexRoute = CompanyIndexRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppLayoutRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
+  '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/app/meu-plano': typeof AppMeuPlanoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppLayoutRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
+  '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/app/meu-plano': typeof AppMeuPlanoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/app/_layout': typeof AppLayoutRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company/': typeof CompanyIndexRoute
+  '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/app/meu-plano/': typeof AppMeuPlanoIndexRoute
   '/app/register-web/': typeof AppRegisterWebIndexRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/nota-fiscal/emitir'
     | '/company'
+    | '/consulta-nf-boleto'
     | '/dashboard'
     | '/app/meu-plano'
     | '/app/register-web'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/nota-fiscal/emitir'
     | '/company'
+    | '/consulta-nf-boleto'
     | '/dashboard'
     | '/app/meu-plano'
     | '/app/register-web'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/app/_layout'
     | '/nota-fiscal/emitir'
     | '/company/'
+    | '/consulta-nf-boleto/'
     | '/dashboard/'
     | '/app/meu-plano/'
     | '/app/register-web/'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   AppLayoutRoute: typeof AppLayoutRoute
   NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
+  ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   AppMeuPlanoIndexRoute: typeof AppMeuPlanoIndexRoute
   AppRegisterWebIndexRoute: typeof AppRegisterWebIndexRoute
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consulta-nf-boleto/': {
+      id: '/consulta-nf-boleto/'
+      path: '/consulta-nf-boleto'
+      fullPath: '/consulta-nf-boleto'
+      preLoaderRoute: typeof ConsultaNfBoletoIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/company/': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppLayoutRoute: AppLayoutRoute,
   NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
   CompanyIndexRoute: CompanyIndexRoute,
+  ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   AppMeuPlanoIndexRoute: AppMeuPlanoIndexRoute,
   AppRegisterWebIndexRoute: AppRegisterWebIndexRoute,

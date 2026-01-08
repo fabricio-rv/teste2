@@ -401,7 +401,7 @@ export default function EmitirNotaFiscal() {
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <Button variant="ghost" onClick={() => navigate({ to: "/" })} className="gap-2 mb-4">
+          <Button variant="ghost" onClick={() => navigate({ to: "/dashboard" })} className="gap-2 mb-4">
             <ArrowLeft className="h-4 w-4" />
             Voltar para o dashboard
           </Button>

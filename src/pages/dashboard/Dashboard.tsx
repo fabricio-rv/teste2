@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
   CheckCircle2,
-  FileText,
   LogOut,
   Mail,
   ShieldCheck,
@@ -14,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSessionStore } from "@/store/session";
 import { RegisterState } from "@/utils/enums";
+import { DashboardActions } from "./action/Actions";
 
 const PLAN_LABEL: Record<string, string> = {
   "1": "Plano Gestor",
@@ -34,6 +34,10 @@ export default function Dashboard() {
   }, [session?.estadoRegistro]);
 
   const planLabel = PLAN_LABEL[session?.subscriptionPlan ?? ""] ?? "Plano não identificado";
+
+  const handleNavigate = (path: string) => {
+    navigate({ to: path });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -92,24 +96,12 @@ export default function Dashboard() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Ações rápidas</CardTitle>
+            <CardTitle>Ações</CardTitle>
             <CardDescription>Operações disponíveis para sua conta</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-4">
-              <Button
-                onClick={() => navigate({ to: "/nota-fiscal/emitir" })}
-                size="lg"
-                className="gap-3 px-6 py-6 h-auto"
-              >
-                <FileText className="h-6 w-6" />
-                <div className="text-left">
-                  <div className="font-semibold text-lg">Emitir nota fiscal</div>
-                  <div className="text-sm font-normal opacity-90">Emita uma nova nota fiscal</div>
-                </div>
-              </Button>
-
-              {/* adicionar mais botões aqui futuramente */}
+              <DashboardActions onNavigate={handleNavigate} />
             </div>
           </CardContent>
         </Card>
