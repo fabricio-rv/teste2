@@ -10,6 +10,7 @@ import { ListNFService, type RequestParams } from "@/services/api/nota-fiscal/li
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import { SearchCompanyService } from "./searchCompany.service";
+import { ListaAgendadaNFResponse, ListaNFAgendadasService } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
 
 type LoadingState = {
   type:
@@ -41,7 +42,7 @@ export function useListNFModel() {
   const [search, setSearch] = useState("");
   const [totalValid, setTotalValid] = useState(0);
   const [totalCancelled, setTotalCancelled] = useState(0);
-  const [listaAgendados, setListaAgendada] = useState<NotaFiscalDTO[]>([]);
+  const [listaAgendados, setListaAgendada] = useState<ListaAgendadaNFResponse[]>([]);
 
   const pageLimit = 100000;
 
@@ -49,6 +50,7 @@ export function useListNFModel() {
   const listNFService = new ListNFService(httpClientInstance);
   const detailsNFService = new DetailsNFService(httpClientInstance);
   const searchCompanyService = new SearchCompanyService(httpClientInstance);
+  const listaNFAgendadasService = new ListaNFAgendadasService(httpClientInstance)
 
   // Função para buscar notas fiscais
   const fetchNotasFiscais = async ({ pageParam = 1 }: { pageParam?: number }) => {
@@ -102,16 +104,12 @@ export function useListNFModel() {
       });
 
       // Buscar notas agendadas (se necessário)
-      // try {
-      //     const agendadasResponse = await httpClientInstance.request({
-      //         url: "/notas/agendadas",
-      //         method: "get",
-      //         headers: { Authorization: `Bearer ${token}` }
-      //     });
-      //     setListaAgendada(agendadasResponse.data?.dados || []);
-      // } catch (error) {
-      //     console.error("Erro ao buscar notas agendadas:", error);
-      // }
+      try {
+        const agendadasResponse = await listaNFAgendadasService.exec(); 
+          setListaAgendada(agendadasResponse);
+      } catch (error) {
+          console.error("Erro ao buscar notas agendadas:", error);
+      }
 
       return {
         data: formatted,

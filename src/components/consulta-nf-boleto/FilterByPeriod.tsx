@@ -105,7 +105,7 @@ export default function FilterByPeriod({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="font-medium text-foreground">
+          <Badge variant="default" className="font-medium text-foreground">
             {selectedPeriod.title}
           </Badge>
 

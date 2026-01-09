@@ -1,5 +1,7 @@
+
 import { useNavigate } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   ArrowUpDown,
   Calendar,
   ExternalLink,
@@ -32,7 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { NotaFiscal } from "@/DTO/nota-fiscal/lista-nf";
+import type { BoletoEmitidoDTO, NotaFiscal } from "@/DTO/nota-fiscal/lista-nf";
 
 export default function ListNFPage() {
   const navigate = useNavigate();
@@ -91,17 +93,7 @@ export default function ListNFPage() {
     }
   }, [notas, sortOption]);
 
-  const notasFiltradas = useMemo(() => {
-    if (!search.trim()) return notasOrdenadas;
-
-    const term = search.toLowerCase();
-    return notasOrdenadas.filter(
-      (nota) =>
-        nota.nomeCliente?.toLowerCase().includes(term) ||
-        nota.numeroNota?.toString().includes(term) ||
-        nota.clienteId?.toLowerCase().includes(term),
-    );
-  }, [notasOrdenadas, search]);
+  const notasFiltradas = notasOrdenadas; 
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -142,35 +134,31 @@ export default function ListNFPage() {
       />
 
       <div className="container mx-auto px-4 py-8 space-y-8">
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Notas Fiscais</h1>
-              <p className="text-muted-foreground mt-1">
-                Gerencie e visualize todas as notas fiscais emitidas
-              </p>
-            </div>
+        {/* Header com botão de voltar */}
+        <div className="mb-8">
+          <Button
+            variant="ghost"
+            onClick={() => navigate({ to: "/dashboard" })}
+            className="gap-2 mb-4"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para o dashboard
+          </Button>
+
+          <header className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                onClick={handleRefresh}
-                disabled={isRefreshing || isFetching}
-                className="gap-2"
-              >
-                <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-                {isRefreshing ? "Atualizando..." : "Atualizar"}
-              </Button>
-              <Button
-                variant="default"
-                onClick={() => navigate({ to: "/nota-fiscal/emitir" })}
-                className="gap-2 bg-primary hover:bg-primary/90"
-              >
-                <FileText className="h-4 w-4" />
-                Nova Nota Fiscal
-              </Button>
+              <div className="p-3 rounded-lg bg-primary/10">
+                <FileText className="h-8 w-8 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold">Notas Fiscais</h1>
+                <p className="text-muted-foreground">
+                  Gerencie e visualize todas as notas fiscais emitidas
+                </p>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        </div>
 
         <Card className="border shadow-sm">
           <CardHeader className="pb-3">
@@ -251,6 +239,17 @@ export default function ListNFPage() {
                   )}
                 </CardDescription>
               </div>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing || isFetching}
+                  className="gap-2"
+                >
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+                  {isRefreshing ? "Atualizando..." : "Atualizar"}
+                </Button>
+              </div>
             </div>
           </CardHeader>
 
@@ -274,13 +273,6 @@ export default function ListNFPage() {
                         Limpar busca
                       </Button>
                     )}
-                    <Button
-                      onClick={() => navigate({ to: "/nota-fiscal/emitir" })}
-                      className="gap-2"
-                    >
-                      <FileText className="h-4 w-4" />
-                      Emitir Primeira Nota
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -301,9 +293,8 @@ export default function ListNFPage() {
                   </TableHeader>
                   <TableBody>
                     {notasFiltradas.map((nota) => {
-                      const ultimoBoleto = getUltimoBoleto(nota.boletosEmitidos);
+                      const ultimoBoleto = getUltimoBoleto(nota.boletosEmitidos as BoletoEmitidoDTO[]);
                       const hasBoleto = !!ultimoBoleto;
-
                       return (
                         <TableRow key={nota.id} className="group hover:bg-muted/20">
                           <TableCell className="font-mono font-bold">
@@ -400,6 +391,14 @@ export default function ListNFPage() {
                     })}
                   </TableBody>
                 </Table>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t bg-muted/10">
+                  <div className="text-sm text-muted-foreground">
+                    Mostrando <span className="font-semibold">{notasFiltradas.length}</span> nota
+                    {notasFiltradas.length !== 1 ? "s" : ""}
+                  </div>
+
+                </div>
               </div>
             )}
           </CardContent>

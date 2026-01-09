@@ -11,7 +11,6 @@ import {
   FileText,
   Mail,
   MessageCircle,
-  Printer,
   Receipt,
   RefreshCw,
   Trash2,
@@ -140,7 +139,6 @@ export default function ItemNotaFiscalModal({
   const hasBoleto = !!ultimoBoleto;
   const isDentroPrazoCancelamento = true;
   const podeCancelar = nota.status === "EMITIDA" && isDentroPrazoCancelamento;
-  const podeReemitir = hasBoleto && nota.status === "EMITIDA";
 
   const validarDescricao = () => {
     if (!descricao.trim()) {
@@ -256,7 +254,7 @@ export default function ItemNotaFiscalModal({
                     <FileText className="h-4 w-4" />
                     NOTA FISCAL
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -301,30 +299,7 @@ export default function ItemNotaFiscalModal({
                       )}
                       Download
                     </Button>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => window.print()}
-                      className="gap-2"
-                    >
-                      <Printer className="h-4 w-4" />
-                      Imprimir
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        navigator.clipboard.writeText(nota.numeroNota);
-                        alert("Número da nota copiado!");
-                      }}
-                      className="gap-2"
-                    >
-                      <Copy className="h-4 w-4" />
-                      Copiar Nº
-                    </Button>
-
+                    
                     <Button
                       variant="outline"
                       size="sm"
@@ -352,7 +327,7 @@ export default function ItemNotaFiscalModal({
                       <Receipt className="h-4 w-4" />
                       BOLETO BANCÁRIO
                     </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -390,7 +365,7 @@ export default function ItemNotaFiscalModal({
                         className="gap-2"
                       >
                         <Download className="h-4 w-4" />
-                        Baixar
+                        Download
                       </Button>
 
                       <Button
@@ -406,17 +381,6 @@ export default function ItemNotaFiscalModal({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setShowReemitirDialog(true)}
-                        disabled={!podeReemitir}
-                        className="gap-2"
-                      >
-                        <RefreshCw className="h-4 w-4" />
-                        Reemitir
-                      </Button>
-
-                      <Button
-                        variant="outline"
-                        size="sm"
                         onClick={() => {
                           if (ultimoBoleto?.codigoBarra) {
                             navigator.clipboard.writeText(ultimoBoleto.codigoBarra);
@@ -426,7 +390,7 @@ export default function ItemNotaFiscalModal({
                         className="gap-2"
                       >
                         <Copy className="h-4 w-4" />
-                        Copiar Código
+                        Alterar Venc.
                       </Button>
                     </div>
                   </div>
@@ -444,7 +408,9 @@ export default function ItemNotaFiscalModal({
                   <div className="space-y-3">
                     <div>
                       <p className="text-sm text-muted-foreground">Emitido em</p>
-                      <p className="font-medium">{formatDate(ultimoBoleto.emitidoEm)}</p>
+                      <p className="font-medium">
+                        {formatDate(ultimoBoleto.emitidoEm ?? '')}
+                      </p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Link do Boleto</p>
@@ -480,7 +446,9 @@ export default function ItemNotaFiscalModal({
                       <div>
                         <p className="font-medium">Boleto Gerado</p>
                         <p className="text-sm text-muted-foreground">
-                          {formatDate(ultimoBoleto.emitidoEm)}
+                          <p className="font-medium">
+                            {formatDate(ultimoBoleto.emitidoEm ?? '')}
+                          </p>
                         </p>
                       </div>
                     </div>

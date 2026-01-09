@@ -1,13 +1,22 @@
-import { AlertCircle, CheckCircle, Clock, FileText, TrendingUp, XCircle } from "lucide-react";
+
+import { AlertCircle, CheckCircle, Clock, FileText, TrendingUp, XCircle, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import type { BoletoEmitidoDTO } from "@/DTO/nota-fiscal/lista-nf";
+import { Button } from "@/components/ui/button"; 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"; 
 import { cn } from "@/lib/utils";
+import { ListaAgendadaNFResponse } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
 
 interface HeaderListarNotaFiscalProps {
   TotalNotas: number;
   TotalNotasCanceladas: number;
-  listaAgendados: BoletoEmitidoDTO[];
+  listaAgendados: ListaAgendadaNFResponse[];
 }
 
 export default function HeaderListarNotaFiscal({
@@ -67,6 +76,7 @@ export default function HeaderListarNotaFiscal({
       description: "Em processamento",
       trend: agendadosCount > 0 ? "pending" : "neutral",
       highlight: false,
+      clickable: true, 
     },
   ];
 
@@ -84,64 +94,186 @@ export default function HeaderListarNotaFiscal({
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {cards.map((card) => (
-        <Card
-          key={card.id}
-          className={cn(
-            "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md",
-            card.borderColor,
-            card.highlight && "ring-2 ring-primary/20",
-          )}
-        >
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                  {card.trend !== "neutral" && getTrendIcon(card.trend)}
-                </div>
-
-                <div className="flex items-baseline gap-2">
-                  <p className="text-3xl font-bold tracking-tight">{card.value}</p>
-                  {card.highlight && (
-                    <Badge variant="outline" className="text-xs font-normal">
-                      Principal
-                    </Badge>
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((card) => (
+          card.clickable ? (
+            <Dialog key={card.id}>
+              <DialogTrigger asChild>
+                <Card
+                  className={cn(
+                    "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md cursor-pointer",
+                    card.borderColor,
+                    card.highlight && "ring-2 ring-primary/20",
                   )}
-                </div>
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+                          {card.trend !== "neutral" && getTrendIcon(card.trend)}
+                        </div>
 
-                <p className="text-xs text-muted-foreground">{card.description}</p>
-              </div>
+                        <div className="flex items-baseline gap-2">
+                          <p className="text-3xl font-bold tracking-tight">{card.value}</p>
+                          <Badge variant="outline" className="text-xs font-normal bg-amber-50 text-amber-700">
+                            Ver lista
+                          </Badge>
+                        </div>
 
-              <div
-                className={cn(
-                  "p-3 rounded-full transition-transform duration-300 hover:scale-110",
-                  card.bgColor,
-                )}
-              >
-                <span className={card.color}>{card.icon}</span>
-              </div>
-            </div>
+                        <p className="text-xs text-muted-foreground">{card.description}</p>
+                      </div>
 
-            {/* Barra de progresso para notas canceladas */}
-            {card.title === "Notas Canceladas" && TotalNotas > 0 && (
-              <div className="mt-4">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-muted-foreground">Taxa de cancelamento</span>
-                  <span className="font-medium">{percentualCanceladas.toFixed(1)}%</span>
-                </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className={cn(
+                          "p-3 rounded-full transition-transform duration-300 hover:scale-110",
+                          card.bgColor,
+                        )}
+                      >
+                        <span className={card.color}>{card.icon}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Calendar className="h-5 w-5 text-amber-600" />
+                    Notas Fiscais Agendadas ({agendadosCount})
+                  </DialogTitle>
+                </DialogHeader>
+                <NotasAgendadasList listaAgendados={listaAgendados} />
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <Card
+              key={card.id}
+              className={cn(
+                "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md",
+                card.borderColor,
+                card.highlight && "ring-2 ring-primary/20",
+              )}
+            >
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+                      {card.trend !== "neutral" && getTrendIcon(card.trend)}
+                    </div>
+
+                    <div className="flex items-baseline gap-2">
+                      <p className="text-3xl font-bold tracking-tight">{card.value}</p>
+                      {card.highlight && (
+                        <Badge variant="outline" className="text-xs font-normal">
+                          Principal
+                        </Badge>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-muted-foreground">{card.description}</p>
+                  </div>
+
                   <div
-                    className="h-full bg-red-500 rounded-full transition-all duration-500"
-                    style={{ width: `${percentualCanceladas}%` }}
-                  />
+                    className={cn(
+                      "p-3 rounded-full transition-transform duration-300 hover:scale-110",
+                      card.bgColor,
+                    )}
+                  >
+                    <span className={card.color}>{card.icon}</span>
+                  </div>
                 </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ))}
+
+                {card.title === "Notas Canceladas" && TotalNotas > 0 && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="text-muted-foreground">Taxa de cancelamento</span>
+                      <span className="font-medium">{percentualCanceladas.toFixed(1)}%</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-red-500 rounded-full transition-all duration-500"
+                        style={{ width: `${percentualCanceladas}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )
+        ))}
+      </div>
+    </>
+  );
+}
+function NotasAgendadasList({ listaAgendados }: { listaAgendados: ListaAgendadaNFResponse[] }) {
+  if (listaAgendados.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <Calendar className="h-12 w-12 mx-auto text-muted-foreground opacity-40 mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Nenhuma nota agendada</h3>
+        <p className="text-muted-foreground mb-4">
+          Você ainda não tem notas fiscais agendadas para emissão automática.
+        </p>
+        <Button>
+          <Calendar className="h-4 w-4 mr-2" />
+          Agendar Primeira Nota
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b">
+              <th className="text-left py-3 font-medium">Cliente</th>
+              <th className="text-left py-3 font-medium">Data Agendada</th>
+              <th className="text-left py-3 font-medium">Valor</th>
+              <th className="text-left py-3 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {listaAgendados.map((agendado) => (
+              <tr key={agendado.idNotaFiscal} className="border-b hover:bg-muted/30">
+                <td className="py-3">
+                  <div className="font-medium">{agendado.nomeCliente || "Cliente não informado"}</div>
+                </td>
+                <td className="py-3">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-3 w-3 text-muted-foreground" />
+                    {agendado.dataAgendadaParaEmitir ? new Date(agendado.dataAgendadaParaEmitir).toLocaleDateString('pt-BR') : "Data não definida"}
+                  </div>
+                </td>
+                <td className="py-3 font-medium">
+                  R$ {agendado.valorNota?.toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  }) || "0,00"}
+                </td>
+                <td className="py-3">
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-amber-50 text-amber-700 border-amber-200"
+                  >
+                    Agendado
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex items-center justify-between border-t pt-4">
+        <div className="text-sm text-muted-foreground">
+          Mostrando {listaAgendados.length} nota{listaAgendados.length !== 1 ? 's' : ''} agendada{listaAgendados.length !== 1 ? 's' : ''}
+        </div>
+      </div>
     </div>
   );
 }

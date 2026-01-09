@@ -62,6 +62,8 @@ export class ListNFService implements IListNFService {
         params: params,
       });
 
+
+      console.log("NF", response, params)
       if (!response.sucesso) {
         throw new Error(response.mensagem || "Erro ao buscar a lista das Notas");
       }
