@@ -55,11 +55,12 @@ export default function ListNFPage() {
     loadingAction,
     handleShareViaWhatsApp,
     handleShareViaEmail,
+    handleDownloadNotaFiscal,
     handleSendBoletoWhatsApp,
     handleSendBoletoEmail,
+    handleDownloadBoleto,
     handleCancelNotaFiscal,
     handleReemitirBoleto,
-    handleDownloadNotaFiscal,
     isCancelling,
     listaAgendados,
     getUltimoBoleto,
@@ -122,6 +123,7 @@ export default function ListNFPage() {
     download: loadingAction?.type === "download",
     boletoWhatsApp: loadingAction?.type === "boleto-whatsapp",
     boletoEmail: loadingAction?.type === "boleto-email",
+    boletoDownload: loadingAction?.type === "boleto-email",
     cancel: isCancelling,
     reemitirBoleto: loadingAction?.type === "reemitir",
   };
@@ -362,7 +364,7 @@ export default function ListNFPage() {
                               ultimoBoleto={ultimoBoleto}
                               onShareViaWhatsApp={() => handleShareViaWhatsApp(parseInt(nota.id))}
                               onShareViaEmail={() => handleShareViaEmail(parseInt(nota.id))}
-                              onDownload={() => handleDownload(nota)}
+                              onDownload={() => handleDownloadNotaFiscal(parseInt(nota.id))}
                               onCancel={() => handleCancel(nota)}
                               onReemitirBoleto={(notaParam, descricao) =>
                                 handleReemitir(notaParam, descricao)
@@ -379,7 +381,13 @@ export default function ListNFPage() {
                                 handleSendBoletoEmail(link, parseInt(notaParam.id));
                               }}
                               loadingStates={loadingStates}
+                              onShareBoleto={(link, notaParam) => {
+                                console.log("notaParam", notaParam)
+                                handleDownloadBoleto(link, notaParam);
+                              }}
+                              loadingStates={loadingStates}
                             >
+                           
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                                 <Eye className="h-4 w-4" />
                                 <span className="sr-only">Ver detalhes</span>

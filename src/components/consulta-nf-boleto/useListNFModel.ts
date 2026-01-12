@@ -11,16 +11,19 @@ import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import { SearchCompanyService } from "./searchCompany.service";
 import { ListaAgendadaNFResponse, ListaNFAgendadasService } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
+import { SendNFByWhatsAppService } from "@/services/api/nota-fiscal/link-nf.service";
+import { CancelarNFService } from "@/services/api/nota-fiscal/cancelar-nf.service";
 
 type LoadingState = {
   type:
-    | "nf-whatsapp"
-    | "nf-email"
-    | "boleto-whatsapp"
-    | "boleto-email"
-    | "download"
-    | "cancel"
-    | "reemitir";
+  | "nf-whatsapp"
+  | "nf-email"
+  | "boleto-whatsapp"
+  | "boleto-email"
+  | "download"
+  | "boleto-download"
+  | "cancel"
+  | "reemitir";
   id: string | number;
 } | null;
 
@@ -51,6 +54,8 @@ export function useListNFModel() {
   const detailsNFService = new DetailsNFService(httpClientInstance);
   const searchCompanyService = new SearchCompanyService(httpClientInstance);
   const listaNFAgendadasService = new ListaNFAgendadasService(httpClientInstance)
+  const sendNFByWhatsAppService = new SendNFByWhatsAppService(httpClientInstance)
+  const cancelarNFService = new CancelarNFService(httpClientInstance)
 
   // Função para buscar notas fiscais
   const fetchNotasFiscais = async ({ pageParam = 1 }: { pageParam?: number }) => {
@@ -78,21 +83,21 @@ export function useListNFModel() {
           numeroNota: nf.numeroNota?.toString() || nf.numeroNota?.toString() || "",
           nomeCliente: nf.tomadorNome
             ? nf.tomadorNome
-                .split(" ")
-                .map((w: string) =>
-                  w.length <= 1 ? w : w[0].toUpperCase() + w.slice(1).toLowerCase(),
-                )
-                .join(" ")
+              .split(" ")
+              .map((w: string) =>
+                w.length <= 1 ? w : w[0].toUpperCase() + w.slice(1).toLowerCase(),
+              )
+              .join(" ")
             : nf.nomeCliente || "",
           dataEmissao: nf.dataEmissao || new Date().toISOString(),
           status: statusMap[nf.status as keyof typeof statusMap] || "PENDING",
           servico_Valores_ValorLiquidoNfse: nf.servico_Valores_ValorLiquidoNfse || 0,
           boletosEmitidos: Array.isArray(nf.boletosEmitidos)
             ? nf.boletosEmitidos.map((boleto: BoletoEmitidoDTO) => ({
-                emitidoEm: boleto.emitidoEm || new Date().toISOString(),
-                pdfUrl: boleto.pdfUrl || "",
-                codigoBarra: boleto.codigoBarra || "",
-              }))
+              emitidoEm: boleto.emitidoEm || new Date().toISOString(),
+              pdfUrl: boleto.pdfUrl || "",
+              codigoBarra: boleto.codigoBarra || "",
+            }))
             : [],
           clienteId: nf.clienteId || `cli_${nf.id}`,
           tomadorNome: nf.tomadorNome,
@@ -105,10 +110,10 @@ export function useListNFModel() {
 
       // Buscar notas agendadas (se necessário)
       try {
-        const agendadasResponse = await listaNFAgendadasService.exec(); 
-          setListaAgendada(agendadasResponse);
+        const agendadasResponse = await listaNFAgendadasService.exec();
+        setListaAgendada(agendadasResponse);
       } catch (error) {
-          console.error("Erro ao buscar notas agendadas:", error);
+        console.error("Erro ao buscar notas agendadas:", error);
       }
 
       return {
@@ -171,6 +176,7 @@ export function useListNFModel() {
   const fetchRequisicao = async (id: number) => {
     try {
       const notaDetails = await detailsNFService.exec(id);
+      //console.log("notaDetails", notaDetails)
       const companyData = await searchCompanyService.exec(notaDetails.cnpjPrestador);
 
       return { notaDetails, data: companyData };
@@ -199,6 +205,7 @@ export function useListNFModel() {
     }
   };
 
+  // feito
   const handleShareViaWhatsApp = async (id: number) => {
     setLoadingAction({ type: "nf-whatsapp", id });
 
@@ -210,12 +217,12 @@ export function useListNFModel() {
       const dataFormatada = formatDate(String(detalhesNF?.dataEmissao)).dateFormat;
       const valorServico = formatToBRL(detalhesNF?.valorServico || 0);
 
-      const link = `${window.location.origin}/nota-fiscal/${id}`;
+      const response = await sendNFByWhatsAppService.exec(id)
 
       let mensagemParaCliente = `🏢 ${detalhesEmpresa?.razaoSocial || "Empresa"} - Prestação de Serviços\n`;
       mensagemParaCliente += `Olá ${detalhesNF?.razaoSocialTomador}!👋 \n\n`;
       mensagemParaCliente += `🏢 Segue a Nota Fiscal referente à prestação de serviços ${detalhesNF?.discriminacao}, conforme Nota Fiscal nº ${detalhesNF?.numero}, emitida em ${dataFormatada}, no valor de ${valorServico}. \n`;
-      mensagemParaCliente += `📄 Nota fiscal disponível está disponível aqui: ${link}\n\n`;
+      mensagemParaCliente += `📄 Nota fiscal disponível está disponível aqui: ${response}\n\n`;
       mensagemParaCliente +=
         "Em caso de dúvidas sobre o serviço prestado, entre em contato conosco antes do vencimento com o prestador de serviços.\n\n";
       mensagemParaCliente += `Atenciosamente,\n`;
@@ -231,12 +238,14 @@ export function useListNFModel() {
       toast.success("Nota enviada por WhatsApp com sucesso!");
     } catch (err) {
       console.error(err);
+      console.error("Erro ao enviar NF via WhatsApp:", err);
       toast.error("Erro ao enviar por WhatsApp. Se o erro persistir contate o suporte.");
     } finally {
       setLoadingAction(null);
     }
   };
 
+  // feito
   const handleShareViaEmail = async (id: number) => {
     setLoadingAction({ type: "nf-email", id });
 
@@ -248,6 +257,53 @@ export function useListNFModel() {
       const dataFormatada = formatDate(String(detalhesNF?.dataEmissao)).dateFormat;
       const valorServico = formatToBRL(detalhesNF?.valorServico || 0);
 
+      const response = await sendNFByWhatsAppService.exec(id)
+
+      let mensagemParaCliente = `🏢 ${detalhesEmpresa?.razaoSocial || "Empresa"} - Prestação de Serviços\n`;
+      mensagemParaCliente += `Olá ${detalhesNF?.razaoSocialTomador}!👋 \n\n`;
+      mensagemParaCliente += `🏢 Segue a Nota fiscal referente à prestação de serviços ${detalhesNF?.discriminacao}, conforme Nota Fiscal nº ${detalhesNF?.numero}, emitida em ${dataFormatada}, no valor de ${valorServico}. \n`;
+      mensagemParaCliente += `📄 Nota fiscal disponível está disponível aqui: ${response}\n\n`;
+      mensagemParaCliente += "Em caso de dúvidas sobre o serviço prestado, entre em contato conosco antes do vencimento com o prestador de serviços.\n\n";
+      mensagemParaCliente += `Atenciosamente,\n`;
+      mensagemParaCliente += `Equipe ${detalhesEmpresa?.razaoSocial || "Empresa"}!\n\n`;
+      mensagemParaCliente += "🔹 Powered by LYBBER Contabilidade Digital\n";
+      mensagemParaCliente += "Essa experiência foi gerada pela LYBBER – Contabilidade Digital, uma plataforma inteligente que automatiza emissão de notas, geração de boletos e gestão contábil para empresas que buscam agilidade e tecnologia.\n\n";
+      mensagemParaCliente += "www.lybber.com.br";
+
+      const subject = `Nota Fiscal ${detalhesNF?.numero}`;
+      const body = mensagemParaCliente;
+
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      const gmailLink =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+      window.open(gmailLink, "_blank");
+
+    } catch (error) {
+      console.error("Falha ao compartilhar via E-mail:", error);
+
+      if (error instanceof Error) {
+        toast.error(`Erro: ${error.message}`);
+      } else {
+        toast.error("Não foi possível preparar o e-mail.");
+      }
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
+  // feito
+  const handleDownloadNotaFiscal = async (id: number) => {
+    setLoadingAction({ type: "download", id });
+    console.log("id", id)
+    try {
+      const { notaDetails } = await fetchRequisicao(id);
+      const detalhesNF = notaDetails as DetailsNFDTO;
+
+      // Buscar o PDF diretamente como blob
       const response = await httpClientInstance.request<Blob>({
         url: `/notas/BaixaPdfNota/${id}`,
         method: "get",
@@ -255,56 +311,60 @@ export function useListNFModel() {
           Authorization: `Bearer ${token}`,
           Accept: "application/pdf",
         },
-        responseType: "blob",
+        responseType: "blob", // Isso é importante para receber o blob
       });
 
+      // Verificar se temos uma resposta válida
       if (!response) {
         throw new Error("Falha ao baixar o PDF.");
       }
 
-      const blob = new Blob([response.link], { type: "application/pdf" });
+      let blob: Blob;
+
+      if (response instanceof Blob) {
+        blob = response;
+      } else {
+        // Último recurso: tentar criar blob do que veio
+        blob = new Blob([response], { type: "application/pdf" });
+      }
+
       const pdfUrl = URL.createObjectURL(blob);
 
-      let mensagemParaCliente = `🏢 ${detalhesEmpresa?.razaoSocial || "Empresa"} - Prestação de Serviços\n`;
-      mensagemParaCliente += `Olá ${detalhesNF?.razaoSocialTomador}!👋 \n\n`;
-      mensagemParaCliente += `🏢 Segue a Nota fiscal referente à prestação de serviços ${detalhesNF?.discriminacao}, conforme Nota Fiscal nº ${detalhesNF?.numero}, emitida em ${dataFormatada}, no valor de ${valorServico}. \n`;
-      mensagemParaCliente +=
-        "Em caso de dúvidas sobre o serviço prestado, entre em contato conosco antes do vencimento com o prestador de serviços.\n\n";
-      mensagemParaCliente += `Atenciosamente,\n`;
-      mensagemParaCliente += `Equipe ${detalhesEmpresa?.razaoSocial || "Empresa"}!\n\n`;
-      mensagemParaCliente += "🔹 Powered by LYBBER Contabilidade Digital\n";
-      mensagemParaCliente +=
-        "Essa experiência foi gerada pela LYBBER – Contabilidade Digital, uma plataforma inteligente que automatiza emissão de notas, geração de boletos e gestão contábil para empresas que buscam agilidade e tecnologia.\n\n";
-      mensagemParaCliente += "www.lybber.com.br";
-
+      // Criar link de download automático
       const downloadLink = document.createElement("a");
       downloadLink.href = pdfUrl;
-      downloadLink.download = `Nota_${id}.pdf`;
-
-      const subject = `Nota Fiscal ${detalhesNF?.numero}`;
-      const body = encodeURIComponent(mensagemParaCliente);
-      const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${body}`;
+      downloadLink.download = `Nota_Fiscal_${detalhesNF?.numero || id}.pdf`;
 
       document.body.appendChild(downloadLink);
       downloadLink.click();
       document.body.removeChild(downloadLink);
 
-      setTimeout(() => {
-        window.open(mailtoLink, "_blank");
-      }, 1000);
+      // Pequeno delay para garantir que o download começou
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
-    } catch (error) {
-      console.error("Falha ao compartilhar via E-mail:", error);
-      toast.error("Não foi possível preparar o e-mail.");
-    } finally {
+      toast.success("PDF baixado com sucesso!");
+
+      setTimeout(() => {
+        URL.revokeObjectURL(pdfUrl);
+      }, 60000);
       setLoadingAction(null);
-    }
+
+    } catch (error) {
+      console.error("Falha ao fazer o download da nota:", error);
+
+      // Mensagem mais específica baseada no erro
+      if (error instanceof Error) {
+
+        toast.error("Falha ao fazer o download da nota");
+      }
+
+    };
   };
 
+  //feito
   const handleSendBoletoWhatsApp = async (id: number, link: string) => {
     setLoadingAction({ type: "boleto-whatsapp", id: link });
-
+    console.log("id", id, "link", link)
     try {
       const { notaDetails, data: companyData } = await fetchRequisicao(id);
       const detalhesNF = notaDetails as DetailsNFDTO;
@@ -340,6 +400,7 @@ export function useListNFModel() {
     }
   };
 
+  // feito
   const handleSendBoletoEmail = async (link: string, id: number) => {
     setLoadingAction({ type: "boleto-email", id: link });
 
@@ -356,6 +417,7 @@ export function useListNFModel() {
       let mensagemParaCliente = `🏢 ${detalhesEmpresa?.razaoSocial || "Empresa"} - Prestação de Serviços\n`;
       mensagemParaCliente += `Olá ${detalhesNF?.razaoSocialTomador}!👋 \n\n`;
       mensagemParaCliente += `🏢 Segue o boleto referente à prestação de serviços ${detalhesNF?.discriminacao}, conforme Nota Fiscal nº ${detalhesNF?.numero}, emitida em ${dataFormatada} com vencimento em ${dataVencimentoFormatada}, no valor de ${valorServico}. \n`;
+      mensagemParaCliente += `${link}\n\n`;
       mensagemParaCliente +=
         "Em caso de dúvidas sobre o serviço prestado, entre em contato conosco antes do vencimento com o prestador de serviços.\n\n";
       mensagemParaCliente += `Atenciosamente,\n`;
@@ -365,33 +427,73 @@ export function useListNFModel() {
         "Essa experiência foi gerada pela LYBBER – Contabilidade Digital, uma plataforma inteligente que automatiza emissão de notas, geração de boletos e gestão contábil para empresas que buscam agilidade e tecnologia.\n\n";
       mensagemParaCliente += "www.lybber.com.br";
 
-      const response = await fetch(link);
-      const blob = await response.blob();
-      const pdfUrl = URL.createObjectURL(blob);
+      const subject = `Nota Fiscal ${detalhesNF?.numero}`;
+      const body = mensagemParaCliente;
 
-      const downloadLink = document.createElement("a");
-      downloadLink.href = pdfUrl;
-      downloadLink.download = `Boleto_${detalhesNF?.numero}.pdf`;
+      await new Promise(resolve => setTimeout(resolve, 800));
 
-      const subject = `Boleto ${detalhesNF?.numero}`;
-      const body = encodeURIComponent(mensagemParaCliente);
-      const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${body}`;
+      const gmailLink =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
 
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      setTimeout(() => {
-        window.open(mailtoLink, "_blank");
-      }, 1000);
-
-      setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
+      window.open(gmailLink, "_blank");
     } catch (error) {
       console.error("Falha ao compartilhar via E-mail:", error);
       toast.error("Não foi possível preparar o e-mail.");
     } finally {
       setLoadingAction(null);
     }
+  };
+
+  // feito
+  const handleDownloadBoleto = async (link: string, id: number,) => {
+    setLoadingAction({ type: "boleto-download", id });
+    console.log("id", id, "link", link)
+    try {
+      const { notaDetails } = await fetchRequisicao(id);
+      const detalhesNF = notaDetails as DetailsNFDTO;
+
+      let blob: Blob;
+
+      if (link instanceof Blob) {
+        blob = link;
+      } else {
+        // Último recurso: tentar criar blob do que veio
+        blob = new Blob([link], { type: "application/pdf" });
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+
+      // Criar link de download automático
+      const downloadLink = document.createElement("a");
+      downloadLink.href = pdfUrl;
+      downloadLink.download = `Boleto_${detalhesNF?.numero || id}.pdf`;
+
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      // Pequeno delay para garantir que o download começou
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      toast.success("PDF baixado com sucesso!");
+
+      setTimeout(() => {
+        URL.revokeObjectURL(pdfUrl);
+      }, 60000);
+      setLoadingAction(null);
+
+    } catch (error) {
+      console.error("Falha ao fazer o download da nota:", error);
+
+      // Mensagem mais específica baseada no erro
+      if (error instanceof Error) {
+
+        toast.error("Falha ao fazer o download da nota");
+      }
+
+    };
   };
 
   const handleCancelSuccess = () => {
@@ -422,30 +524,10 @@ export function useListNFModel() {
     return boletosOrdenados[0];
   };
 
-  const handleCancelNotaFiscal = async (id: number) => {
+  const handleCancelNotaFiscal = async (numeroNota: number) => {
     setIsCancelling(true);
-    try {
-      // Simulação - substitua pela chamada real
-      await httpClientInstance.request({
-        url: `/notas/${id}/cancelar`,
-        method: "post",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        data: {
-          motivoCancelamento: "0001",
-        },
-      });
-
-      handleCancelSuccess();
-      toast.success("Nota fiscal cancelada com sucesso!");
-    } catch (error) {
-      toast.error("Não foi possível cancelar a nota.");
-      console.error(error);
-    } finally {
-      setIsCancelling(false);
-    }
+    await cancelarNFService.exec(numeroNota)
+    setIsCancelling(false);
   };
 
   const handleReemitirBoleto = async (id: number, descricao: string) => {
@@ -494,8 +576,10 @@ export function useListNFModel() {
     loadingAction,
     handleShareViaEmail,
     handleShareViaWhatsApp,
+    handleDownloadNotaFiscal,
     handleSendBoletoWhatsApp,
     handleSendBoletoEmail,
+    handleDownloadBoleto,
     handleCancelSuccess,
     isCancelling,
     setIsCancelling,

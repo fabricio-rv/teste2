@@ -44,12 +44,14 @@ interface ItemNotaFiscalModalProps {
   onReemitirBoleto: (nota: NotaFiscal, descricao: string) => Promise<void>;
   onShareBoletoWhatsApp: (nota: NotaFiscal) => Promise<void>;
   onShareBoletoEmail: (link: string, nota: NotaFiscal) => Promise<void>;
+  onShareBoleto: (link: string, id: number) => Promise<void>;
   loadingStates?: {
     nfWhatsApp: boolean;
     nfEmail: boolean;
     download: boolean;
     boletoWhatsApp: boolean;
     boletoEmail: boolean;
+    boletoDownload: boolean;
     cancel: boolean;
     reemitirBoleto: boolean;
   };
@@ -66,12 +68,14 @@ export default function ItemNotaFiscalModal({
   onReemitirBoleto,
   onShareBoletoWhatsApp,
   onShareBoletoEmail,
+  onShareBoleto,
   loadingStates = {
     nfWhatsApp: false,
     nfEmail: false,
     download: false,
     boletoWhatsApp: false,
     boletoEmail: false,
+    boletoDownload: false,
     cancel: false,
     reemitirBoleto: false,
   },
@@ -83,7 +87,6 @@ export default function ItemNotaFiscalModal({
   const [descricao, setDescricao] = useState("");
   const [descricaoError, setDescricaoError] = useState("");
 
-  // Formatação
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -172,17 +175,6 @@ export default function ItemNotaFiscalModal({
       await onReemitirBoleto(nota, descricao);
       setShowReemitirDialog(false);
       setDescricao("");
-    }
-  };
-
-  const handleDownloadBoleto = () => {
-    if (ultimoBoleto?.pdfUrl) {
-      const a = document.createElement("a");
-      a.href = ultimoBoleto.pdfUrl;
-      a.download = `Boleto_${nota.numeroNota}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
     }
   };
 
@@ -361,14 +353,15 @@ export default function ItemNotaFiscalModal({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={handleDownloadBoleto}
+                        onClick={() => onShareBoleto(ultimoBoleto.pdfUrl, nota.id)}
+                        disabled={loadingStates.boletoDownload}
                         className="gap-2"
                       >
                         <Download className="h-4 w-4" />
-                        Download
+                        2ª Via
                       </Button>
 
-                      <Button
+                      {/* <Button
                         variant="outline"
                         size="sm"
                         onClick={() => window.open(ultimoBoleto.pdfUrl, "_blank")}
@@ -376,7 +369,7 @@ export default function ItemNotaFiscalModal({
                       >
                         <ExternalLink className="h-4 w-4" />
                         2ª Via
-                      </Button>
+                      </Button> */}
 
                       <Button
                         variant="outline"
@@ -542,7 +535,7 @@ export default function ItemNotaFiscalModal({
               Cancelar Nota Fiscal
             </DialogTitle>
             <DialogDescription>
-              Tem certeza de que deseja cancelar esta nota fiscal #{nota.numeroNota}? Esta ação não
+              Tem certeza de que deseja cancelar esta nota fiscal {nota.numeroNota}? Esta ação não
               pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
