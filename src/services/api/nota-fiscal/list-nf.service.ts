@@ -44,7 +44,7 @@ export class ListNFService implements IListNFService {
         },
       });
 
-      console.log("nf", response)
+      console.log("nf", response);
 
       if (!response.sucesso) {
         throw new Error(response.mensagem || "Erro ao listar notas fiscais");

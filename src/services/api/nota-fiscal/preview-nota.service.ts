@@ -49,7 +49,6 @@
 //     }
 // }
 
-
 // services/api/nota-fiscal/preview-nota.service.ts
 
 // services/api/nota-fiscal/preview-nota.service.ts
@@ -68,9 +67,12 @@ interface PreviewNFResponse {
 }
 
 export class GenerateNFPreviewService {
-  constructor(private httpClient: HttpClient) { }
+  constructor(private httpClient: HttpClient) {}
 
-  async exec(params: NewNF, token?: string): Promise<{
+  async exec(
+    params: NewNF,
+    token?: string,
+  ): Promise<{
     dataUrl: string;
     fileName: string;
     contentType: string;
@@ -121,18 +123,18 @@ export class GenerateNFPreviewService {
 
     try {
       // Criar data URL diretamente do base64
-      const dataUrl = `data:${response.data.contentType || 'application/pdf'};base64,${response.data.base64}`;
+      const dataUrl = `data:${response.data.contentType || "application/pdf"};base64,${response.data.base64}`;
 
       console.log("✅ PDF gerado com sucesso:", {
         fileName: response.data.fileName,
         contentType: response.data.contentType,
-        base64Length: response.data.base64.length
+        base64Length: response.data.base64.length,
       });
 
       return {
         dataUrl,
         fileName: response.data.fileName || "Nota_Preview.pdf",
-        contentType: response.data.contentType || "application/pdf"
+        contentType: response.data.contentType || "application/pdf",
       };
     } catch (error) {
       console.error("❌ Erro ao criar data URL:", error);

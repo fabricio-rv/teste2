@@ -85,7 +85,7 @@ export default function Login() {
         senha: data.password,
       });
       setSubscriptionPlan(response.subscriptionPlan);
-      setMunicipioEmpresa(response.municipio)
+      setMunicipioEmpresa(response.municipio);
       setSession(response);
       setToken(response.token);
 

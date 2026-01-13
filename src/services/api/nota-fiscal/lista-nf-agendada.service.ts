@@ -1,18 +1,17 @@
 import type { HttpClient } from "@/interface/HttpClient";
 
-
- export interface ListaAgendadaNFResponse {
-    idNotaFiscal: number;
-    statusAgendamento: number;
-    dias: number;
-    dataAgendadaParaEmitir: Date;
-    criadoEm: Date;
-    nomeCliente: string;
-    valorNota: number;
+export interface ListaAgendadaNFResponse {
+  idNotaFiscal: number;
+  statusAgendamento: number;
+  dias: number;
+  dataAgendadaParaEmitir: Date;
+  criadoEm: Date;
+  nomeCliente: string;
+  valorNota: number;
 }
 
 export interface IListaNFAgendadasService {
-    exec: () => Promise<ListaAgendadaNFResponse[]>;
+  exec: () => Promise<ListaAgendadaNFResponse[]>;
 }
 
 export class ListaNFAgendadasService implements IListaNFAgendadasService {
@@ -21,15 +20,14 @@ export class ListaNFAgendadasService implements IListaNFAgendadasService {
   constructor(httpClient: HttpClient) {
     this.httpClient = httpClient;
   }
-    async exec(): Promise<ListaAgendadaNFResponse[]> {
+  async exec(): Promise<ListaAgendadaNFResponse[]> {
     const headers: Record<string, string> = {};
     const token = localStorage.getItem("token");
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
     try {
-    
-        const response = await this.httpClient.request<ListaAgendadaNFResponse[]>({
+      const response = await this.httpClient.request<ListaAgendadaNFResponse[]>({
         url: "/notas/notas-agendadas",
         method: "get",
         headers: headers,
@@ -38,11 +36,13 @@ export class ListaNFAgendadasService implements IListaNFAgendadasService {
       if (!response.sucesso) {
         throw new Error(response.mensagem || "Erro ao buscar a lista das NF agendadas");
       }
-      
+
       return response.data;
     } catch (error: any) {
-        console.error("❌ Erro no ListaNFAgendadasService.exec:", error);
-        throw new Error(error.response?.data?.mensagem || error.message || "Erro ao buscar NF agendadas");
+      console.error("❌ Erro no ListaNFAgendadasService.exec:", error);
+      throw new Error(
+        error.response?.data?.mensagem || error.message || "Erro ao buscar NF agendadas",
+      );
     }
   }
 }

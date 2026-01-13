@@ -1,6 +1,6 @@
 import { Download, ExternalLink, FileText, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
 
 interface PDFViewerProps {
   dataUrl?: string;
@@ -23,7 +23,7 @@ export function PDFViewer({
 }: PDFViewerProps) {
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [iframeKey, setIframeKey] = useState(0);
+  const iframeKey = objectUrl ? `iframe-${objectUrl.slice(-20)}` : "iframe-empty";
 
   useEffect(() => {
     const createObjectUrl = async () => {
@@ -34,7 +34,6 @@ export function PDFViewer({
           const url = URL.createObjectURL(pdfBlob);
           setObjectUrl(url);
         } else if (dataUrl) {
-        
           setObjectUrl(dataUrl);
         } else if (pdfUrl) {
           setObjectUrl(pdfUrl);
@@ -49,15 +48,16 @@ export function PDFViewer({
     createObjectUrl();
 
     return () => {
-      if (objectUrl && objectUrl.startsWith('blob:')) {
+      if (objectUrl?.startsWith("blob:")) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [pdfBlob, dataUrl, pdfUrl]);
+  }, [pdfBlob, dataUrl, pdfUrl, objectUrl]);
 
-  useEffect(() => {
-    setIframeKey(prev => prev + 1);
-  }, [objectUrl]);
+  // useEffect(() => {
+  //   setIframeKey((prev) => prev + 1);
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [objectUrl]);
 
   if (isLoading) {
     return (
@@ -95,7 +95,7 @@ export function PDFViewer({
           src={objectUrl}
           title={title}
           className="w-full h-full min-h-[600px] border-0"
-          style={{ minHeight: '600px' }}
+          style={{ minHeight: "600px" }}
         >
           <div className="flex flex-col items-center justify-center h-full p-8">
             <FileText className="h-16 w-16 text-gray-400 mb-4" />

@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { addMinutes } from "date-fns";
 import { ArrowLeft, Calendar, Eye, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import LoadingOverlay from "@/components/loading/LoadingOverlay";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,20 +16,17 @@ import { GenerateNFPreviewService } from "@/services/api/nota-fiscal/preview-not
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import Checkbox from "@/utils/checkbox";
-import {
-  downloadPDF,
-  openPDFInNewTab,
-  revokePDFUrl,
-} from "@/utils/nota-fiscal/pdf-utils";
+import { downloadPDF, openPDFInNewTab, revokePDFUrl } from "@/utils/nota-fiscal/pdf-utils";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
 import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-input";
-import { MunicipioSelect, useMunicipios } from "./prenchimento-dados/municipio-select";
+import { MunicipioSelect } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
 import { TipoServicoSelect, useTipoServico } from "./prenchimento-dados/tipo-servico-select";
 import { ValorTotalInput } from "./prenchimento-dados/valor-total-input";
+//import { ShareButtons } from "./preview-pdf/nota-fiscal.tsx/share-buttons";
+import { NotaFiscalModal } from "./preview-pdf/nota-fiscal.tsx/nota-fiscal-modal";
 import { useEmitirNotaFiscal } from "./preview-pdf/nota-fiscal.tsx/use-emitir-nota-fiscal";
 import { PreviewCard } from "./preview-pdf/preview-card";
-import LoadingOverlay from "@/components/loading/LoadingOverlay";
 
 interface AtividadeSP {
   codigo: string;
@@ -38,11 +36,21 @@ interface AtividadeSP {
   value?: string;
 }
 
+interface SuccessData {
+  notaId: number;
+  notaUrl?: string;
+  boletoUrl?: string;
+  empresaRazaoSocial?: string;
+  clienteRazaoSocial?: string;
+  descricaoServico?: string;
+  valorServico?: number;
+  dataEmissao?: Date;
+}
+
 export default function EmitirNotaFiscal() {
   const navigate = useNavigate();
   const [customerCollectTaxes, setCustomerCollectTaxes] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
-  // const [isSaoPauloSelected, setIsSaoPauloSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -53,10 +61,16 @@ export default function EmitirNotaFiscal() {
   const [empresaLoading, setEmpresaLoading] = useState(true);
   const [empresaError, setEmpresaError] = useState<string | null>(null);
   const [selectedAtividadeSP, setSelectedAtividadeSP] = useState<AtividadeSP | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successData, setSuccessData] = useState<SuccessData | null>(null);
+  const [clienteInfo, setClienteInfo] = useState<{
+    razaoSocial?: string;
+    nome?: string;
+  }>({});
 
   const generateNFPreviewService = new GenerateNFPreviewService(httpClientInstance);
   const getUserCompanyService = new GetUserCompanyService();
-  const { subscriptionPlan } = useSessionStore();
+  const { subscriptionPlan, municipioEmpresa, session } = useSessionStore();
   const [formData, setFormData] = useState({
     clientId: "",
     naturezaDoServico: "",
@@ -68,7 +82,6 @@ export default function EmitirNotaFiscal() {
     tipoServico: "",
   });
   const {
-    //isSaoPaulo: isSaoPauloHook,
     getAliquotaSaoPaulo,
     atividadesSPFormatado,
     companyActivitiesFormatado,
@@ -80,45 +93,39 @@ export default function EmitirNotaFiscal() {
     isPolling,
     emitirNotaFiscal,
   } = useEmitirNotaFiscal({
-    onSuccess: () => {
-      alert("✅ Nota fiscal emitida com sucesso!");
-      handleClosePreview();
-      setFormData({
-        clientId: "",
-        naturezaDoServico: "",
-        codigoMunicipio: "",
-        codigoTributacaoMunicipio: "",
-        descricaoServico: "",
-        valor: "",
-        day: "",
-        tipoServico: "",
+    onSuccess: (notaId, boletoUrl) => {
+      const clienteNome = clienteInfo.razaoSocial || clienteInfo.nome || "Cliente";
+
+      setSuccessData({
+        notaId,
+        notaUrl: pdfUrl || undefined,
+        boletoUrl: boletoUrl || undefined,
+        empresaRazaoSocial: session?.nome || "Sua Empresa",
+        clienteRazaoSocial: clienteNome,
+        descricaoServico: formData.descricaoServico.trim(),
+        valorServico: parseFloat(formData.valor.replace(/\./g, "").replace(",", ".")) || 0,
+        dataEmissao: new Date(),
       });
-      setCustomerCollectTaxes(false);
-      setHasSchedule(false);
-      setGenerateBoleto(false);
-      setSelectedAtividadeSP(null);
+
+      setShowSuccessModal(true);
     },
     onError: (error) => {
       alert(`❌ Erro: ${error}`);
     },
   });
 
-  const { isMunicipioSaoPaulo } = useMunicipios();
-
-  const { municipioEmpresa } = useSessionStore();
-
-  // Use o município da empresa se não for passado como parâmetro
-  const municipioEmpresaParaVerificar = municipioEmpresa 
+  const municipioEmpresaParaVerificar = municipioEmpresa;
 
   const isSaoPauloEmpresa = useMemo(() => {
-      if (!municipioEmpresaParaVerificar) return false;
-  
-      // Verifique se o município da empresa é São Paulo
-      const municipioLower = municipioEmpresaParaVerificar.toLowerCase();
-      return municipioLower.includes("são paulo") ||
-        municipioLower.includes("sao paulo") ||
-        municipioEmpresaParaVerificar.includes("3550308"); 
-    }, [municipioEmpresaParaVerificar]);
+    if (!municipioEmpresaParaVerificar) return false;
+
+    const municipioLower = municipioEmpresaParaVerificar.toLowerCase();
+    return (
+      municipioLower.includes("são paulo") ||
+      municipioLower.includes("sao paulo") ||
+      municipioEmpresaParaVerificar.includes("3550308")
+    );
+  }, [municipioEmpresaParaVerificar]);
 
   useEffect(() => {
     const fetchEmpresaInfo = async () => {
@@ -144,7 +151,6 @@ export default function EmitirNotaFiscal() {
 
   useEffect(() => {
     if (formData.codigoMunicipio) {
-
       if (isSaoPauloEmpresa) {
         setFormData((prev) => ({
           ...prev,
@@ -156,7 +162,7 @@ export default function EmitirNotaFiscal() {
         setSelectedAtividadeSP(null);
       }
     }
-  }, [formData.codigoMunicipio, isMunicipioSaoPaulo]);
+  }, [formData.codigoMunicipio, isSaoPauloEmpresa]);
 
   useEffect(() => {
     const atualizarAtividadeSP = () => {
@@ -363,6 +369,7 @@ export default function EmitirNotaFiscal() {
       const utcDate = new Date(dateWith3Minutes.getTime() - 3 * 60 * 60 * 1000);
       return utcDate.toISOString();
     };
+
     const novaNotaPayload: NewNF = {
       naturezaOperacao: Number(formData.naturezaDoServico),
       codigoMunicipio: formData.codigoMunicipio,
@@ -404,239 +411,346 @@ export default function EmitirNotaFiscal() {
     handleInputChange("codigoMunicipio", value);
   };
 
+  const handleClienteSelect = (value: string) => {
+    handleInputChange("clientId", value);
+    setClienteInfo({
+      nome: `Cliente ${value}`,
+    });
+  };
+
+  const handleConcluir = () => {
+    setShowSuccessModal(false);
+    setSuccessData(null);
+    setFormData({
+      clientId: "",
+      naturezaDoServico: "",
+      codigoMunicipio: "",
+      codigoTributacaoMunicipio: "",
+      descricaoServico: "",
+      valor: "",
+      day: "",
+      tipoServico: "",
+    });
+    setCustomerCollectTaxes(false);
+    setHasSchedule(false);
+    setGenerateBoleto(false);
+    setSelectedAtividadeSP(null);
+    setShowPreview(false);
+    setActiveTab("form");
+    setClienteInfo({});
+  };
+
   const valorTotal = parseFloat(formData.valor.replace(/\./g, "").replace(",", ".")) || 0;
   const podeGerar = podeGerarBoleto(valorTotal);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate({ to: "/dashboard" })}
-            className="gap-2 mb-4"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar para o dashboard
-          </Button>
+    <>
+      <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
+        <div className="container mx-auto px-4 py-8">
+          <div className="mb-8">
+            <Button
+              variant="ghost"
+              onClick={() => navigate({ to: "/dashboard" })}
+              className="gap-2 mb-4"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Voltar para o dashboard
+            </Button>
 
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <FileText className="h-8 w-8 text-primary" />
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-lg bg-primary/10">
+                <FileText className="h-8 w-8 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold">Emitir Nota Fiscal</h1>
+                <p className="text-muted-foreground">
+                  Preencha os dados para emitir uma nova nota fiscal
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold">Emitir Nota Fiscal</h1>
-              <p className="text-muted-foreground">
-                Preencha os dados para emitir uma nova nota fiscal
+          </div>
+
+          {empresaLoading && (
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-700 flex items-center gap-2">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+                Carregando informações da empresa...
               </p>
             </div>
-          </div>
-        </div>
+          )}
 
-        {empresaLoading && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-sm text-blue-700 flex items-center gap-2">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-              Carregando informações da empresa...
-            </p>
-          </div>
-        )}
+          {empresaError && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700">⚠️ {empresaError}</p>
+            </div>
+          )}
 
-        {empresaError && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-700">⚠️ {empresaError}</p>
-          </div>
-        )}
-
-        <div className={`grid ${showPreview ? "lg:grid-cols-2" : "grid-cols-1"} gap-6`}>
-          <div>
-            <Card>
-              <CardContent className="space-y-6 pt-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold">Dados da Nota Fiscal</h2>
-                  {showPreview && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setActiveTab("form")}
-                      className={activeTab === "form" ? "bg-secondary" : ""}
-                    >
-                      <Eye className="h-4 w-4 mr-2" />
-                      Formulário
-                    </Button>
-                  )}
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <ClienteSelect
-                    value={formData.clientId}
-                    onChange={(value) => handleInputChange("clientId", value)}
-                  />
-
-                  <NaturezaServicoSelectSimple
-                    value={formData.naturezaDoServico}
-                    onChange={(value) => handleInputChange("naturezaDoServico", value)}
-                  />
-
-                  <MunicipioSelect
-                    value={formData.codigoMunicipio}
-                    onChange={handleMunicipioChange}
-                  />
-
-                  <TipoServicoSelect
-                    value={formData.codigoTributacaoMunicipio}
-                    onChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
-                    required
-                    onTipoSaoPauloChange={handleTipoSaoPauloChange}
-                    onServicoChange={(servico) => {
-                      handleInputChange("tipoServico", servico);
-                    }}
-                  />
-
-                  <DescricaoServicoInput
-                    value={formData.descricaoServico}
-                    onChange={(value) => handleInputChange("descricaoServico", value)}
-                    required
-                    maxLength={250}
-                    minRows={3}
-                    showCharacterCount={true}
-                  />
-
-                  <ValorTotalInput
-                    value={Number(formData.valor)}
-                    onChange={(value) => handleInputChange("valor", String(value))}
-                    required
-                  />
-
-                  <div className="space-y-4 pt-4 border-t">
-                    <Checkbox checked={customerCollectTaxes} onChange={setCustomerCollectTaxes}>
-                      Cliente recolherá os impostos
-                    </Checkbox>
-
-                    <Checkbox checked={hasSchedule} onChange={setHasSchedule}>
-                      Deseja agendar emissão NF?
-                    </Checkbox>
-                  </div>
-
-                  {hasSchedule && (
-                    <div className="space-y-2 pt-4 border-t">
-                      <Label className="flex items-center gap-2 text-base">
-                        <Calendar className="h-4 w-4" />
-                        Data de agendamento
-                      </Label>
-                      <Input
-                        type="date"
-                        value={formData.day}
-                        onChange={(e) => handleInputChange("day", e.target.value)}
-                        min={new Date().toISOString().split("T")[0]}
-                      />
-                    </div>
-                  )}
-
-                  <CardFooter className="px-0 pb-0 pt-6">
-                    <div className="flex w-full justify-between">
+          <div className={`grid ${showPreview ? "lg:grid-cols-2" : "grid-cols-1"} gap-6`}>
+            <div>
+              <Card>
+                <CardContent className="space-y-6 pt-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Dados da Nota Fiscal</h2>
+                    {showPreview && (
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => navigate({ to: "/dashboard" })}
+                        size="sm"
+                        onClick={() => setActiveTab("form")}
+                        className={activeTab === "form" ? "bg-secondary" : ""}
                       >
-                        Cancelar
+                        <Eye className="h-4 w-4 mr-2" />
+                        Formulário
                       </Button>
+                    )}
+                  </div>
 
-                      <Button
-                        type="submit"
-                        disabled={isLoading || isEmitting}
-                        className="min-w-[200px] gap-2"
-                      >
-                        {isLoading ? (
-                            <LoadingOverlay
-                                    visible={true}
-                              text={ "Gerando Preview" }
-                                  />
-                        ) : (
-                          <>
-                            <Eye className="h-4 w-4" />
-                            Visualizar Pré-Nota
-                          </>
-                        )}
-                      </Button>
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <ClienteSelect value={formData.clientId} onChange={handleClienteSelect} />
+
+                    <NaturezaServicoSelectSimple
+                      value={formData.naturezaDoServico}
+                      onChange={(value) => handleInputChange("naturezaDoServico", value)}
+                    />
+
+                    <MunicipioSelect
+                      value={formData.codigoMunicipio}
+                      onChange={handleMunicipioChange}
+                    />
+
+                    <TipoServicoSelect
+                      value={formData.codigoTributacaoMunicipio}
+                      onChange={(value) => handleInputChange("codigoTributacaoMunicipio", value)}
+                      required
+                      onTipoSaoPauloChange={handleTipoSaoPauloChange}
+                      onServicoChange={(servico) => {
+                        handleInputChange("tipoServico", servico);
+                      }}
+                    />
+
+                    <DescricaoServicoInput
+                      value={formData.descricaoServico}
+                      onChange={(value) => handleInputChange("descricaoServico", value)}
+                      required
+                      maxLength={250}
+                      minRows={3}
+                      showCharacterCount={true}
+                    />
+
+                    <ValorTotalInput
+                      value={Number(formData.valor)}
+                      onChange={(value) => handleInputChange("valor", String(value))}
+                      required
+                    />
+
+                    <div className="space-y-4 pt-4 border-t">
+                      <Checkbox checked={customerCollectTaxes} onChange={setCustomerCollectTaxes}>
+                        Cliente recolherá os impostos
+                      </Checkbox>
+
+                      <Checkbox checked={hasSchedule} onChange={setHasSchedule}>
+                        Deseja agendar emissão NF?
+                      </Checkbox>
                     </div>
-                  </CardFooter>
-                </form>
-              </CardContent>
-            </Card>
+
+                    {hasSchedule && (
+                      <div className="space-y-2 pt-4 border-t">
+                        <Label className="flex items-center gap-2 text-base">
+                          <Calendar className="h-4 w-4" />
+                          Data de agendamento
+                        </Label>
+                        <Input
+                          type="date"
+                          value={formData.day}
+                          onChange={(e) => handleInputChange("day", e.target.value)}
+                          min={new Date().toISOString().split("T")[0]}
+                        />
+                      </div>
+                    )}
+
+                    <CardFooter className="px-0 pb-0 pt-6">
+                      <div className="flex w-full justify-between">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => navigate({ to: "/dashboard" })}
+                        >
+                          Cancelar
+                        </Button>
+
+                        <Button
+                          type="submit"
+                          disabled={isLoading || isEmitting}
+                          className="min-w-[200px] gap-2"
+                        >
+                          {isLoading ? (
+                            <LoadingOverlay visible={true} text={"Gerando Preview"} />
+                          ) : (
+                            <>
+                              <Eye className="h-4 w-4" />
+                              Visualizar Pré-Nota
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </CardFooter>
+                  </form>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className={`${activeTab === "preview" ? "block" : "hidden lg:block"}`}>
+              <PreviewCard
+                showPreview={showPreview}
+                pdfBlob={pdfBlob}
+                pdfUrl={pdfUrl}
+                activeTab={activeTab}
+                valorTotal={Number(formData.valor)}
+                hasSchedule={hasSchedule}
+                generateBoleto={generateBoleto}
+                setGenerateBoleto={setGenerateBoleto}
+                temChaveStripe={temChaveStripe}
+                planoCompativel={planoCompativel}
+                onDownload={handleDownloadPDF}
+                onOpenNewTab={handleOpenInNewTab}
+                onClosePreview={handleClosePreview}
+                onConfirmEmit={handleConfirmEmit}
+                loading={isEmitting}
+              />
+            </div>
           </div>
 
-          <div className={`${activeTab === "preview" ? "block" : "hidden lg:block"}`}>
-            <PreviewCard
-              showPreview={showPreview}
-              pdfBlob={pdfBlob}
-              pdfUrl={pdfUrl}
-              activeTab={activeTab}
-              valorTotal={Number(formData.valor)}
-              hasSchedule={hasSchedule}
-              generateBoleto={generateBoleto}
-              setGenerateBoleto={setGenerateBoleto}
-              temChaveStripe={temChaveStripe}
-              planoCompativel={planoCompativel}
-              onDownload={handleDownloadPDF}
-              onOpenNewTab={handleOpenInNewTab}
-              onClosePreview={handleClosePreview}
-              onConfirmEmit={handleConfirmEmit}
-              loading={isEmitting}
-            />
-          </div>
+          {process.env.NODE_ENV === "development" && (
+            <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
+              <h3 className="text-sm font-medium mb-2">Debug - Status da Emissão</h3>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="font-medium">É São Paulo:</span>{" "}
+                  {isSaoPauloEmpresa ? "✅" : "❌"}
+                </div>
+                <div>
+                  <span className="font-medium">Atividade SP selecionada:</span>{" "}
+                  {selectedAtividadeSP ? "✅" : "❌"}
+                </div>
+                <div>
+                  <span className="font-medium">Código atividade:</span>{" "}
+                  {formData.codigoTributacaoMunicipio || "Não selecionado"}
+                </div>
+                <div>
+                  <span className="font-medium">Alíquota:</span>{" "}
+                  {selectedAtividadeSP ? `${selectedAtividadeSP.aliqota}%` : "N/A"}
+                </div>
+                <div>
+                  <span className="font-medium">Tipo serviço:</span> {formData.tipoServico || "N/A"}
+                </div>
+                <div>
+                  <span className="font-medium">Valor total:</span> R$ {valorTotal.toFixed(2)}
+                </div>
+                <div>
+                  <span className="font-medium">Pode gerar boleto:</span>{" "}
+                  {podeGerar ? "✅ SIM" : "❌ NÃO"}
+                </div>
+                <div>
+                  <span className="font-medium">Emissão em andamento:</span>{" "}
+                  {isEmitting ? "⏳" : "✅"}
+                </div>
+                <div>
+                  <span className="font-medium">Polling ativo:</span> {isPolling ? "🔄" : "✅"}
+                </div>
+              </div>
+              {selectedAtividadeSP && (
+                <div className="mt-2 pt-2 border-t">
+                  <p className="font-medium">Detalhes Atividade SP:</p>
+                  <pre className="text-xs bg-gray-800 text-white p-2 rounded mt-1 overflow-auto">
+                    {JSON.stringify(selectedAtividadeSP, null, 2)}
+                  </pre>
+                </div>
+              )}
+            </div>
+          )}
         </div>
+      </div>
 
-        {process.env.NODE_ENV === "development" && (
-          <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
-            <h3 className="text-sm font-medium mb-2">Debug - Status da Emissão</h3>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="font-medium">É São Paulo:</span> {isSaoPauloEmpresa ? "✅" : "❌"}
-              </div>
-              <div>
-                <span className="font-medium">Atividade SP selecionada:</span>{" "}
-                {selectedAtividadeSP ? "✅" : "❌"}
-              </div>
-              <div>
-                <span className="font-medium">Código atividade:</span>{" "}
-                {formData.codigoTributacaoMunicipio || "Não selecionado"}
-              </div>
-              <div>
-                <span className="font-medium">Alíquota:</span>{" "}
-                {selectedAtividadeSP ? `${selectedAtividadeSP.aliqota}%` : "N/A"}
-              </div>
-              <div>
-                <span className="font-medium">Tipo serviço:</span> {formData.tipoServico || "N/A"}
-              </div>
-              <div>
-                <span className="font-medium">Valor total:</span> R$ {valorTotal.toFixed(2)}
-              </div>
-              <div>
-                <span className="font-medium">Pode gerar boleto:</span>{" "}
-                {podeGerar ? "✅ SIM" : "❌ NÃO"}
-              </div>
-              <div>
-                <span className="font-medium">Emissão em andamento:</span>{" "}
-                {isEmitting ? "⏳" : "✅"}
-              </div>
-              <div>
-                <span className="font-medium">Polling ativo:</span> {isPolling ? "🔄" : "✅"}
+      <NotaFiscalModal
+        open={showSuccessModal}
+        onOpenChange={setShowSuccessModal}
+        notaId={successData?.notaId || 0}
+        notaPdfUrl={successData?.notaUrl}
+        boletoPdfUrl={successData?.boletoUrl}
+      />
+
+      {showSuccessModal && successData && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+            <div className="p-6 border-b">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-green-600 flex items-center gap-2">
+                    <FileText className="h-6 w-6" />
+                    Nota Fiscal Emitida com Sucesso!
+                  </h2>
+                  <p className="text-gray-600 mt-1">Número da nota: #{successData.notaId}</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowSuccessModal(false)}
+                  className="h-8 w-8"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
               </div>
             </div>
-            {selectedAtividadeSP && (
-              <div className="mt-2 pt-2 border-t">
-                <p className="font-medium">Detalhes Atividade SP:</p>
-                <pre className="text-xs bg-gray-800 text-white p-2 rounded mt-1 overflow-auto">
-                  {JSON.stringify(selectedAtividadeSP, null, 2)}
-                </pre>
+
+            <div className="p-6 overflow-y-auto max-h-[60vh]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <h3 className="font-semibold text-green-800 mb-2">📄 Nota Fiscal</h3>
+                    <p className="text-gray-600">Sua nota fiscal foi emitida com sucesso.</p>
+                  </div>
+
+                  {successData.boletoUrl && (
+                    <div className="bg-blue-50 p-4 rounded-lg">
+                      <h3 className="font-semibold text-blue-800 mb-2">💰 Boleto Gerado</h3>
+                      <p className="text-gray-600">Seu boleto foi gerado e está disponível.</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <h3 className="font-semibold mb-3">Compartilhar com Cliente</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Envie os documentos diretamente para seu cliente
+                    </p>
+                  </div>
+                </div>
               </div>
-            )}
+
+              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h3 className="font-semibold mb-2">Próximos passos:</h3>
+                <ul className="list-disc pl-5 space-y-1 text-gray-600">
+                  <li>Guarde uma cópia da nota fiscal para seus registros</li>
+                  {successData.boletoUrl && <li>O boleto vence em 3 dias úteis</li>}
+                  <li>A nota fiscal já está disponível na sua lista de notas</li>
+                  <li>Você pode compartilhar a nota com seu cliente</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="p-6 border-t bg-gray-50 flex justify-end gap-3">
+              <Button
+                variant="outline"
+                // onClick={() => navigate({ to: "/dashboard/notas-fiscais" })}
+              >
+                Ver Todas as Notas
+              </Button>
+              <Button onClick={handleConcluir}>Emitir Nova Nota</Button>
+            </div>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

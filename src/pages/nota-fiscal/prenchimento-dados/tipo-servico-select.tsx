@@ -16,7 +16,8 @@ import { ListaAtividadesSpService } from "@/services/api/nota-fiscal/atividades-
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 
-export function useTipoServico() { // Altere o nome do parâmetro para ser mais claro
+export function useTipoServico() {
+  // Altere o nome do parâmetro para ser mais claro
   const atividadesSPService = useMemo(() => new ListaAtividadesSpService(httpClientInstance), []);
   const companyActivitiesService = useMemo(
     () => new ListCompanyActivitiesService(httpClientInstance),
@@ -27,7 +28,7 @@ export function useTipoServico() { // Altere o nome do parâmetro para ser mais 
   const { municipioEmpresa } = useSessionStore();
 
   // Use o município da empresa se não for passado como parâmetro
-  const municipioEmpresaParaVerificar = municipioEmpresa 
+  const municipioEmpresaParaVerificar = municipioEmpresa;
 
   // Determine se é São Paulo baseado no município da empresa
   const isSaoPauloEmpresa = useMemo(() => {
@@ -35,9 +36,11 @@ export function useTipoServico() { // Altere o nome do parâmetro para ser mais 
 
     // Verifique se o município da empresa é São Paulo
     const municipioLower = municipioEmpresaParaVerificar.toLowerCase();
-    return municipioLower.includes("são paulo") ||
+    return (
+      municipioLower.includes("são paulo") ||
       municipioLower.includes("sao paulo") ||
-      municipioEmpresaParaVerificar.includes("3550308"); // Código IBGE de São Paulo
+      municipioEmpresaParaVerificar.includes("3550308")
+    ); // Código IBGE de São Paulo
   }, [municipioEmpresaParaVerificar]);
 
   const {
@@ -224,12 +227,12 @@ export function TipoServicoSelect({
   const {
     tiposServico,
     isLoading,
-    isSaoPauloEmpresa, 
+    isSaoPauloEmpresa,
     getServicoByCodigo,
     getAliquotaSaoPaulo,
     filtrarTiposServico,
     error: hookError,
-  } = useTipoServico(); 
+  } = useTipoServico();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -275,7 +278,7 @@ export function TipoServicoSelect({
 
   // Verifica se tem município da empresa para decidir se mostra ou não
   const { municipioEmpresa } = useSessionStore();
-  const municipioEmpresaParaExibir = municipioEmpresa ;
+  const municipioEmpresaParaExibir = municipioEmpresa;
 
   if (!municipioEmpresaParaExibir) {
     return (

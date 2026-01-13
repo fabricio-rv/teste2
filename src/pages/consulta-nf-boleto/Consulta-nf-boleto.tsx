@@ -1,4 +1,3 @@
-
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -39,14 +38,10 @@ import type { BoletoEmitidoDTO, NotaFiscal } from "@/DTO/nota-fiscal/lista-nf";
 export default function ListNFPage() {
   const navigate = useNavigate();
 
-  // Use o hook
   const {
     notas,
-    //handleEndReached,
     isFetching,
-    //isFetchingNextPage,
     refetch,
-    // totalValid,
     totalCancelled,
     selectedPeriod,
     setSelectedPeriod,
@@ -94,7 +89,7 @@ export default function ListNFPage() {
     }
   }, [notas, sortOption]);
 
-  const notasFiltradas = notasOrdenadas; 
+  const notasFiltradas = notasOrdenadas;
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -105,16 +100,8 @@ export default function ListNFPage() {
     }
   };
 
-  const handleDownload = async (nota: NotaFiscal) => {
-    await handleDownloadNotaFiscal(parseInt(nota.id));
-  };
-
   const handleCancel = async (nota: NotaFiscal) => {
     await handleCancelNotaFiscal(parseInt(nota.numeroNota));
-  };
-
-  const handleReemitir = async (nota: NotaFiscal, descricao: string) => {
-    await handleReemitirBoleto(parseInt(nota.id), descricao);
   };
 
   const loadingStates = {
@@ -136,7 +123,6 @@ export default function ListNFPage() {
       />
 
       <div className="container mx-auto px-4 py-8 space-y-8">
-        {/* Header com botão de voltar */}
         <div className="mb-8">
           <Button
             variant="ghost"
@@ -295,7 +281,9 @@ export default function ListNFPage() {
                   </TableHeader>
                   <TableBody>
                     {notasFiltradas.map((nota) => {
-                      const ultimoBoleto = getUltimoBoleto(nota.boletosEmitidos as BoletoEmitidoDTO[]);
+                      const ultimoBoleto = getUltimoBoleto(
+                        nota.boletosEmitidos as BoletoEmitidoDTO[],
+                      );
                       const hasBoleto = !!ultimoBoleto;
                       return (
                         <TableRow key={nota.id} className="group hover:bg-muted/20">
@@ -307,9 +295,6 @@ export default function ListNFPage() {
                           </TableCell>
                           <TableCell>
                             <div className="font-medium">{nota.nomeCliente}</div>
-                            <div className="text-xs text-muted-foreground font-mono mt-1">
-                              ID: {nota.clienteId}
-                            </div>
                           </TableCell>
                           <TableCell>
                             <div className="font-medium">
@@ -367,27 +352,26 @@ export default function ListNFPage() {
                               onDownload={() => handleDownloadNotaFiscal(parseInt(nota.id))}
                               onCancel={() => handleCancel(nota)}
                               onShareBoletoWhatsApp={(notaParam) => {
-                                if (ultimoBoleto?.pdfUrl) {
-                                  handleSendBoletoWhatsApp(
-                                    parseInt(notaParam.id),
-                                    ultimoBoleto.pdfUrl,
-                                  );
-                                }
+                                return ultimoBoleto?.pdfUrl
+                                  ? handleSendBoletoWhatsApp(
+                                      parseInt(notaParam.id),
+                                      ultimoBoleto.pdfUrl,
+                                    )
+                                  : Promise.resolve();
                               }}
-                              onShareBoletoEmail={(link, notaParam) => {
-                                handleSendBoletoEmail(link, parseInt(notaParam.id));
-                              }}
-                              loadingStates={loadingStates}
-                              onShareBoleto={(link, notaParam) => {
-                                handleDownloadBoleto(link, notaParam);
-                              }}
-                              loadingStates={loadingStates}
-                              onReemitirBoleto={(notaParam, descricao) =>
-                                //console.log("notaParam", notaParam)
-                                handleReemitirBoleto(parseInt(notaParam.id), descricao, notaParam)
+                              onShareBoletoEmail={(link, notaParam) =>
+                                handleSendBoletoEmail(link, parseInt(notaParam.id))
                               }
+                              loadingStates={loadingStates}
+                              onShareBoleto={(link) => {
+                                handleDownloadBoleto(link);
+                                return Promise.resolve();
+                              }}
+                              onReemitirBoleto={(notaParam, descricao) => {
+                                handleReemitirBoleto(parseInt(notaParam.id), descricao, notaParam);
+                                return Promise.resolve();
+                              }}
                             >
-                           
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                                 <Eye className="h-4 w-4" />
                                 <span className="sr-only">Ver detalhes</span>
@@ -405,7 +389,6 @@ export default function ListNFPage() {
                     Mostrando <span className="font-semibold">{notasFiltradas.length}</span> nota
                     {notasFiltradas.length !== 1 ? "s" : ""}
                   </div>
-
                 </div>
               </div>
             )}

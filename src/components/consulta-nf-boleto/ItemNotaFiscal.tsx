@@ -7,7 +7,6 @@ import {
   Clock,
   Copy,
   Download,
-  ExternalLink,
   FileText,
   Mail,
   MessageCircle,
@@ -35,7 +34,7 @@ import { cn } from "@/lib/utils";
 
 interface ItemNotaFiscalModalProps {
   nota: NotaFiscal;
-  ultimoBoleto: BoletoEmitidoDTO;
+  ultimoBoleto: BoletoEmitidoDTO | null;
   children: React.ReactNode;
   onShareViaWhatsApp: () => Promise<void>;
   onShareViaEmail: () => Promise<void>;
@@ -291,7 +290,7 @@ export default function ItemNotaFiscalModal({
                       )}
                       Download
                     </Button>
-                    
+
                     <Button
                       variant="outline"
                       size="sm"
@@ -364,13 +363,12 @@ export default function ItemNotaFiscalModal({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setShowReemitirDialog(true)} 
+                        onClick={() => setShowReemitirDialog(true)}
                         className="gap-2"
                       >
                         <Copy className="h-4 w-4" />
                         Alterar Venc.
                       </Button>
-
                     </div>
                   </div>
                 )}
@@ -387,9 +385,7 @@ export default function ItemNotaFiscalModal({
                   <div className="space-y-3">
                     <div>
                       <p className="text-sm text-muted-foreground">Emitido em</p>
-                      <p className="font-medium">
-                        {formatDate(ultimoBoleto.emitidoEm ?? '')}
-                      </p>
+                      <p className="font-medium">{formatDate(ultimoBoleto.emitidoEm ?? "")}</p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Link do Boleto</p>
@@ -425,9 +421,7 @@ export default function ItemNotaFiscalModal({
                       <div>
                         <p className="font-medium">Boleto Gerado</p>
                         <p className="text-sm text-muted-foreground">
-                          <p className="font-medium">
-                            {formatDate(ultimoBoleto.emitidoEm ?? '')}
-                          </p>
+                          <p className="font-medium">{formatDate(ultimoBoleto.emitidoEm ?? "")}</p>
                         </p>
                       </div>
                     </div>
@@ -487,9 +481,15 @@ export default function ItemNotaFiscalModal({
             <div className="space-y-2">
               <Label>Informações do Novo Boleto</Label>
               <div className="p-3 bg-gray-50 rounded text-sm">
-                <p><strong>Nota Fiscal:</strong> {nota.numeroNota}</p>
-                <p><strong>Cliente:</strong> {nota.nomeCliente}</p>
-                <p><strong>Valor:</strong> {formatCurrency(nota.servico_Valores_ValorLiquidoNfse)}</p>
+                <p>
+                  <strong>Nota Fiscal:</strong> {nota.numeroNota}
+                </p>
+                <p>
+                  <strong>Cliente:</strong> {nota.nomeCliente}
+                </p>
+                <p>
+                  <strong>Valor:</strong> {formatCurrency(nota.servico_Valores_ValorLiquidoNfse)}
+                </p>
                 <p className="text-blue-600 font-medium mt-2">
                   O novo boleto terá vencimento para 3 dias úteis após a emissão.
                 </p>

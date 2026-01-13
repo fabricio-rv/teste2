@@ -1,17 +1,24 @@
-
-import { AlertCircle, CheckCircle, Clock, FileText, TrendingUp, XCircle, Calendar } from "lucide-react";
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle,
+  Clock,
+  FileText,
+  TrendingUp,
+  XCircle,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button"; 
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"; 
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { ListaAgendadaNFResponse } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
+import type { ListaAgendadaNFResponse } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
 
 interface HeaderListarNotaFiscalProps {
   TotalNotas: number;
@@ -76,7 +83,7 @@ export default function HeaderListarNotaFiscal({
       description: "Em processamento",
       trend: agendadosCount > 0 ? "pending" : "neutral",
       highlight: false,
-      clickable: true, 
+      clickable: true,
     },
   ];
 
@@ -96,7 +103,7 @@ export default function HeaderListarNotaFiscal({
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map((card) => (
+        {cards.map((card) =>
           card.clickable ? (
             <Dialog key={card.id}>
               <DialogTrigger asChild>
@@ -117,7 +124,10 @@ export default function HeaderListarNotaFiscal({
 
                         <div className="flex items-baseline gap-2">
                           <p className="text-3xl font-bold tracking-tight">{card.value}</p>
-                          <Badge variant="outline" className="text-xs font-normal bg-amber-50 text-amber-700">
+                          <Badge
+                            variant="outline"
+                            className="text-xs font-normal bg-amber-50 text-amber-700"
+                          >
                             Ver lista
                           </Badge>
                         </div>
@@ -202,8 +212,8 @@ export default function HeaderListarNotaFiscal({
                 )}
               </CardContent>
             </Card>
-          )
-        ))}
+          ),
+        )}
       </div>
     </>
   );
@@ -241,18 +251,23 @@ function NotasAgendadasList({ listaAgendados }: { listaAgendados: ListaAgendadaN
             {listaAgendados.map((agendado) => (
               <tr key={agendado.idNotaFiscal} className="border-b hover:bg-muted/30">
                 <td className="py-3">
-                  <div className="font-medium">{agendado.nomeCliente || "Cliente não informado"}</div>
+                  <div className="font-medium">
+                    {agendado.nomeCliente || "Cliente não informado"}
+                  </div>
                 </td>
                 <td className="py-3">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3 w-3 text-muted-foreground" />
-                    {agendado.dataAgendadaParaEmitir ? new Date(agendado.dataAgendadaParaEmitir).toLocaleDateString('pt-BR') : "Data não definida"}
+                    {agendado.dataAgendadaParaEmitir
+                      ? new Date(agendado.dataAgendadaParaEmitir).toLocaleDateString("pt-BR")
+                      : "Data não definida"}
                   </div>
                 </td>
                 <td className="py-3 font-medium">
-                  R$ {agendado.valorNota?.toLocaleString('pt-BR', {
+                  R${" "}
+                  {agendado.valorNota?.toLocaleString("pt-BR", {
                     minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
+                    maximumFractionDigits: 2,
                   }) || "0,00"}
                 </td>
                 <td className="py-3">
@@ -271,7 +286,8 @@ function NotasAgendadasList({ listaAgendados }: { listaAgendados: ListaAgendadaN
 
       <div className="flex items-center justify-between border-t pt-4">
         <div className="text-sm text-muted-foreground">
-          Mostrando {listaAgendados.length} nota{listaAgendados.length !== 1 ? 's' : ''} agendada{listaAgendados.length !== 1 ? 's' : ''}
+          Mostrando {listaAgendados.length} nota{listaAgendados.length !== 1 ? "s" : ""} agendada
+          {listaAgendados.length !== 1 ? "s" : ""}
         </div>
       </div>
     </div>
