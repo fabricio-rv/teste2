@@ -353,7 +353,7 @@ export default function ItemNotaFiscalModal({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => onShareBoleto(ultimoBoleto.pdfUrl, nota.id)}
+                        onClick={() => onShareBoleto(ultimoBoleto.pdfUrl, Number(nota.id))}
                         disabled={loadingStates.boletoDownload}
                         className="gap-2"
                       >
@@ -361,30 +361,16 @@ export default function ItemNotaFiscalModal({
                         2ª Via
                       </Button>
 
-                      {/* <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => window.open(ultimoBoleto.pdfUrl, "_blank")}
-                        className="gap-2"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                        2ª Via
-                      </Button> */}
-
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => {
-                          if (ultimoBoleto?.codigoBarra) {
-                            navigator.clipboard.writeText(ultimoBoleto.codigoBarra);
-                            alert("Código de barras copiado!");
-                          }
-                        }}
+                        onClick={() => setShowReemitirDialog(true)} 
                         className="gap-2"
                       >
                         <Copy className="h-4 w-4" />
                         Alterar Venc.
                       </Button>
+
                     </div>
                   </div>
                 )}
@@ -468,7 +454,7 @@ export default function ItemNotaFiscalModal({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <RefreshCw className="h-5 w-5" />
-              Reemitir Boleto
+              Alterar Vencimento do Boleto
             </DialogTitle>
             <DialogDescription>
               Será gerado um novo boleto com vencimento para os próximos 3 dias úteis.
@@ -496,6 +482,19 @@ export default function ItemNotaFiscalModal({
                 {descricao.length}/250 caracteres
               </p>
             </div>
+
+            {/* Adicione informações adicionais */}
+            <div className="space-y-2">
+              <Label>Informações do Novo Boleto</Label>
+              <div className="p-3 bg-gray-50 rounded text-sm">
+                <p><strong>Nota Fiscal:</strong> {nota.numeroNota}</p>
+                <p><strong>Cliente:</strong> {nota.nomeCliente}</p>
+                <p><strong>Valor:</strong> {formatCurrency(nota.servico_Valores_ValorLiquidoNfse)}</p>
+                <p className="text-blue-600 font-medium mt-2">
+                  O novo boleto terá vencimento para 3 dias úteis após a emissão.
+                </p>
+              </div>
+            </div>
           </div>
 
           <DialogFooter>
@@ -519,7 +518,7 @@ export default function ItemNotaFiscalModal({
                   Processando...
                 </>
               ) : (
-                "Reemitir Boleto"
+                "Gerar Novo Boleto"
               )}
             </Button>
           </DialogFooter>

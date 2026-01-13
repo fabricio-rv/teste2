@@ -1,10 +1,10 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { addDays, endOfMonth, format, startOfMonth } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { PeriodSelection } from "@/components/consulta-nf-boleto/FilterByPeriod";
 import type { CompanyFoundDTO } from "@/DTO/company";
-import type { BoletoEmitidoDTO, DetailsNFDTO, NotaFiscalDTO } from "@/DTO/nota-fiscal/lista-nf";
+import type { BoletoEmitidoDTO, DetailsNFDTO, NotaFiscal, NotaFiscalDTO } from "@/DTO/nota-fiscal/lista-nf";
 import { DetailsNFService } from "@/services/api/nota-fiscal/detailsNF.service";
 import { ListNFService, type RequestParams } from "@/services/api/nota-fiscal/listNF.service";
 import { httpClientInstance } from "@/services/httpClientInstance";
@@ -13,6 +13,7 @@ import { SearchCompanyService } from "./searchCompany.service";
 import { ListaAgendadaNFResponse, ListaNFAgendadasService } from "@/services/api/nota-fiscal/lista-nf-agendada.service";
 import { SendNFByWhatsAppService } from "@/services/api/nota-fiscal/link-nf.service";
 import { CancelarNFService } from "@/services/api/nota-fiscal/cancelar-nf.service";
+import { ReemitirBoletoService } from "@/services/api/nota-fiscal/alterar-vencimento.service";
 
 type LoadingState = {
   type:
@@ -28,7 +29,6 @@ type LoadingState = {
 } | null;
 
 export function useListNFModel() {
-  const queryClient = useQueryClient();
   const { token } = useSessionStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const [loadingAction, setLoadingAction] = useState<LoadingState>(null);
@@ -49,15 +49,14 @@ export function useListNFModel() {
 
   const pageLimit = 100000;
 
-  // Inicialize os serviços
   const listNFService = new ListNFService(httpClientInstance);
   const detailsNFService = new DetailsNFService(httpClientInstance);
   const searchCompanyService = new SearchCompanyService(httpClientInstance);
-  const listaNFAgendadasService = new ListaNFAgendadasService(httpClientInstance)
-  const sendNFByWhatsAppService = new SendNFByWhatsAppService(httpClientInstance)
-  const cancelarNFService = new CancelarNFService(httpClientInstance)
+  const listaNFAgendadasService = new ListaNFAgendadasService(httpClientInstance);
+  const sendNFByWhatsAppService = new SendNFByWhatsAppService(httpClientInstance);
+  const cancelarNFService = new CancelarNFService(httpClientInstance);
+  const reemitirBoletoService = new ReemitirBoletoService(httpClientInstance);
 
-  // Função para buscar notas fiscais
   const fetchNotasFiscais = async ({ pageParam = 1 }: { pageParam?: number }) => {
     try {
       const params: RequestParams = {
@@ -304,29 +303,29 @@ export function useListNFModel() {
       const detalhesNF = notaDetails as DetailsNFDTO;
 
       // Buscar o PDF diretamente como blob
-      const response = await httpClientInstance.request<Blob>({
+      const response = await httpClientInstance.request<string>({
         url: `/notas/BaixaPdfNota/${id}`,
         method: "get",
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/pdf",
         },
-        responseType: "blob", // Isso é importante para receber o blob
       });
 
-      // Verificar se temos uma resposta válida
-      if (!response) {
-        throw new Error("Falha ao baixar o PDF.");
+      const stringToPdfBlob = (pdfString: string): Blob => {
+        const bytes = new Uint8Array(
+          [...pdfString].map(char => char.charCodeAt(0))
+        );
+
+        return new Blob([bytes], { type: "application/pdf" });
+      };
+
+      if (!response.sucesso) {
+        throw new Error("Erro ao baixar o PDF");
       }
 
-      let blob: Blob;
+      const blob = stringToPdfBlob(response.data);
 
-      if (response instanceof Blob) {
-        blob = response;
-      } else {
-        // Último recurso: tentar criar blob do que veio
-        blob = new Blob([response], { type: "application/pdf" });
-      }
 
       const pdfUrl = URL.createObjectURL(blob);
 
@@ -447,69 +446,50 @@ export function useListNFModel() {
   };
 
   // feito
-  const handleDownloadBoleto = async (link: string, id: number,) => {
-    setLoadingAction({ type: "boleto-download", id });
-    console.log("id", id, "link", link)
+  const handleDownloadBoleto = (link: string) => {
+    const a = document.createElement("a");
+    a.href = link;
+    a.download = ""; 
+    a.target = "_blank";
+
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  // feito
+  const handleReemitirBoleto = async (id: number, descricao: string, notaFiscal: NotaFiscal) => {
+    setLoadingAction({ type: "reemitir", id });
+    console.log("notaFiscal", notaFiscal)
     try {
-      const { notaDetails } = await fetchRequisicao(id);
-      const detalhesNF = notaDetails as DetailsNFDTO;
+    
+      const clienteId = parseInt(notaFiscal.clienteId);
+      const valorCentavos = Math.round(notaFiscal.servico_Valores_ValorLiquidoNfse * 100);
+     
+      const requestData = {
+        clienteId: clienteId,
+        valorCentavos: valorCentavos,
+        descricao: descricao.trim(),
+        metodoPagamento: "boleto",
+        notaFiscalId: id
+      };
 
-      let blob: Blob;
+      const response = await reemitirBoletoService.exec(requestData);
 
-      if (link instanceof Blob) {
-        blob = link;
-      } else {
-        // Último recurso: tentar criar blob do que veio
-        blob = new Blob([link], { type: "application/pdf" });
-      }
+      toast.success("Alteração da data de vencimento do Boleto feito com sucesso!");
 
-      const pdfUrl = URL.createObjectURL(blob);
-
-      // Criar link de download automático
-      const downloadLink = document.createElement("a");
-      downloadLink.href = pdfUrl;
-      downloadLink.download = `Boleto_${detalhesNF?.numero || id}.pdf`;
-
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      // Pequeno delay para garantir que o download começou
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      toast.success("PDF baixado com sucesso!");
-
-      setTimeout(() => {
-        URL.revokeObjectURL(pdfUrl);
-      }, 60000);
-      setLoadingAction(null);
-
-    } catch (error) {
-      console.error("Falha ao fazer o download da nota:", error);
-
-      // Mensagem mais específica baseada no erro
+      return response;
+    } catch (error: unknown) {
+      console.error("❌ Erro ao reemitir boleto:", error);
       if (error instanceof Error) {
-
-        toast.error("Falha ao fazer o download da nota");
+        toast.error(error.message || "Erro ao reemitir boleto.");
+      } else {
+        toast.error("Erro ao reemitir boleto.");
       }
-
-    };
-  };
-
-  const handleCancelSuccess = () => {
-    toast.success("Nota fiscal cancelada com sucesso!");
-    queryClient.invalidateQueries({
-      queryKey: ["notas-fiscais"],
-    });
-    refetch();
-  };
-
-  const handleReemissaoBoletoSuccess = () => {
-    toast.success("Boleto reemitido com sucesso! Atualizando lista...");
-    queryClient.invalidateQueries({
-      queryKey: ["notas-fiscais"],
-    });
-    refetch();
+      throw error;
+    } finally {
+      setLoadingAction(null);
+    }
   };
 
   const getUltimoBoleto = (boletosEmitidos: BoletoEmitidoDTO[]) => {
@@ -528,37 +508,6 @@ export function useListNFModel() {
     setIsCancelling(true);
     await cancelarNFService.exec(numeroNota)
     setIsCancelling(false);
-  };
-
-  const handleReemitirBoleto = async (id: number, descricao: string) => {
-    setLoadingAction({ type: "reemitir", id });
-
-    try {
-      // Simulação - substitua pela chamada real
-      await httpClientInstance.request({
-        url: `/boletos/reemitir`,
-        method: "post",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        data: {
-          notaFiscalId: id,
-          descricao,
-          metodoPagamento: "boleto",
-        },
-      });
-
-      handleReemissaoBoletoSuccess();
-      toast.success("Boleto reemitido com sucesso!");
-    } catch (error: unknown) {
-      console.error("❌ Erro ao reemitir boleto:", error);
-      if (error instanceof Error) {
-        toast.error(error.message || "Erro ao reemitir boleto.");
-      }
-    } finally {
-      setLoadingAction(null);
-    }
   };
 
   return {
@@ -580,16 +529,14 @@ export function useListNFModel() {
     handleSendBoletoWhatsApp,
     handleSendBoletoEmail,
     handleDownloadBoleto,
-    handleCancelSuccess,
     isCancelling,
     setIsCancelling,
     listaAgendados,
-    handleReemissaoBoletoSuccess,
     handleCancelNotaFiscal: (id: number) => {
       handleCancelNotaFiscal(id);
     },
-    handleReemitirBoleto: (id: number, descricao: string) => {
-      handleReemitirBoleto(id, descricao);
+    handleReemitirBoleto: (id: number, descricao: string, notaFiscal: NotaFiscal) => {
+      return handleReemitirBoleto(id, descricao, notaFiscal);
     },
     getUltimoBoleto,
   };

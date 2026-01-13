@@ -4,6 +4,7 @@ import type { CreateAgendamentoDeNotaDTO, NewNF } from "@/DTO/nota-fiscal/nova-n
 import { GenerateBoletoService } from "@/services/api/nota-fiscal/generate-boleto.service";
 import { GenerateNFService } from "@/services/api/nota-fiscal/generate-nf.service";
 import { ListNFService } from "@/services/api/nota-fiscal/list-nf.service";
+import { httpClientInstance } from "@/services/httpClientInstance";
 
 interface UseEmitirNotaFiscalProps {
   onSuccess?: () => void;
@@ -14,7 +15,7 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
   const [loading, setLoading] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
 
-  const generateNFService = new GenerateNFService();
+  const generateNFService = new GenerateNFService(httpClientInstance);
   const listNFService = new ListNFService();
   const generateBoletoService = new GenerateBoletoService();
 
@@ -51,27 +52,38 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
 
       let createAgendamentoDeNotaDTO: CreateAgendamentoDeNotaDTO | undefined;
 
+      const selectedDate = dataAgendamento ? new Date(dataAgendamento) : new Date();
+      const dateWith3Minutes = addMinutes(selectedDate, 3);
+      const utcDate = new Date(dateWith3Minutes.getTime() - (3 * 60 * 60 * 1000));
+      const formattedDate = utcDate.toISOString();
+
       if (hasSchedule && dataAgendamento) {
-        const formattedDate = formatAgendamentoData(dataAgendamento);
         if (formattedDate) {
           createAgendamentoDeNotaDTO = {
             comAgendamento: true,
-            diaDoMesAgendado: 1, // Default como no app
+            diaDoMesAgendado: 1, 
             startDateAgendamento: formattedDate,
             endDateAgendamento: formattedDate,
           };
         }
+      }else{
+        createAgendamentoDeNotaDTO = {
+          comAgendamento: false,
+          diaDoMesAgendado: 1, 
+          startDateAgendamento: formattedDate,
+          endDateAgendamento: formattedDate,
+        };
       }
 
-      const generateNFPayload = {
+      const payload = {
         novaNota,
         createAgendamentoDeNotaDTO,
       };
 
-      console.log("📤 Payload para emissão:", JSON.stringify(generateNFPayload, null, 2));
+      console.log("📤 Payload para emissão:", JSON.stringify(payload, null, 2));
 
       console.log("⏳ Emitindo nota fiscal...");
-      const response = await generateNFService.exec(generateNFPayload, token);
+      const response = await generateNFService.exec(payload);
 
       console.log("✅ Nota enviada para processamento:", response);
       notaFiscalId = response.notaId;

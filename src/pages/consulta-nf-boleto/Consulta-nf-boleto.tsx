@@ -110,7 +110,7 @@ export default function ListNFPage() {
   };
 
   const handleCancel = async (nota: NotaFiscal) => {
-    await handleCancelNotaFiscal(parseInt(nota.id));
+    await handleCancelNotaFiscal(parseInt(nota.numeroNota));
   };
 
   const handleReemitir = async (nota: NotaFiscal, descricao: string) => {
@@ -366,9 +366,6 @@ export default function ListNFPage() {
                               onShareViaEmail={() => handleShareViaEmail(parseInt(nota.id))}
                               onDownload={() => handleDownloadNotaFiscal(parseInt(nota.id))}
                               onCancel={() => handleCancel(nota)}
-                              onReemitirBoleto={(notaParam, descricao) =>
-                                handleReemitir(notaParam, descricao)
-                              }
                               onShareBoletoWhatsApp={(notaParam) => {
                                 if (ultimoBoleto?.pdfUrl) {
                                   handleSendBoletoWhatsApp(
@@ -382,10 +379,13 @@ export default function ListNFPage() {
                               }}
                               loadingStates={loadingStates}
                               onShareBoleto={(link, notaParam) => {
-                                console.log("notaParam", notaParam)
                                 handleDownloadBoleto(link, notaParam);
                               }}
                               loadingStates={loadingStates}
+                              onReemitirBoleto={(notaParam, descricao) =>
+                                //console.log("notaParam", notaParam)
+                                handleReemitirBoleto(parseInt(notaParam.id), descricao, notaParam)
+                              }
                             >
                            
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">

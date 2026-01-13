@@ -49,113 +49,93 @@
 //     }
 // }
 
-import type { NewNF } from "@/DTO/nota-fiscal/preview-nota";
+
 // services/api/nota-fiscal/preview-nota.service.ts
+
+// services/api/nota-fiscal/preview-nota.service.ts
+
+import type { NewNF } from "@/DTO/nota-fiscal/preview-nota";
 import type { HttpClient } from "@/interface/HttpClient";
 
-export class GenerateNFPreviewService {
-  constructor(private httpClient: HttpClient) {}
+interface PreviewNFResponse {
+  sucesso: boolean;
+  mensagem?: string;
+  data?: {
+    fileName: string;
+    contentType: string;
+    base64: string;
+  };
+}
 
-  async exec(params: NewNF, token?: string): Promise<Blob> {
+export class GenerateNFPreviewService {
+  constructor(private httpClient: HttpClient) { }
+
+  async exec(params: NewNF, token?: string): Promise<{
+    dataUrl: string;
+    fileName: string;
+    contentType: string;
+  }> {
     const headers: Record<string, string> = {};
 
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const queryParams = new URLSearchParams({
-      naturezaOperacao: params.naturezaOperacao,
+    const queryData: Record<string, string> = {
+      naturezaOperacao: params.naturezaOperacao.toString(),
       codigoMunicipio: params.codigoMunicipio,
       codigoTributacaoMunicipio: params.codigoTributacaoMunicipio,
       clientId: params.clientId.toString(),
       descricao: params.descricao,
       valorTotal: params.valorTotal.toString(),
-      recolherImposto: String(params.recolherImposto),
-    });
+      recolherImposto: params.recolherImposto.toString(),
+    };
 
     if (params.tipoServico) {
-      queryParams.append("tipoServico", params.tipoServico);
+      queryData.tipoServico = params.tipoServico;
     }
 
     if (params.aliqota !== undefined) {
-      queryParams.append("aliqota", params.aliqota.toString());
+      queryData.aliqota = params.aliqota.toString();
     }
 
     if (params.tipoServicoSP) {
-      queryParams.append("tipoServicoSP", params.tipoServicoSP);
+      queryData.tipoServicoSP = params.tipoServicoSP;
     }
 
-    console.log("🔧 [SERVICE] Fazendo requisição para preview...");
+    const queryParams = new URLSearchParams(queryData);
 
-    // IMPORTANTE: Mudar o tipo de retorno para string, não Blob
-    const response = await this.httpClient.request<string>({
-      url: `/notas/preview?${queryParams.toString()}`,
+    const response = await this.httpClient.request<PreviewNFResponse>({
+      url: `/notas/preview_base64?${queryParams.toString()}`,
       method: "get",
       headers,
-    });
-
-    console.log("🔧 [SERVICE] Resposta recebida:", {
-      sucesso: response.sucesso,
-      status: response.status,
-      data: response.data,
     });
 
     if (!response.sucesso) {
       throw new Error(response.mensagem || "Erro ao gerar pré-nota");
     }
 
-    // O backend retorna uma string que começa com "%PDF-1.4"
-    if (!response.data || typeof response.data !== "string") {
+    if (!response.data?.base64) {
       throw new Error("Dados do PDF não recebidos corretamente");
     }
 
-    // Verificar se é realmente um PDF
-    if (!response.data.startsWith("%PDF-")) {
-      console.error("❌ Conteúdo recebido não é PDF:", response.data.substring(0, 200));
-
-      // Pode ser uma mensagem de erro em JSON
-      try {
-        const json = JSON.parse(response.data);
-        if (json.mensagem) {
-          throw new Error(json.mensagem);
-        }
-      } catch {
-        // Não é JSON, continuar com erro genérico
-      }
-
-      throw new Error("Resposta não é um PDF válido");
-    }
-
-    console.log("✅ PDF string recebida, tamanho:", response.data.length, "caracteres");
-
-    // Converter a string em Blob
     try {
-      // Método 1: Usando base64 (se o PDF estiver em base64)
-      if (response.data.includes("base64,")) {
-        // Se for data URL com base64
-        const base64Data = response.data.split("base64,")[1];
-        const byteCharacters = atob(base64Data);
-        const byteNumbers = new Array(byteCharacters.length);
+      // Criar data URL diretamente do base64
+      const dataUrl = `data:${response.data.contentType || 'application/pdf'};base64,${response.data.base64}`;
 
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
+      console.log("✅ PDF gerado com sucesso:", {
+        fileName: response.data.fileName,
+        contentType: response.data.contentType,
+        base64Length: response.data.base64.length
+      });
 
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: "application/pdf" });
-        return blob;
-      } else {
-        // Método 2: PDF como string direta (provavelmente seu caso)
-        // Converter string para ArrayBuffer
-        const encoder = new TextEncoder();
-        const dataArray = encoder.encode(response.data);
-        const blob = new Blob([dataArray], { type: "application/pdf" });
-
-        console.log("✅ Blob criado, tamanho:", blob.size, "bytes");
-        return blob;
-      }
+      return {
+        dataUrl,
+        fileName: response.data.fileName || "Nota_Preview.pdf",
+        contentType: response.data.contentType || "application/pdf"
+      };
     } catch (error) {
-      console.error("❌ Erro ao criar blob:", error);
+      console.error("❌ Erro ao criar data URL:", error);
       throw new Error("Falha ao processar o PDF recebido");
     }
   }

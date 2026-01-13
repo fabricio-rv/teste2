@@ -5,6 +5,7 @@ import AlertBox from "@/utils/alertBox";
 import Checkbox from "@/utils/checkbox";
 import { calcularValorComDesconto, podeGerarBoleto } from "@/utils/nota-fiscal/pdf-utils";
 import { PDFViewer } from "./PDFViewer";
+import LoadingOverlay from "@/components/loading/LoadingOverlay";
 
 interface PreviewCardProps {
   showPreview: boolean;
@@ -114,10 +115,10 @@ export function PreviewCard({
                 </Button>
                 <Button onClick={onConfirmEmit} className="flex-1" disabled={loading}>
                   {loading ? (
-                    <>
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
-                      Processando...
-                    </>
+                    <LoadingOverlay
+                      visible={true}
+                      text={"Gerando Preview"}
+                    />
                   ) : (
                     <>Confirmar e Emitir</>
                   )}

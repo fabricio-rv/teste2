@@ -11,6 +11,7 @@ export interface AuthResponse extends IUserSession {
   refreshToken: string;
   expiresIn: number;
   estadoRegistro?: RegisterState;
+  municipio: string;
 }
 
 export interface IAuthService {

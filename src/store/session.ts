@@ -9,6 +9,8 @@ interface SessionState {
   clearSession: () => void;
   subscriptionPlan: string;
   setSubscriptionPlan: (plan: string | undefined) => void;
+  municipioEmpresa: string;
+  setMunicipioEmpresa: (municipio: string | undefined) => void; 
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -18,5 +20,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   setToken: (token) => set({ token }),
   clearSession: () => set({ session: null, token: "" }),
   subscriptionPlan: "",
-  setSubscriptionPlan: (plan) => set({ subscriptionPlan: plan }),
+  setSubscriptionPlan: (plan) => set({ subscriptionPlan: plan || "" }),
+  municipioEmpresa: "",
+  setMunicipioEmpresa: (municipio) => set({ municipioEmpresa: municipio || "" }), 
 }));

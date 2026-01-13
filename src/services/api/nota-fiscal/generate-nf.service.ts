@@ -1,43 +1,34 @@
-import type { GenerateNFDTO, GenerateNFResponse } from "@/DTO/nota-fiscal/nova-nota";
-import { httpClientInstance } from "@/services/httpClientInstance";
+// services/api/nota-fiscal/generate-nf.service.ts
+import { NewNF } from "@/DTO/nota-fiscal/nova-nota";
+import type { HttpClient } from "@/interface/HttpClient";
 
-export interface IGenerateNFService {
-  exec: (data: GenerateNFDTO, token?: string) => Promise<GenerateNFResponse>;
-}
 
-export class GenerateNFService implements IGenerateNFService {
-  private httpClient = httpClientInstance;
+export class GenerateNFService {
+  constructor(private httpClient: HttpClient) { }
 
-  async exec(data: GenerateNFDTO, token?: string): Promise<GenerateNFResponse> {
-    try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
+  async exec(payload: NewNF): Promise<{ notaId: number }> {
+    const token = localStorage.getItem("token")
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
 
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      console.log("📤 Enviando payload para emissão da nota:", JSON.stringify(data, null, 2));
-
-      const response = await this.httpClient.request<GenerateNFResponse>({
-        url: "/notas/nova_nota",
-        method: "post",
-        headers: headers,
-        data: data,
-      });
-
-      if (!response.sucesso) {
-        throw new Error(response.mensagem || "Falha ao emitir nota fiscal");
-      }
-
-      console.log("✅ Nota fiscal emitida com sucesso:", response.data);
-      return response.data;
-    } catch (error: unknown) {
-      console.error("❌ Erro ao emitir nota fiscal:", error);
-      if (error instanceof Error) {
-        throw new Error(error.message || "Não foi possível emitir a nota fiscal");
-      }
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
     }
+    
+    console.log("📤 Payload limpo para envio:", JSON.stringify(payload, null, 2));
+
+    const response = await this.httpClient.request<{ notaId: number }>({
+      url: "/notas/nova_nota", 
+      method: "post",
+      headers,
+      data: payload, 
+    });
+
+    if (!response.sucesso) {
+      throw new Error(response.mensagem || "Erro ao gerar nota fiscal");
+    }
+
+    return response.data;
   }
 }

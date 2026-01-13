@@ -28,7 +28,7 @@ export default function Login() {
   const navigate = useNavigate();
   const setSession = useSessionStore((state) => state.setSession);
   const setToken = useSessionStore((state) => state.setToken);
-  const { setSubscriptionPlan } = useSessionStore();
+  const { setSubscriptionPlan, setMunicipioEmpresa } = useSessionStore();
   const authService = useMemo(() => new AuthService(httpClientInstance), []);
   const ipService = useMemo(() => new IpService(), []);
 
@@ -85,6 +85,7 @@ export default function Login() {
         senha: data.password,
       });
       setSubscriptionPlan(response.subscriptionPlan);
+      setMunicipioEmpresa(response.municipio)
       setSession(response);
       setToken(response.token);
 
