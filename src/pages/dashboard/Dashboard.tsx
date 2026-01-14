@@ -71,7 +71,7 @@ export default function Dashboard() {
             title="Plano"
             icon={<BadgeCheck className="h-5 w-5 text-primary" />}
             value={planLabel}
-            onClick={() => handleNavigate("/meu-plano")}
+            onClick={() => handleNavigate("/plano/meu-plano/")}
           />
           <InfoCard
             title="Faturamento"

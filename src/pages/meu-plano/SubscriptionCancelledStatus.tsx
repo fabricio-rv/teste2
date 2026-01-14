@@ -45,7 +45,7 @@ export default function SubscriptionCancelledStatus() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
               <Button variant="outline" asChild className="w-full sm:w-auto">
-                <Link to="/app/meu-plano">Ver planos</Link>
+                <Link to="/plano/reativar-plano">Ver planos</Link>
               </Button>
               <Button asChild className="w-full sm:w-auto">
                 <a href="https://wa.me/11966998666" target="_blank" rel="noreferrer">
