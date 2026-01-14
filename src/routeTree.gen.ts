@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MeuPlanoIndexRouteImport } from './routes/meu-plano/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
@@ -25,11 +26,15 @@ import { Route as AuthRegisterIndexRouteImport } from './routes/auth/register/in
 import { Route as AuthPrimeiroAcessoIndexRouteImport } from './routes/auth/primeiro-acesso/index'
 import { Route as AuthLoginIndexRouteImport } from './routes/auth/login/index'
 import { Route as AppRegisterWebIndexRouteImport } from './routes/app/register-web/index'
-import { Route as AppMeuPlanoIndexRouteImport } from './routes/app/meu-plano/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeuPlanoIndexRoute = MeuPlanoIndexRouteImport.update({
+  id: '/meu-plano/',
+  path: '/meu-plano/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -109,11 +114,6 @@ const AppRegisterWebIndexRoute = AppRegisterWebIndexRouteImport.update({
   path: '/app/register-web/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppMeuPlanoIndexRoute = AppMeuPlanoIndexRouteImport.update({
-  id: '/app/meu-plano/',
-  path: '/app/meu-plano/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,7 +122,7 @@ export interface FileRoutesByFullPath {
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
-  '/app/meu-plano': typeof AppMeuPlanoIndexRoute
+  '/meu-plano': typeof MeuPlanoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -141,7 +141,7 @@ export interface FileRoutesByTo {
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
-  '/app/meu-plano': typeof AppMeuPlanoIndexRoute
+  '/meu-plano': typeof MeuPlanoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -161,7 +161,7 @@ export interface FileRoutesById {
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
-  '/app/meu-plano/': typeof AppMeuPlanoIndexRoute
+  '/meu-plano/': typeof MeuPlanoIndexRoute
   '/app/register-web/': typeof AppRegisterWebIndexRoute
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso/': typeof AuthPrimeiroAcessoIndexRoute
@@ -182,7 +182,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
-    | '/app/meu-plano'
+    | '/meu-plano'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -201,7 +201,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
-    | '/app/meu-plano'
+    | '/meu-plano'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -220,7 +220,7 @@ export interface FileRouteTypes {
     | '/company/'
     | '/consulta-nf-boleto/'
     | '/dashboard/'
-    | '/app/meu-plano/'
+    | '/meu-plano/'
     | '/app/register-web/'
     | '/auth/login/'
     | '/auth/primeiro-acesso/'
@@ -240,7 +240,7 @@ export interface RootRouteChildren {
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
-  AppMeuPlanoIndexRoute: typeof AppMeuPlanoIndexRoute
+  MeuPlanoIndexRoute: typeof MeuPlanoIndexRoute
   AppRegisterWebIndexRoute: typeof AppRegisterWebIndexRoute
   AuthLoginIndexRoute: typeof AuthLoginIndexRoute
   AuthPrimeiroAcessoIndexRoute: typeof AuthPrimeiroAcessoIndexRoute
@@ -260,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meu-plano/': {
+      id: '/meu-plano/'
+      path: '/meu-plano'
+      fullPath: '/meu-plano'
+      preLoaderRoute: typeof MeuPlanoIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -367,13 +374,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRegisterWebIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/meu-plano/': {
-      id: '/app/meu-plano/'
-      path: '/app/meu-plano'
-      fullPath: '/app/meu-plano'
-      preLoaderRoute: typeof AppMeuPlanoIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -384,7 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
-  AppMeuPlanoIndexRoute: AppMeuPlanoIndexRoute,
+  MeuPlanoIndexRoute: MeuPlanoIndexRoute,
   AppRegisterWebIndexRoute: AppRegisterWebIndexRoute,
   AuthLoginIndexRoute: AuthLoginIndexRoute,
   AuthPrimeiroAcessoIndexRoute: AuthPrimeiroAcessoIndexRoute,

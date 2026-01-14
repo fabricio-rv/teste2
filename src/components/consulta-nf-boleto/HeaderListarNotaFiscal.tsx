@@ -101,121 +101,119 @@ export default function HeaderListarNotaFiscal({
   };
 
   return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map((card) =>
-          card.clickable ? (
-            <Dialog key={card.id}>
-              <DialogTrigger asChild>
-                <Card
-                  className={cn(
-                    "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md cursor-pointer",
-                    card.borderColor,
-                    card.highlight && "ring-2 ring-primary/20",
-                  )}
-                >
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                          {card.trend !== "neutral" && getTrendIcon(card.trend)}
-                        </div>
-
-                        <div className="flex items-baseline gap-2">
-                          <p className="text-3xl font-bold tracking-tight">{card.value}</p>
-                          <Badge
-                            variant="outline"
-                            className="text-xs font-normal bg-amber-50 text-amber-700"
-                          >
-                            Ver lista
-                          </Badge>
-                        </div>
-
-                        <p className="text-xs text-muted-foreground">{card.description}</p>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {cards.map((card) =>
+        card.clickable ? (
+          <Dialog key={card.id}>
+            <DialogTrigger asChild>
+              <Card
+                className={cn(
+                  "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md cursor-pointer",
+                  card.borderColor,
+                  card.highlight && "ring-2 ring-primary/20",
+                )}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+                        {card.trend !== "neutral" && getTrendIcon(card.trend)}
                       </div>
 
-                      <div
-                        className={cn(
-                          "p-3 rounded-full transition-transform duration-300 hover:scale-110",
-                          card.bgColor,
-                        )}
-                      >
-                        <span className={card.color}>{card.icon}</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-amber-600" />
-                    Notas Fiscais Agendadas ({agendadosCount})
-                  </DialogTitle>
-                </DialogHeader>
-                <NotasAgendadasList listaAgendados={listaAgendados} />
-              </DialogContent>
-            </Dialog>
-          ) : (
-            <Card
-              key={card.id}
-              className={cn(
-                "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md",
-                card.borderColor,
-                card.highlight && "ring-2 ring-primary/20",
-              )}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                      {card.trend !== "neutral" && getTrendIcon(card.trend)}
-                    </div>
-
-                    <div className="flex items-baseline gap-2">
-                      <p className="text-3xl font-bold tracking-tight">{card.value}</p>
-                      {card.highlight && (
-                        <Badge variant="outline" className="text-xs font-normal">
-                          Principal
+                      <div className="flex items-baseline gap-2">
+                        <p className="text-3xl font-bold tracking-tight">{card.value}</p>
+                        <Badge
+                          variant="outline"
+                          className="text-xs font-normal bg-amber-50 text-amber-700"
+                        >
+                          Ver lista
                         </Badge>
-                      )}
+                      </div>
+
+                      <p className="text-xs text-muted-foreground">{card.description}</p>
                     </div>
 
-                    <p className="text-xs text-muted-foreground">{card.description}</p>
+                    <div
+                      className={cn(
+                        "p-3 rounded-full transition-transform duration-300 hover:scale-110",
+                        card.bgColor,
+                      )}
+                    >
+                      <span className={card.color}>{card.icon}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-amber-600" />
+                  Notas Fiscais Agendadas ({agendadosCount})
+                </DialogTitle>
+              </DialogHeader>
+              <NotasAgendadasList listaAgendados={listaAgendados} />
+            </DialogContent>
+          </Dialog>
+        ) : (
+          <Card
+            key={card.id}
+            className={cn(
+              "overflow-hidden border shadow-sm transition-all duration-300 hover:shadow-md",
+              card.borderColor,
+              card.highlight && "ring-2 ring-primary/20",
+            )}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
+                    {card.trend !== "neutral" && getTrendIcon(card.trend)}
                   </div>
 
-                  <div
-                    className={cn(
-                      "p-3 rounded-full transition-transform duration-300 hover:scale-110",
-                      card.bgColor,
+                  <div className="flex items-baseline gap-2">
+                    <p className="text-3xl font-bold tracking-tight">{card.value}</p>
+                    {card.highlight && (
+                      <Badge variant="outline" className="text-xs font-normal">
+                        Principal
+                      </Badge>
                     )}
-                  >
-                    <span className={card.color}>{card.icon}</span>
                   </div>
+
+                  <p className="text-xs text-muted-foreground">{card.description}</p>
                 </div>
 
-                {card.title === "Notas Canceladas" && TotalNotas > 0 && (
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-muted-foreground">Taxa de cancelamento</span>
-                      <span className="font-medium">{percentualCanceladas.toFixed(1)}%</span>
-                    </div>
-                    <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-red-500 rounded-full transition-all duration-500"
-                        style={{ width: `${percentualCanceladas}%` }}
-                      />
-                    </div>
+                <div
+                  className={cn(
+                    "p-3 rounded-full transition-transform duration-300 hover:scale-110",
+                    card.bgColor,
+                  )}
+                >
+                  <span className={card.color}>{card.icon}</span>
+                </div>
+              </div>
+
+              {card.title === "Notas Canceladas" && TotalNotas > 0 && (
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="text-muted-foreground">Taxa de cancelamento</span>
+                    <span className="font-medium">{percentualCanceladas.toFixed(1)}%</span>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          ),
-        )}
-      </div>
-    </>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-red-500 rounded-full transition-all duration-500"
+                      style={{ width: `${percentualCanceladas}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ),
+      )}
+    </div>
   );
 }
 function NotasAgendadasList({ listaAgendados }: { listaAgendados: ListaAgendadaNFResponse[] }) {

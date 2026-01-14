@@ -38,11 +38,12 @@ export class ListaNFAgendadasService implements IListaNFAgendadasService {
       }
 
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro no ListaNFAgendadasService.exec:", error);
-      throw new Error(
-        error.response?.data?.mensagem || error.message || "Erro ao buscar NF agendadas",
-      );
+      if (error instanceof Error) {
+        throw new Error(error.message || "Erro ao buscar NF agendadas");
+      }
+      throw new Error("Erro ao buscar NF agendadas");
     }
   }
 }

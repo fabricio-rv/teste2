@@ -78,7 +78,6 @@ export function useListNFModel() {
       const response = await listNFService.exec(params);
 
       const formatted = response.list.map((nf: NotaFiscalDTO) => {
-        // Mapear status numérico para string (igual ao app)
         const statusMap = {
           0: "PENDING",
           1: "EMITIDA",
@@ -115,7 +114,6 @@ export function useListNFModel() {
         };
       });
 
-      // Buscar notas agendadas (se necessário)
       try {
         const agendadasResponse = await listaNFAgendadasService.exec();
         setListaAgendada(agendadasResponse);
@@ -183,7 +181,6 @@ export function useListNFModel() {
   const fetchRequisicao = async (id: number) => {
     try {
       const notaDetails = await detailsNFService.exec(id);
-      //console.log("notaDetails", notaDetails)
       const companyData = await searchCompanyService.exec(notaDetails.cnpjPrestador);
 
       return { notaDetails, data: companyData };
@@ -212,7 +209,6 @@ export function useListNFModel() {
     }
   };
 
-  // feito
   const handleShareViaWhatsApp = async (id: number) => {
     setLoadingAction({ type: "nf-whatsapp", id });
 
@@ -252,7 +248,6 @@ export function useListNFModel() {
     }
   };
 
-  // feito
   const handleShareViaEmail = async (id: number) => {
     setLoadingAction({ type: "nf-email", id });
 
@@ -303,7 +298,6 @@ export function useListNFModel() {
     }
   };
 
-  // feito
   const handleDownloadNotaFiscal = async (id: number) => {
     setLoadingAction({ type: "download", id });
     console.log("id", id);
@@ -311,7 +305,6 @@ export function useListNFModel() {
       const { notaDetails } = await fetchRequisicao(id);
       const detalhesNF = notaDetails as DetailsNFDTO;
 
-      // Buscar o PDF diretamente como blob
       const response = await httpClientInstance.request<string>({
         url: `/notas/BaixaPdfNota/${id}`,
         method: "get",
@@ -335,7 +328,6 @@ export function useListNFModel() {
 
       const pdfUrl = URL.createObjectURL(blob);
 
-      // Criar link de download automático
       const downloadLink = document.createElement("a");
       downloadLink.href = pdfUrl;
       downloadLink.download = `Nota_Fiscal_${detalhesNF?.numero || id}.pdf`;
@@ -344,7 +336,6 @@ export function useListNFModel() {
       downloadLink.click();
       document.body.removeChild(downloadLink);
 
-      // Pequeno delay para garantir que o download começou
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       toast.success("PDF baixado com sucesso!");
@@ -356,14 +347,12 @@ export function useListNFModel() {
     } catch (error) {
       console.error("Falha ao fazer o download da nota:", error);
 
-      // Mensagem mais específica baseada no erro
       if (error instanceof Error) {
         toast.error("Falha ao fazer o download da nota");
       }
     }
   };
 
-  //feito
   const handleSendBoletoWhatsApp = async (id: number, link: string) => {
     setLoadingAction({ type: "boleto-whatsapp", id: link });
     console.log("id", id, "link", link);
@@ -402,7 +391,6 @@ export function useListNFModel() {
     }
   };
 
-  // feito
   const handleSendBoletoEmail = async (link: string, id: number) => {
     setLoadingAction({ type: "boleto-email", id: link });
 
@@ -448,7 +436,6 @@ export function useListNFModel() {
     }
   };
 
-  // feito
   const handleDownloadBoleto = (link: string) => {
     const a = document.createElement("a");
     a.href = link;
@@ -460,12 +447,11 @@ export function useListNFModel() {
     document.body.removeChild(a);
   };
 
-  // feito
   const handleReemitirBoleto = async (id: number, descricao: string, notaFiscal: NotaFiscal) => {
     setLoadingAction({ type: "reemitir", id });
     console.log("notaFiscal", notaFiscal);
     try {
-      const clienteId = parseInt(notaFiscal.clienteId);
+      const clienteId = parseInt(notaFiscal.clienteId, 10);
       const valorCentavos = Math.round(notaFiscal.servico_Valores_ValorLiquidoNfse * 100);
 
       const requestData = {

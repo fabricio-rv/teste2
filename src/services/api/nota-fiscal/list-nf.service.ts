@@ -51,13 +51,12 @@ export class ListNFService implements IListNFService {
       }
 
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro ao listar notas fiscais:", error);
-      throw new Error(
-        error.response?.data?.mensagem ||
-          error.message ||
-          "Não foi possível listar as notas fiscais",
-      );
+      if (error instanceof Error) {
+        throw new Error(error.message || "Não foi possível listar as notas fiscais");
+      }
+      throw new Error("Não foi possível listar as notas fiscais");
     }
   }
 

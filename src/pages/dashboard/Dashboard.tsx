@@ -1,5 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
-import { BadgeCheck, CheckCircle2, LogOut, Mail, ShieldCheck, Wallet } from "lucide-react";
+import {
+  BadgeCheck,
+  CheckCircle2,
+  ChevronRight,
+  LogOut,
+  Mail,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,7 +71,7 @@ export default function Dashboard() {
             title="Plano"
             icon={<BadgeCheck className="h-5 w-5 text-primary" />}
             value={planLabel}
-            description={`ID assinatura: ${session?.assinaturaId ?? "-"}`}
+            onClick={() => handleNavigate("/meu-plano")}
           />
           <InfoCard
             title="Faturamento"
@@ -138,17 +146,22 @@ type InfoCardProps = {
   value: string;
   description?: string;
   icon: React.ReactNode;
+  onClick?: () => void;
 };
 
-function InfoCard({ title, value, description, icon }: InfoCardProps) {
+function InfoCard({ title, value, description, icon, onClick }: InfoCardProps) {
   return (
-    <Card className="shadow-sm">
+    <Card
+      className={`shadow-sm transition-shadow ${onClick ? "cursor-pointer hover:shadow-md hover:bg-accent/5" : ""}`}
+      onClick={onClick}
+    >
       <CardHeader className="flex-row items-center gap-3">
         <div className="rounded-md bg-primary/10 p-2 text-primary">{icon}</div>
-        <div>
+        <div className="flex-1">
           <CardTitle className="text-base">{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
+        {onClick && <ChevronRight className="h-5 w-5 text-muted-foreground" />}
       </CardHeader>
       <CardContent>
         <p className="text-xl font-semibold text-foreground">{value}</p>

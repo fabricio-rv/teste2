@@ -72,15 +72,15 @@ export default function ListNFPage() {
     switch (sortOption) {
       case "numeroDesc":
         return clone.sort((a, b) => {
-          const numA = parseInt(a.numeroNota) || 0;
-          const numB = parseInt(b.numeroNota) || 0;
+          const numA = parseInt(a.numeroNota, 10) || 0;
+          const numB = parseInt(b.numeroNota, 10) || 0;
           if (numA === numB) return safeDate(b.dataEmissao) - safeDate(a.dataEmissao);
           return numB - numA;
         });
       case "numeroAsc":
         return clone.sort((a, b) => {
-          const numA = parseInt(a.numeroNota) || 0;
-          const numB = parseInt(b.numeroNota) || 0;
+          const numA = parseInt(a.numeroNota, 10) || 0;
+          const numB = parseInt(b.numeroNota, 10) || 0;
           if (numA === numB) return safeDate(a.dataEmissao) - safeDate(b.dataEmissao);
           return numA - numB;
         });
@@ -101,7 +101,7 @@ export default function ListNFPage() {
   };
 
   const handleCancel = async (nota: NotaFiscal) => {
-    await handleCancelNotaFiscal(parseInt(nota.numeroNota));
+    await handleCancelNotaFiscal(parseInt(nota.numeroNota, 10));
   };
 
   const loadingStates = {
@@ -347,20 +347,22 @@ export default function ListNFPage() {
                             <ItemNotaFiscalModal
                               nota={nota}
                               ultimoBoleto={ultimoBoleto}
-                              onShareViaWhatsApp={() => handleShareViaWhatsApp(parseInt(nota.id))}
-                              onShareViaEmail={() => handleShareViaEmail(parseInt(nota.id))}
-                              onDownload={() => handleDownloadNotaFiscal(parseInt(nota.id))}
+                              onShareViaWhatsApp={() =>
+                                handleShareViaWhatsApp(parseInt(nota.id, 10))
+                              }
+                              onShareViaEmail={() => handleShareViaEmail(parseInt(nota.id, 10))}
+                              onDownload={() => handleDownloadNotaFiscal(parseInt(nota.id, 10))}
                               onCancel={() => handleCancel(nota)}
                               onShareBoletoWhatsApp={(notaParam) => {
                                 return ultimoBoleto?.pdfUrl
                                   ? handleSendBoletoWhatsApp(
-                                      parseInt(notaParam.id),
+                                      parseInt(notaParam.id, 10),
                                       ultimoBoleto.pdfUrl,
                                     )
                                   : Promise.resolve();
                               }}
                               onShareBoletoEmail={(link, notaParam) =>
-                                handleSendBoletoEmail(link, parseInt(notaParam.id))
+                                handleSendBoletoEmail(link, parseInt(notaParam.id, 10))
                               }
                               loadingStates={loadingStates}
                               onShareBoleto={(link) => {
@@ -368,7 +370,11 @@ export default function ListNFPage() {
                                 return Promise.resolve();
                               }}
                               onReemitirBoleto={(notaParam, descricao) => {
-                                handleReemitirBoleto(parseInt(notaParam.id), descricao, notaParam);
+                                handleReemitirBoleto(
+                                  parseInt(notaParam.id, 10),
+                                  descricao,
+                                  notaParam,
+                                );
                                 return Promise.resolve();
                               }}
                             >

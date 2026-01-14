@@ -21,6 +21,15 @@ interface ListNFResponse {
   sucesso?: boolean;
 }
 
+interface QueryParams {
+  pagina: number;
+  itensPorPagina: number;
+  search?: string;
+  dataInicio?: string; 
+  dataFim?: string; 
+  [key: string]: string | number | undefined;
+}
+
 export interface IListNFService {
   exec: (queryParams: RequestParams) => Promise<ListNFResponse>;
 }
@@ -38,7 +47,7 @@ export class ListNFService implements IListNFService {
       headers.Authorization = `Bearer ${token}`;
     }
     try {
-      const params: Record<string, any> = {
+      const params: QueryParams = {
         pagina: page,
         itensPorPagina: limit,
       };
@@ -67,9 +76,12 @@ export class ListNFService implements IListNFService {
       }
 
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro no ListNFService.exec:", error);
-      throw new Error(error.response?.data?.mensagem || error.message || "Erro ao buscar Notas");
+      if (error instanceof Error) {
+        throw new Error(error.message || "Erro ao buscar Notas");
+      }
+      throw new Error("Erro ao buscar Notas");
     }
   }
 }

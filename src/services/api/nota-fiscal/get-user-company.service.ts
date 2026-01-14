@@ -1,4 +1,3 @@
-// services/api/company/get-user-company.service.ts
 import { httpClientInstance } from "@/services/httpClientInstance";
 
 export type CompanySocioDTO = {
@@ -55,19 +54,17 @@ export class GetUserCompanyService implements IGetUserCompanyService {
         headers: headers,
       });
 
-      // Verifica se tem sucesso na resposta (como no seu app)
       if (response.sucesso === false) {
         throw new Error("Falha ao buscar dados da empresa");
       }
 
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("❌ Erro ao buscar empresa:", error);
-      throw new Error(
-        error.response?.data?.message ||
-          error.message ||
-          "Não foi possível carregar informações da empresa",
-      );
+      if (error instanceof Error) {
+        throw new Error(error.message || "Não foi possível carregar informações da empresa");
+      }
+      throw new Error("Não foi possível carregar informações da empresa");
     }
   }
 }
