@@ -36,6 +36,6 @@ export class DetailsNFService implements IDetailsNFService {
       throw new Error(response.mensagem || "Falha ao buscar detalhes da nota fiscal!");
     }
 
-    return response.data;
+    return response.data.data;
   }
 }
