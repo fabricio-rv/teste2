@@ -1,57 +1,3 @@
-// import type { HttpClient } from "@/interface/HttpClient";
-// import { NewNF } from "@/DTO/nota-fiscal/preview-nota";
-
-// export class GenerateNFPreviewService {
-//     constructor(private httpClient: HttpClient) { }
-
-//     async exec(params: NewNF, token?: string): Promise<string> {
-//         const headers: Record<string, string> = {};
-
-//         if (token) {
-//             headers.Authorization = `Bearer ${token}`;
-//         }
-
-//         const queryParams = new URLSearchParams({
-//             naturezaOperacao: params.naturezaOperacao,
-//             codigoMunicipio: params.codigoMunicipio,
-//             codigoTributacaoMunicipio: params.codigoTributacaoMunicipio,
-//             clientId: params.clientId.toString(),
-//             descricao: params.descricao,
-//             valorTotal: params.valorTotal.toString(),
-//             recolherImposto: String(params.recolherImposto),
-//         });
-
-//         if (params.tipoServico) {
-//             queryParams.append("tipoServico", params.tipoServico);
-//         }
-
-//         if (params.aliqota !== undefined) {
-//             queryParams.append("aliqota", params.aliqota.toString());
-//         }
-
-//         if (params.tipoServicoSP) {
-//             queryParams.append("tipoServicoSP", params.tipoServicoSP);
-//         }
-
-//         const response = await this.httpClient.request<string>({
-//             url: `/notas/preview?${queryParams.toString()}`,
-//             method: "get",
-//             headers,
-//         });
-
-//         console.log(response)
-
-//         if (!response.sucesso) {
-//             throw new Error(response.mensagem || "Erro ao gerar pré-nota");
-//         }
-
-//         return response.data;
-//     }
-// }
-
-// services/api/nota-fiscal/preview-nota.service.ts
-
-// services/api/nota-fiscal/preview-nota.service.ts
 
 import type { NewNF } from "@/DTO/nota-fiscal/preview-nota";
 import type { HttpClient } from "@/interface/HttpClient";
@@ -117,24 +63,23 @@ export class GenerateNFPreviewService {
       throw new Error(response.mensagem || "Erro ao gerar pré-nota");
     }
 
-    if (!response.data?.base64) {
+    if (!response.data.data?.base64) {
       throw new Error("Dados do PDF não recebidos corretamente");
     }
 
     try {
-      // Criar data URL diretamente do base64
-      const dataUrl = `data:${response.data.contentType || "application/pdf"};base64,${response.data.base64}`;
+      const dataUrl = `data:${response.data.data?.contentType || "application/pdf"};base64,${response.data.data?.base64}`;
 
       console.log("✅ PDF gerado com sucesso:", {
-        fileName: response.data.fileName,
-        contentType: response.data.contentType,
-        base64Length: response.data.base64.length,
+        fileName: response.data.data?.fileName,
+        contentType: response.data.data?.contentType,
+        base64Length: response.data.data?.base64.length,
       });
 
       return {
         dataUrl,
-        fileName: response.data.fileName || "Nota_Preview.pdf",
-        contentType: response.data.contentType || "application/pdf",
+        fileName: response.data.data?.fileName || "Nota_Preview.pdf",
+        contentType: response.data.data?.contentType || "application/pdf",
       };
     } catch (error) {
       console.error("❌ Erro ao criar data URL:", error);

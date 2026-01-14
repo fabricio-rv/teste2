@@ -46,6 +46,7 @@ export class GenerateBoletoService implements IGenerateBoletoService {
       if (error instanceof Error) {
         throw new Error(error.message || "Não foi possível gerar o boleto");
       }
+      throw new Error("Não foi possível gerar o boleto");
     }
   }
 }
