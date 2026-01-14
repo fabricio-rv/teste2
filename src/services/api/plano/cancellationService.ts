@@ -12,14 +12,12 @@ export class GetClientSecretService {
     this.httpClient = httpClient;
   }
 
-  async exec(token?: string): Promise<Cliente> {
+  async exec(): Promise<Cliente> {
     const headers: Record<string, string> = {};
 
-    // Adiciona o token no header se estiver disponível
+    const token = localStorage.getItem("token");
     if (token) {
       headers.Authorization = `Bearer ${token}`;
-      // Ou, dependendo do que seu backend espera:
-      // headers['token'] = token;
     }
 
     const response = await this.httpClient.request<Cliente>({

@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
   CheckCircle2,
-  FileText,
+  ChevronRight,
   LogOut,
   Mail,
   ShieldCheck,
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSessionStore } from "@/store/session";
 import { RegisterState } from "@/utils/enums";
+import { DashboardActions } from "./action/Actions";
 
 const PLAN_LABEL: Record<string, string> = {
   "1": "Plano Gestor",
@@ -34,6 +35,10 @@ export default function Dashboard() {
   }, [session?.estadoRegistro]);
 
   const planLabel = PLAN_LABEL[session?.subscriptionPlan ?? ""] ?? "Plano não identificado";
+
+  const handleNavigate = (path: string) => {
+    navigate({ to: path });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
@@ -66,7 +71,7 @@ export default function Dashboard() {
             title="Plano"
             icon={<BadgeCheck className="h-5 w-5 text-primary" />}
             value={planLabel}
-            description={`ID assinatura: ${session?.assinaturaId ?? "-"}`}
+            onClick={() => handleNavigate("/meu-plano")}
           />
           <InfoCard
             title="Faturamento"
@@ -92,24 +97,12 @@ export default function Dashboard() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Ações rápidas</CardTitle>
+            <CardTitle>Ações</CardTitle>
             <CardDescription>Operações disponíveis para sua conta</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-4">
-              <Button
-                onClick={() => navigate({ to: "/nota-fiscal/emitir" })}
-                size="lg"
-                className="gap-3 px-6 py-6 h-auto"
-              >
-                <FileText className="h-6 w-6" />
-                <div className="text-left">
-                  <div className="font-semibold text-lg">Emitir nota fiscal</div>
-                  <div className="text-sm font-normal opacity-90">Emita uma nova nota fiscal</div>
-                </div>
-              </Button>
-
-              {/* adicionar mais botões aqui futuramente */}
+              <DashboardActions onNavigate={handleNavigate} />
             </div>
           </CardContent>
         </Card>
@@ -153,17 +146,22 @@ type InfoCardProps = {
   value: string;
   description?: string;
   icon: React.ReactNode;
+  onClick?: () => void;
 };
 
-function InfoCard({ title, value, description, icon }: InfoCardProps) {
+function InfoCard({ title, value, description, icon, onClick }: InfoCardProps) {
   return (
-    <Card className="shadow-sm">
+    <Card
+      className={`shadow-sm transition-shadow ${onClick ? "cursor-pointer hover:shadow-md hover:bg-accent/5" : ""}`}
+      onClick={onClick}
+    >
       <CardHeader className="flex-row items-center gap-3">
         <div className="rounded-md bg-primary/10 p-2 text-primary">{icon}</div>
-        <div>
+        <div className="flex-1">
           <CardTitle className="text-base">{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
+        {onClick && <ChevronRight className="h-5 w-5 text-muted-foreground" />}
       </CardHeader>
       <CardContent>
         <p className="text-xl font-semibold text-foreground">{value}</p>

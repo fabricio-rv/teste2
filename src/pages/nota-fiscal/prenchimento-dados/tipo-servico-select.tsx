@@ -14,13 +14,34 @@ import type { AtividadeEmpresaFormatada, AtividadeSPFormatada } from "@/DTO/nota
 import { ListCompanyActivitiesService } from "@/services/api/nota-fiscal/atividades-empresa.service";
 import { ListaAtividadesSpService } from "@/services/api/nota-fiscal/atividades-sp.service";
 import { httpClientInstance } from "@/services/httpClientInstance";
+import { useSessionStore } from "@/store/session";
 
-export function useTipoServico(municipioId?: string) {
+export function useTipoServico() {
+  // Altere o nome do parâmetro para ser mais claro
   const atividadesSPService = useMemo(() => new ListaAtividadesSpService(httpClientInstance), []);
   const companyActivitiesService = useMemo(
     () => new ListCompanyActivitiesService(httpClientInstance),
     [],
   );
+
+  // Obtenha o município da empresa do session store
+  const { municipioEmpresa } = useSessionStore();
+
+  // Use o município da empresa se não for passado como parâmetro
+  const municipioEmpresaParaVerificar = municipioEmpresa;
+
+  // Determine se é São Paulo baseado no município da empresa
+  const isSaoPauloEmpresa = useMemo(() => {
+    if (!municipioEmpresaParaVerificar) return false;
+
+    // Verifique se o município da empresa é São Paulo
+    const municipioLower = municipioEmpresaParaVerificar.toLowerCase();
+    return (
+      municipioLower.includes("são paulo") ||
+      municipioLower.includes("sao paulo") ||
+      municipioEmpresaParaVerificar.includes("3550308")
+    ); // Código IBGE de São Paulo
+  }, [municipioEmpresaParaVerificar]);
 
   const {
     data: atividadesSPData,
@@ -29,10 +50,13 @@ export function useTipoServico(municipioId?: string) {
     refetch: refetchSP,
     isFetching: isFetchingSP,
   } = useQuery({
-    queryKey: ["atividades-sp", municipioId],
+    queryKey: ["atividades-sp", municipioEmpresaParaVerificar],
     queryFn: async () => {
       const token = localStorage.getItem("token");
-      if (!municipioId || municipioId !== "3550308") return [];
+
+      // Só busca atividades SP se a EMPRESA for de São Paulo
+      if (!isSaoPauloEmpresa) return [];
+
       try {
         return await atividadesSPService.exec(token || undefined);
       } catch (error) {
@@ -40,7 +64,7 @@ export function useTipoServico(municipioId?: string) {
         throw error;
       }
     },
-    enabled: municipioId === "3550308",
+    enabled: isSaoPauloEmpresa, // Habilitado apenas se a empresa for de São Paulo
     staleTime: 1000 * 60 * 30,
     gcTime: 1000 * 60 * 60,
     retry: 2,
@@ -53,10 +77,13 @@ export function useTipoServico(municipioId?: string) {
     refetch: refetchCompany,
     isFetching: isFetchingCompany,
   } = useQuery({
-    queryKey: ["company-activities", municipioId],
+    queryKey: ["company-activities", municipioEmpresaParaVerificar],
     queryFn: async () => {
       const token = localStorage.getItem("token");
-      if (!municipioId || municipioId === "3550308") return [];
+
+      // Busca atividades da empresa se NÃO for São Paulo
+      if (isSaoPauloEmpresa) return [];
+
       try {
         return await companyActivitiesService.exec(token || undefined);
       } catch (error) {
@@ -64,7 +91,7 @@ export function useTipoServico(municipioId?: string) {
         throw error;
       }
     },
-    enabled: !!municipioId && municipioId !== "3550308",
+    enabled: !!municipioEmpresaParaVerificar && !isSaoPauloEmpresa,
     staleTime: 1000 * 60 * 30,
     gcTime: 1000 * 60 * 60,
     retry: 2,
@@ -92,13 +119,12 @@ export function useTipoServico(municipioId?: string) {
   }, [companyActivitiesData]);
 
   const tiposServico = useMemo(() => {
-    if (municipioId === "3550308") {
+    if (isSaoPauloEmpresa) {
       return atividadesSPFormatado;
-    } else if (municipioId && municipioId !== "3550308") {
+    } else {
       return companyActivitiesFormatado;
     }
-    return [];
-  }, [municipioId, atividadesSPFormatado, companyActivitiesFormatado]);
+  }, [isSaoPauloEmpresa, atividadesSPFormatado, companyActivitiesFormatado]);
 
   const getServicoByCodigo = useCallback(
     (codigo: string): string => {
@@ -147,16 +173,14 @@ export function useTipoServico(municipioId?: string) {
   );
 
   const isLoading = useMemo(() => {
-    if (!municipioId) return false;
-    if (municipioId === "3550308") return isLoadingSP || isFetchingSP;
+    if (isSaoPauloEmpresa) return isLoadingSP || isFetchingSP;
     return isLoadingCompany || isFetchingCompany;
-  }, [municipioId, isLoadingSP, isFetchingSP, isLoadingCompany, isFetchingCompany]);
+  }, [isSaoPauloEmpresa, isLoadingSP, isFetchingSP, isLoadingCompany, isFetchingCompany]);
 
   const error = useMemo(() => {
-    if (!municipioId) return null;
-    if (municipioId === "3550308") return errorSP;
+    if (isSaoPauloEmpresa) return errorSP;
     return errorCompany;
-  }, [municipioId, errorSP, errorCompany]);
+  }, [isSaoPauloEmpresa, errorSP, errorCompany]);
 
   return {
     tiposServico,
@@ -166,22 +190,21 @@ export function useTipoServico(municipioId?: string) {
     companyActivitiesData,
     isLoading,
     error,
-    isSaoPaulo: municipioId === "3550308",
+    isSaoPauloEmpresa, // Renomeado para ser mais claro
     getServicoByCodigo,
     getAliquotaSaoPaulo,
     filtrarTiposServico,
-    refetch: municipioId === "3550308" ? refetchSP : refetchCompany,
+    refetch: isSaoPauloEmpresa ? refetchSP : refetchCompany,
     getAtividadeSPByCodigo: (codigo: string) => {
       if (!atividadesSPData || !Array.isArray(atividadesSPData)) return null;
-      return atividadesSPData.find(a => a.codigo === codigo) || null;
-    }
+      return atividadesSPData.find((a) => a.codigo === codigo) || null;
+    },
   };
 }
 
 export interface TipoServicoSelectProps {
   value: string;
   onChange: (value: string) => void;
-  municipioId?: string;
   label?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -194,7 +217,6 @@ export interface TipoServicoSelectProps {
 export function TipoServicoSelect({
   value,
   onChange,
-  municipioId,
   label = "Tipo do serviço",
   placeholder = "Selecione o tipo do serviço",
   disabled = false,
@@ -205,12 +227,12 @@ export function TipoServicoSelect({
   const {
     tiposServico,
     isLoading,
-    isSaoPaulo,
+    isSaoPauloEmpresa,
     getServicoByCodigo,
     getAliquotaSaoPaulo,
     filtrarTiposServico,
     error: hookError,
-  } = useTipoServico(municipioId);
+  } = useTipoServico();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -222,18 +244,18 @@ export function TipoServicoSelect({
   }, [searchTerm, filtrarTiposServico]);
 
   useEffect(() => {
-    if (value && !isSaoPaulo) {
+    if (value && !isSaoPauloEmpresa) {
       const servico = getServicoByCodigo(value);
       onServicoChange?.(servico);
     }
-  }, [value, isSaoPaulo, getServicoByCodigo, onServicoChange]);
+  }, [value, isSaoPauloEmpresa, getServicoByCodigo, onServicoChange]);
 
   const handleValueChange = (newValue: string) => {
     onChange(newValue);
     setIsOpen(false);
     setSearchTerm("");
 
-    if (isSaoPaulo && newValue) {
+    if (isSaoPauloEmpresa && newValue) {
       const atividade = tiposServico.find((t) => t.value === newValue);
       if (atividade) {
         const aliqota = getAliquotaSaoPaulo(newValue);
@@ -254,13 +276,17 @@ export function TipoServicoSelect({
     }
   };
 
-  if (!municipioId) {
+  // Verifica se tem município da empresa para decidir se mostra ou não
+  const { municipioEmpresa } = useSessionStore();
+  const municipioEmpresaParaExibir = municipioEmpresa;
+
+  if (!municipioEmpresaParaExibir) {
     return (
       <div className="space-y-2">
         <Label className="text-base">{label}</Label>
         <Select disabled={true}>
           <SelectTrigger>
-            <SelectValue placeholder="Selecione primeiro o município" />
+            <SelectValue placeholder="Município da empresa não encontrado" />
           </SelectTrigger>
         </Select>
       </div>
@@ -302,9 +328,9 @@ export function TipoServicoSelect({
             <div className="flex items-center justify-center py-8">
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
               <span className="text-sm text-muted-foreground">
-                {isSaoPaulo
+                {isSaoPauloEmpresa
                   ? "Carregando tipos de serviço para São Paulo..."
-                  : "Carregando tipos de serviço..."}
+                  : "Carregando tipos de serviço da empresa..."}
               </span>
             </div>
           ) : tiposServicoFiltrados.length === 0 ? (

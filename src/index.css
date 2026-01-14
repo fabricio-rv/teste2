@@ -7,21 +7,21 @@
 }
 
 .rpv-core__viewer {
-  height: 100% !important;
-  background-color: white !important;
+  height: 100%;
+  background-color: white;
 }
 
 .rpv-core__inner-page {
-  background-color: white !important;
+  background-color: white;
 }
 
 .rpv-default-layout__container {
-  border: none !important;
+  border: none;
 }
 
 .rpv-default-layout__toolbar {
-  border-bottom: 1px solid #e5e7eb !important;
-  background-color: #f9fafb !important;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #f9fafb;
 }
 
 .rpv-core__page-layer {
@@ -38,12 +38,12 @@
 
 .rpv-core__minimal-button,
 .rpv-core__menu-item {
-  border: none !important;
+  border: none;
 }
 
 .rpv-core__tooltip-body {
-  background-color: #374151 !important;
-  color: white !important;
+  background-color: #374151;
+  color: white;
 }
 
 .styled-scroll::-webkit-scrollbar {
