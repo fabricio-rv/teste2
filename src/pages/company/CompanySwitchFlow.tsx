@@ -71,7 +71,6 @@ const switchSchema = z
         const nomeValido = data.contadorNome && data.contadorNome.trim().length > 0;
         const telefoneValido = data.contadorTelefone && data.contadorTelefone.trim().length > 0;
         const emailValido = data.contadorEmail && data.contadorEmail.trim().length > 0;
-        // Validação básica de email (contém @ e .)
         const emailFormatValido =
           emailValido &&
           data.contadorEmail &&
@@ -119,7 +118,6 @@ export function CompanySwitchFlow() {
   const token = session?.token ?? localStorage.getItem("token") ?? undefined;
   const service = useMemo(() => new CompanySwitchService(httpClientInstance, token), [token]);
   const authService = useMemo(() => new AuthService(httpClientInstance), []);
-
   const [loadingCnpj, setLoadingCnpj] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cnpjBuscado, setCnpjBuscado] = useState(false);
@@ -197,7 +195,6 @@ export function CompanySwitchFlow() {
     try {
       setSubmitting(true);
 
-      // Limpar telefone antes de enviar
       const telefoneLimpo = data.telefone.replace(/\D/g, "");
       const contadorTelefoneLimpo = data.contadorTelefone?.replace(/\D/g, "") ?? "";
       const cepLimpo = data.cep.replace(/\D/g, "");
@@ -231,7 +228,6 @@ export function CompanySwitchFlow() {
         registroConselhoClasse: data.registroConselhoClasse,
         descricaoAtividades: data.descricaoAtividades,
         possuiCertificadoDigital: data.possuiCertificadoDigital,
-        // Backend espera sempre o objeto contadorAntigo, mesmo sem contador prévio
         contadorAntigo: {
           nome: "",
           telefone: "",
@@ -239,7 +235,6 @@ export function CompanySwitchFlow() {
         },
       };
 
-      // Preencher dados do contador antigo quando informado
       if (data.teveContador) {
         payload.contadorAntigo = {
           nome: data.contadorNome ?? "",
@@ -248,22 +243,19 @@ export function CompanySwitchFlow() {
         };
       }
 
-      // Adicionar campos de certificado (sempre enviar, mesmo quando false)
       payload.senhaCertificado = data.senhaCertificado ?? "";
       payload.dataVencimentoCertificado = new Date().toISOString();
 
-      // Remover campos undefined/null do payload
       const payloadLimpo = Object.fromEntries(
         Object.entries(payload).filter(([value]) => value !== undefined && value !== null),
       );
 
-      console.log("📤 Payload sendo enviado:", JSON.stringify(payloadLimpo, null, 2));
+      // console.log("📤 Payload sendo enviado:", JSON.stringify(payloadLimpo, null, 2));
 
       const resp = await service.cadastrarTroca(payloadLimpo as TrocaContadorPayload);
 
       const cadastroOk =
         resp.sucesso &&
-        // Quando o backend não envia campo data, consideramos sucesso pelo status 200
         ("data" in resp && resp.data
           ? (resp.data as { sucesso?: boolean }).sucesso !== false
           : true);
@@ -275,10 +267,9 @@ export function CompanySwitchFlow() {
 
       const docsEnviados = await enviarDocumentosObrigatorios();
       if (!docsEnviados) {
-        return; // Não seguir sem documentos enviados
+        return;
       }
 
-      // Enviar certificado digital se houver
       if (data.possuiCertificadoDigital && certificadoFile && data.senhaCertificado) {
         try {
           const certificadoBase64 = await toBase64(certificadoFile);
@@ -338,7 +329,7 @@ export function CompanySwitchFlow() {
       toast.error("Arquivo excede 10MB. Envie um certificado menor.");
       return;
     }
-    // Aceitar PDF ou arquivos .p12/.pfx
+
     const allowedTypes = ["application/pdf", "application/x-pkcs12"];
     const allowedExtensions = [".pdf", ".p12", ".pfx"];
     const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
@@ -463,7 +454,6 @@ export function CompanySwitchFlow() {
       }
     }
 
-    // Armazenar dados adicionais do CNPJ
     setDadosCnpj({
       capitalSocial: data.capitalSocial,
       naturezaJuridica: data.naturezaJuridica,

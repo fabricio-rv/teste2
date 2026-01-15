@@ -69,7 +69,7 @@ export default function Step4({ nextStep }: StepPartnersProps) {
         })),
       };
 
-      console.log(JSON.stringify(payload, null, 2));
+      // console.log(JSON.stringify(payload, null, 2));
 
       const response = (await newCompanyService.exec(payload)) as INewCompanyResponse;
 

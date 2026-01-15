@@ -1,5 +1,4 @@
 import { useNavigate } from "@tanstack/react-router";
-import { addMinutes } from "date-fns";
 import { ArrowLeft, Calendar, Eye, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import LoadingOverlay from "@/components/loading/LoadingOverlay";
@@ -16,14 +15,13 @@ import { GenerateNFPreviewService } from "@/services/api/nota-fiscal/preview-not
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import Checkbox from "@/utils/checkbox";
-import { downloadPDF, openPDFInNewTab, revokePDFUrl } from "@/utils/nota-fiscal/pdf-utils";
+import { openPDFInNewTab, revokePDFUrl } from "@/utils/nota-fiscal/pdf-utils";
 import { ClienteSelect } from "./prenchimento-dados/cliente-select";
 import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-input";
 import { MunicipioSelect } from "./prenchimento-dados/municipio-select";
 import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
 import { TipoServicoSelect, useTipoServico } from "./prenchimento-dados/tipo-servico-select";
 import { ValorTotalInput } from "./prenchimento-dados/valor-total-input";
-//import { ShareButtons } from "./preview-pdf/nota-fiscal.tsx/share-buttons";
 import { NotaFiscalModal } from "./preview-pdf/nota-fiscal.tsx/nota-fiscal-modal";
 import { useEmitirNotaFiscal } from "./preview-pdf/nota-fiscal.tsx/use-emitir-nota-fiscal";
 import { PreviewCard } from "./preview-pdf/preview-card";
@@ -88,17 +86,19 @@ export default function EmitirNotaFiscal() {
     getServicoByCodigo,
   } = useTipoServico();
 
-  const {
-    loading: isEmitting,
-    isPolling,
-    emitirNotaFiscal,
-  } = useEmitirNotaFiscal({
+  const { loading: isEmitting, emitirNotaFiscal } = useEmitirNotaFiscal({
     onSuccess: (notaId, boletoUrl) => {
       const clienteNome = clienteInfo.razaoSocial || clienteInfo.nome || "Cliente";
+      let notaUrlParaModal = "";
+
+      if (pdfUrl && pdfBlob) {
+        const novaBlobUrl = URL.createObjectURL(pdfBlob);
+        notaUrlParaModal = novaBlobUrl;
+      }
 
       setSuccessData({
         notaId,
-        notaUrl: pdfUrl || undefined,
+        notaUrl: notaUrlParaModal,
         boletoUrl: boletoUrl || undefined,
         empresaRazaoSocial: session?.nome || "Sua Empresa",
         clienteRazaoSocial: clienteNome,
@@ -269,6 +269,11 @@ export default function EmitirNotaFiscal() {
         return;
       }
 
+      if (hasSchedule && formData.day.length === 0) {
+        alert("Preencha Data de agendamento");
+        return;
+      }
+
       if (!isSaoPauloEmpresa && !formData.codigoTributacaoMunicipio) {
         alert("Selecione o tipo de serviço");
         setIsLoading(false);
@@ -303,24 +308,17 @@ export default function EmitirNotaFiscal() {
       }
 
       const token = localStorage.getItem("token") || undefined;
-
       const { dataUrl } = await generateNFPreviewService.exec(previewPayload, token);
-      if (pdfUrl) {
-        URL.revokeObjectURL(pdfUrl);
-      }
-
       const response = await fetch(dataUrl);
       const pdfBlob = await response.blob();
-      const blobUrl = URL.createObjectURL(pdfBlob);
 
-      revokePDFUrl(pdfUrl);
+      const blobUrl = URL.createObjectURL(pdfBlob);
 
       setPdfBlob(pdfBlob);
       setPdfUrl(blobUrl);
       setShowPreview(true);
       setActiveTab("preview");
       setGenerateBoleto(false);
-      console.log("🔗 Blob URL:", blobUrl);
     } catch (err: unknown) {
       console.error("❌ Erro ao gerar pré-nota:", err);
       if (err instanceof Error) {
@@ -331,11 +329,13 @@ export default function EmitirNotaFiscal() {
     }
   };
 
-  const handleDownloadPDF = () => {
-    if (pdfBlob) {
-      downloadPDF(pdfBlob, `pre-nota-${Date.now()}.pdf`);
-    }
-  };
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+      }
+    };
+  }, [pdfUrl]);
 
   const handleOpenInNewTab = () => {
     if (pdfBlob) {
@@ -363,13 +363,6 @@ export default function EmitirNotaFiscal() {
       return;
     }
 
-    const formatAgendamentoData = (dataAgendamento: string) => {
-      const selectedDate = new Date(dataAgendamento);
-      const dateWith3Minutes = addMinutes(selectedDate, 3);
-      const utcDate = new Date(dateWith3Minutes.getTime() - 3 * 60 * 60 * 1000);
-      return utcDate.toISOString();
-    };
-
     const novaNotaPayload: NewNF = {
       naturezaOperacao: Number(formData.naturezaDoServico),
       codigoMunicipio: formData.codigoMunicipio,
@@ -386,17 +379,11 @@ export default function EmitirNotaFiscal() {
       novaNotaPayload.tipoServicoSP = formData.codigoTributacaoMunicipio;
     }
 
-    let dataAgendamentoFormatada: string | undefined;
-
-    if (hasSchedule && formData.day) {
-      dataAgendamentoFormatada = formatAgendamentoData(formData.day);
-    }
-
     await emitirNotaFiscal({
       novaNota: novaNotaPayload,
       hasSchedule,
       generateBoleto: generateBoleto && podeGerar,
-      dataAgendamento: dataAgendamentoFormatada,
+      dataAgendamento: formData.day,
     });
   };
 
@@ -440,8 +427,11 @@ export default function EmitirNotaFiscal() {
     setClienteInfo({});
   };
 
-  const valorTotal = parseFloat(formData.valor.replace(/\./g, "").replace(",", ".")) || 0;
-  const podeGerar = podeGerarBoleto(valorTotal);
+  const getTomorrowDate = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split("T")[0];
+  };
 
   return (
     <>
@@ -491,18 +481,6 @@ export default function EmitirNotaFiscal() {
                 <CardContent className="space-y-6 pt-6">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold">Dados da Nota Fiscal</h2>
-                    {showPreview && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActiveTab("form")}
-                        className={activeTab === "form" ? "bg-secondary" : ""}
-                      >
-                        <Eye className="h-4 w-4 mr-2" />
-                        Formulário
-                      </Button>
-                    )}
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-6">
@@ -563,7 +541,7 @@ export default function EmitirNotaFiscal() {
                           type="date"
                           value={formData.day}
                           onChange={(e) => handleInputChange("day", e.target.value)}
-                          min={new Date().toISOString().split("T")[0]}
+                          min={getTomorrowDate()}
                         />
                       </div>
                     )}
@@ -611,7 +589,6 @@ export default function EmitirNotaFiscal() {
                 setGenerateBoleto={setGenerateBoleto}
                 temChaveStripe={temChaveStripe}
                 planoCompativel={planoCompativel}
-                onDownload={handleDownloadPDF}
                 onOpenNewTab={handleOpenInNewTab}
                 onClosePreview={handleClosePreview}
                 onConfirmEmit={handleConfirmEmit}
@@ -619,55 +596,6 @@ export default function EmitirNotaFiscal() {
               />
             </div>
           </div>
-
-          {process.env.NODE_ENV === "development" && (
-            <div className="mt-6 p-4 bg-gray-100 rounded-lg border">
-              <h3 className="text-sm font-medium mb-2">Debug - Status da Emissão</h3>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span className="font-medium">É São Paulo:</span>{" "}
-                  {isSaoPauloEmpresa ? "✅" : "❌"}
-                </div>
-                <div>
-                  <span className="font-medium">Atividade SP selecionada:</span>{" "}
-                  {selectedAtividadeSP ? "✅" : "❌"}
-                </div>
-                <div>
-                  <span className="font-medium">Código atividade:</span>{" "}
-                  {formData.codigoTributacaoMunicipio || "Não selecionado"}
-                </div>
-                <div>
-                  <span className="font-medium">Alíquota:</span>{" "}
-                  {selectedAtividadeSP ? `${selectedAtividadeSP.aliqota}%` : "N/A"}
-                </div>
-                <div>
-                  <span className="font-medium">Tipo serviço:</span> {formData.tipoServico || "N/A"}
-                </div>
-                <div>
-                  <span className="font-medium">Valor total:</span> R$ {valorTotal.toFixed(2)}
-                </div>
-                <div>
-                  <span className="font-medium">Pode gerar boleto:</span>{" "}
-                  {podeGerar ? "✅ SIM" : "❌ NÃO"}
-                </div>
-                <div>
-                  <span className="font-medium">Emissão em andamento:</span>{" "}
-                  {isEmitting ? "⏳" : "✅"}
-                </div>
-                <div>
-                  <span className="font-medium">Polling ativo:</span> {isPolling ? "🔄" : "✅"}
-                </div>
-              </div>
-              {selectedAtividadeSP && (
-                <div className="mt-2 pt-2 border-t">
-                  <p className="font-medium">Detalhes Atividade SP:</p>
-                  <pre className="text-xs bg-gray-800 text-white p-2 rounded mt-1 overflow-auto">
-                    {JSON.stringify(selectedAtividadeSP, null, 2)}
-                  </pre>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
 

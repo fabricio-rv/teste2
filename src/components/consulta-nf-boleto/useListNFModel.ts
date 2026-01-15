@@ -40,6 +40,7 @@ export function useListNFModel() {
   const { token } = useSessionStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const [loadingAction, setLoadingAction] = useState<LoadingState>(null);
+  const [isReemitindo, setIsReemitindo] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodSelection>(() => {
     const today = new Date();
     return {
@@ -300,7 +301,7 @@ export function useListNFModel() {
 
   const handleDownloadNotaFiscal = async (id: number) => {
     setLoadingAction({ type: "download", id });
-    console.log("id", id);
+
     try {
       const { notaDetails } = await fetchRequisicao(id);
       const detalhesNF = notaDetails as DetailsNFDTO;
@@ -355,7 +356,7 @@ export function useListNFModel() {
 
   const handleSendBoletoWhatsApp = async (id: number, link: string) => {
     setLoadingAction({ type: "boleto-whatsapp", id: link });
-    console.log("id", id, "link", link);
+
     try {
       const { notaDetails, data: companyData } = await fetchRequisicao(id);
       const detalhesNF = notaDetails as DetailsNFDTO;
@@ -449,7 +450,7 @@ export function useListNFModel() {
 
   const handleReemitirBoleto = async (id: number, descricao: string, notaFiscal: NotaFiscal) => {
     setLoadingAction({ type: "reemitir", id });
-    console.log("notaFiscal", notaFiscal);
+    setIsReemitindo(true);
     try {
       const clienteId = parseInt(notaFiscal.clienteId, 10);
       const valorCentavos = Math.round(notaFiscal.servico_Valores_ValorLiquidoNfse * 100);
@@ -465,6 +466,7 @@ export function useListNFModel() {
       const response = await reemitirBoletoService.exec(requestData);
 
       toast.success("Alteração da data de vencimento do Boleto feito com sucesso!");
+      await refetch();
 
       return response;
     } catch (error: unknown) {
@@ -495,6 +497,7 @@ export function useListNFModel() {
   const handleCancelNotaFiscal = async (numeroNota: number) => {
     setIsCancelling(true);
     await cancelarNFService.exec(numeroNota);
+    await refetch();
     setIsCancelling(false);
   };
 
@@ -523,6 +526,7 @@ export function useListNFModel() {
     handleCancelNotaFiscal: (id: number) => {
       handleCancelNotaFiscal(id);
     },
+    isReemitindo,
     handleReemitirBoleto: (id: number, descricao: string, notaFiscal: NotaFiscal) => {
       return handleReemitirBoleto(id, descricao, notaFiscal);
     },

@@ -1,4 +1,3 @@
-// services/api/fiscal/generate-boleto.service.ts
 import type {
   GenerateBoletoPayload,
   GenerateBoletoRequest,
@@ -23,7 +22,7 @@ export class GenerateBoletoService implements IGenerateBoletoService {
         headers.Authorization = `Bearer ${token}`;
       }
 
-      console.log("📤 Enviando payload para gerar boleto:", JSON.stringify(payload, null, 2));
+      // console.log("📤 Enviando payload para gerar boleto:", JSON.stringify(payload, null, 2));
 
       const requestData: GenerateBoletoRequest = {
         ...payload,
@@ -39,7 +38,6 @@ export class GenerateBoletoService implements IGenerateBoletoService {
         throw new Error(response.mensagem || "Falha ao gerar boleto");
       }
 
-      console.log("✅ Boleto gerado com sucesso:", response);
       return response.data;
     } catch (error: unknown) {
       console.error("❌ Erro ao gerar boleto:", error);

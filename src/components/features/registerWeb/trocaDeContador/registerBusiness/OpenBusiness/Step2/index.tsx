@@ -169,7 +169,6 @@ export default function Step2({ nextStep, onBack }: StepTwoProps) {
         },
       };
 
-      console.log(updatedData);
       updateFormData(updatedData);
       nextStep("step3");
     } catch (error) {
@@ -179,7 +178,6 @@ export default function Step2({ nextStep, onBack }: StepTwoProps) {
   });
 
   const handleBack = () => {
-    console.log("ta entrando");
     if (onBack) {
       onBack();
     } else {

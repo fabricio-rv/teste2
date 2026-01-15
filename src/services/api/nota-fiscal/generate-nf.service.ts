@@ -1,4 +1,3 @@
-// services/api/nota-fiscal/generate-nf.service.ts
 import type { GenerateNFDTO } from "@/DTO/nota-fiscal/nova-nota";
 import type { HttpClient } from "@/interface/HttpClient";
 

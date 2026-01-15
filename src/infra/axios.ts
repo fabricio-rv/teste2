@@ -9,7 +9,6 @@ class AxiosAdapter implements HttpClient {
   private apiClient: AxiosInstance;
 
   constructor() {
-    // Timeout estendido para 5 minutos para evitar cancelamento durante o fluxo de troca de contador
     this.apiClient = axios.create({
       baseURL: API_URL,
       timeout: Number(API_TIMEOUT) || 300000,
@@ -22,7 +21,6 @@ class AxiosAdapter implements HttpClient {
           "Content-Type": "application/json",
         });
 
-        // Mescla os headers da configuração da requisição
         if (requestConfig.headers) {
           Object.entries(requestConfig.headers).forEach(([key, value]) => {
             if (value !== undefined && value !== null) {
@@ -78,14 +76,6 @@ class AxiosAdapter implements HttpClient {
         headers: config.headers || {},
       };
 
-      if (IS_DEV) {
-        console.log("🔗 Fazendo requisição:", {
-          url: `${requestConfig.baseURL}${requestConfig.url}`,
-          method: requestConfig.method,
-          headers: requestConfig.headers,
-        });
-      }
-
       const response = await this.apiClient(requestConfig);
 
       return {
@@ -131,7 +121,6 @@ class AxiosAdapter implements HttpClient {
         }
       }
 
-      // Erro inesperado
       if (IS_DEV) {
         console.error("❌ Erro inesperado:", error);
       }

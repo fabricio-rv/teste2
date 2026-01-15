@@ -43,7 +43,6 @@ export class CardPaynt implements IGetPlanosService {
     }
 
     const data = response.data;
-    console.log(data);
 
     const card = Object.values(data).find(
       (value): value is Card =>

@@ -24,9 +24,9 @@ export function ShareButtons({ notaId, boletoUrl }: ShareButtonsProps) {
   const searchCompanyService = new SearchCompanyService(httpClientInstance);
   const sendNFByWhatsAppService = new SendNFByWhatsAppService(httpClientInstance);
 
-  const fetchRequisicao = async (id: number) => {
+  const fetchRequisicao = async (notaId: number) => {
     try {
-      const notaDetails = await detailsNFService.exec(id);
+      const notaDetails = await detailsNFService.exec(notaId);
       const companyData = await searchCompanyService.exec(notaDetails.cnpjPrestador);
       return { notaDetails, data: companyData };
     } catch (error) {
