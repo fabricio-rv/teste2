@@ -19,8 +19,6 @@ export class ScreenChangePasswordFirstAccessService
   }
 
   async exec(data: ChangePasswordDTO) {
-    // console.log("🔧 ScreenChangePasswordFirstAccessService.exec chamado com:", data);
-
     try {
       const response = await this.httpClient.request({
         method: "post",
@@ -29,7 +27,6 @@ export class ScreenChangePasswordFirstAccessService
         data: data as unknown as Record<string, unknown>,
       });
 
-      console.log("📨 Resposta HTTP:", response);
       return response;
     } catch (error) {
       console.error("❌ Erro no ScreenChangePasswordFirstAccessService:", error);

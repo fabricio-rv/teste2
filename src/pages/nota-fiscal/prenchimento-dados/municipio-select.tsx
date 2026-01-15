@@ -159,11 +159,6 @@ export function MunicipioSelect({
   const handleValueChange = (newValue: string) => {
     onChange(newValue);
     setIsOpen(false);
-
-    const municipioSelecionado = municipiosFormatado.find((m) => m.value === newValue);
-    if (municipioSelecionado) {
-      console.log("Município selecionado:", municipioSelecionado);
-    }
   };
 
   const municipioSelecionadoLabel = useMemo(() => {

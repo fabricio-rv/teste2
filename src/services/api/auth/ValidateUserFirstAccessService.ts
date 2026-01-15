@@ -26,7 +26,6 @@ export class ValidateUserFirstAccessService implements IValidateUserFirstAccessS
         data: data as unknown as Record<string, unknown>,
       });
 
-      console.log("📨 Resposta HTTP:", response);
       return response;
     } catch (error) {
       console.error("❌ Erro no ValidateUserFirstAccessService:", error);

@@ -89,15 +89,6 @@ export function ClienteSelect({
 
   const handleValueChange = (newValue: string) => {
     onChange(newValue);
-
-    const clienteSelecionado = clientesOrdenados.find((c) => c.id.toString() === newValue);
-    if (clienteSelecionado) {
-      console.log("Cliente selecionado:", {
-        id: clienteSelecionado.id,
-        nome: formatNomeCliente(clienteSelecionado),
-        tipo: clienteSelecionado.tipoCliente === 1 ? "Pessoa Física" : "Pessoa Jurídica",
-      });
-    }
   };
 
   return (

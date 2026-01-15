@@ -170,10 +170,13 @@ export default function ItemNotaFiscalModal({
   };
 
   const handleReemitirBoletoConfirm = async () => {
-    if (validarDescricao()) {
+    if (!validarDescricao()) return;
+    try {
       await onReemitirBoleto(nota, descricao);
       setShowReemitirDialog(false);
       setDescricao("");
+    } catch (error) {
+      console.error("Erro ao gerar novo boleto:", error);
     }
   };
 
@@ -477,7 +480,6 @@ export default function ItemNotaFiscalModal({
               </p>
             </div>
 
-            {/* Adicione informações adicionais */}
             <div className="space-y-2">
               <Label>Informações do Novo Boleto</Label>
               <div className="p-3 bg-gray-50 rounded text-sm">

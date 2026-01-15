@@ -17,7 +17,6 @@ export class CancelarNFService implements ICancelarNFService {
   }
 
   async exec(numeroNota: number): Promise<GenerateNFResponse> {
-    console.log("numeroNota", numeroNota);
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -37,7 +36,6 @@ export class CancelarNFService implements ICancelarNFService {
       },
     });
 
-    console.log(response);
     if (!response.sucesso) {
       throw new Error("Falha ao cancelar nota fiscal");
     }

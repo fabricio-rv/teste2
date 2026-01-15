@@ -25,8 +25,8 @@ interface QueryParams {
   pagina: number;
   itensPorPagina: number;
   search?: string;
-  dataInicio?: string; 
-  dataFim?: string; 
+  dataInicio?: string;
+  dataFim?: string;
   [key: string]: string | number | undefined;
 }
 

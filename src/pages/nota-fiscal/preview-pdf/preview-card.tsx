@@ -19,7 +19,6 @@ interface PreviewCardProps {
   temChaveStripe: boolean;
   planoCompativel: boolean;
   loading: boolean;
-  onDownload: () => void;
   onOpenNewTab: () => void;
   onClosePreview: () => void;
   onConfirmEmit: () => void;
@@ -37,7 +36,6 @@ export function PreviewCard({
   temChaveStripe = false,
   planoCompativel = false,
   loading = false,
-  onDownload,
   onOpenNewTab,
   onClosePreview,
   onConfirmEmit,
@@ -56,7 +54,6 @@ export function PreviewCard({
               pdfBlob={pdfBlob}
               pdfUrl={pdfUrl}
               title={title}
-              onDownload={onDownload}
               onOpenNewTab={onOpenNewTab}
             />
 

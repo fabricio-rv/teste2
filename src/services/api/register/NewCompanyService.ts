@@ -41,7 +41,6 @@ export interface NewCompany {
   exec: (data: BusinessNewFormData) => Promise<unknown>;
 }
 
-// Função helper para logs detalhados
 const logError = (label: string, error: unknown) => {
   try {
     console.log(`${label}:`, JSON.stringify(error, null, 2));

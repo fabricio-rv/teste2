@@ -1,10 +1,11 @@
-import { addMinutes, endOfDay, startOfDay } from "date-fns";
+import { useNavigate } from "@tanstack/react-router";
+import { endOfDay, startOfDay } from "date-fns";
 import { useState } from "react";
+import { toast } from "sonner";
 import type { CreateAgendamentoDeNotaDTO, NewNF, NFDTO } from "@/DTO/nota-fiscal/nova-nota";
 import { GenerateBoletoService } from "@/services/api/nota-fiscal/generate-boleto.service";
 import { GenerateNFService } from "@/services/api/nota-fiscal/generate-nf.service";
 import { ListNFService } from "@/services/api/nota-fiscal/list-nf.service";
-//import { useNavigate } from "@tanstack/react-router";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
 interface UseEmitirNotaFiscalProps {
@@ -15,8 +16,7 @@ interface UseEmitirNotaFiscalProps {
 export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalProps = {}) {
   const [loading, setLoading] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
-  //const navigate = useNavigate();
-
+  const navigate = useNavigate();
   const generateNFService = new GenerateNFService(httpClientInstance);
   const listNFService = new ListNFService();
   const generateBoletoService = new GenerateBoletoService();
@@ -44,10 +44,8 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
     try {
       let createAgendamentoDeNotaDTO: CreateAgendamentoDeNotaDTO | undefined;
 
-      const selectedDate = dataAgendamento ? new Date(dataAgendamento) : new Date();
-      const dateWith3Minutes = addMinutes(selectedDate, 3);
-      const utcDate = new Date(dateWith3Minutes.getTime() - 3 * 60 * 60 * 1000);
-      const formattedDate = utcDate.toISOString();
+      const selectedDate = dataAgendamento ? new Date(`${dataAgendamento}T09:00:00`) : new Date();
+      const formattedDate = selectedDate.toISOString();
 
       if (hasSchedule && dataAgendamento) {
         if (formattedDate) {
@@ -80,6 +78,10 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
       let foundNota = null;
       let pollingAttempts = 0;
 
+      if (createAgendamentoDeNotaDTO?.comAgendamento) {
+        toast.success("Nota agendada com sucesso!");
+        navigate({ to: "/consulta-nf-boleto" });
+      }
       for (let i = 0; i < 10; i++) {
         pollingAttempts = i + 1;
 
@@ -122,8 +124,8 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
           onSuccess?.(response.notaId);
           return;
         } else {
-          //navigate({ to: "/dashboard/notas-fiscais" });
           onError?.("Sua nota está sendo processada. Consulte-a na lista.");
+          navigate({ to: "/consulta-nf-boleto" });
           return;
         }
       }

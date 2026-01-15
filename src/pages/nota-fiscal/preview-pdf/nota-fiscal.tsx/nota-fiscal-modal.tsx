@@ -30,7 +30,6 @@ export function NotaFiscalModal({
   const [notaIframeKey, setNotaIframeKey] = useState(0);
   const [boletoIframeKey, setBoletoIframeKey] = useState(0);
 
-  // Reset tabs quando o modal abre
   useEffect(() => {
     if (open) {
       setActiveTab("nota");
