@@ -3,7 +3,9 @@ import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  ArrowRightLeft,
   CheckCircle,
+  ChevronRight,
   CreditCard,
   CreditCardIcon as CreditCardOff,
   Loader2,
@@ -12,8 +14,17 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import LoadingOverlay from "@/components/loading/LoadingOverlay";
 import { PaymentMethodUpdateForm } from "@/components/stripe/PaymentMethodUpdateForm";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { AlterarPlanoService } from "@/services/api/plano/alterarPlanoService";
 import { type Card as CardType, GetCardService } from "@/services/api/plano/GetCardService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { GetClientSecretService } from "@/services/plano/cancellationService";
@@ -43,13 +54,17 @@ export default function PlanDetailsPage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [showPlanDialog, setShowPlanDialog] = useState(false);
+  const [isChangingPlan, setIsChangingPlan] = useState(false);
   const [planoDoUsuario, setPlanoDoUsuario] = useState<Plano | null>(null);
+  const [listaDePlanos, setListaDePlanos] = useState<Plano[]>([]);
   const [latestPaymentMethod, setLatestPaymentMethod] = useState<CardType | null>(null);
   const [clientSecret, setClientSecret] = useState("");
   const { subscriptionPlan, session } = useSessionStore();
   const planosService = new PlanosService(httpClientInstance);
   const getCardService = new GetCardService(httpClientInstance);
   const getClientSecretService = new GetClientSecretService(httpClientInstance);
+  const alterarPlanoService = new AlterarPlanoService(httpClientInstance);
 
   const loadClientSecret = async () => {
     try {
@@ -76,6 +91,7 @@ export default function PlanDetailsPage() {
   const loadPlanos = async () => {
     try {
       const response = await planosService.exec();
+      setListaDePlanos(response.data);
 
       const planoEncontrado = response.data.find(
         (plano) => plano.id.toString() === subscriptionPlan,
@@ -167,6 +183,95 @@ export default function PlanDetailsPage() {
     return `${formattedMonth}/${formattedYear}`;
   };
 
+  const handleChangePlan = async (novoPlanoId: string) => {
+    if (!session?.assinaturaId) {
+      toast.error("Assinatura não encontrada");
+      return;
+    }
+
+    setIsChangingPlan(true);
+    try {
+      const response = await alterarPlanoService.exec(session?.assinaturaId, novoPlanoId);
+      console.log("Resposta da alteração de plano:", response);
+
+      const novoPlano = listaDePlanos.find((plano) => plano.id.toString() === novoPlanoId);
+      if (novoPlano) {
+        setPlanoDoUsuario(novoPlano);
+        setShowPlanDialog(false);
+
+        toast.success("Plano alterado com sucesso!");
+
+        // Atualiza o plano na session store se necessário
+        // useSessionStore.getState().setSubscriptionPlan(novoPlanoId);
+      }
+    } catch (error) {
+      console.error("Erro ao alterar plano:", error);
+      toast.error("Erro ao alterar plano. Tente novamente.");
+    } finally {
+      setIsChangingPlan(false);
+    }
+  };
+
+  const renderPlanOptions = () => (
+    <div className="space-y-4">
+      <h3 className="font-semibold text-lg">Escolha um novo plano</h3>
+      <div className="grid gap-4">
+        {listaDePlanos
+          .filter((plano) => plano.id.toString() !== subscriptionPlan)
+          .map((plano) => (
+            <Button
+              key={plano.id}
+              variant="ghost"
+              className="w-full h-auto p-4 hover:bg-green-100 border justify-start text-left"
+              onClick={() => !isChangingPlan && handleChangePlan(plano.id.toString())}
+              disabled={isChangingPlan}
+            >
+              <div className="flex items-start justify-between w-full">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <h4 className="font-semibold text-lg">{plano.nome}</h4>
+                    {plano.prices?.[0]?.preco && (
+                      <Badge variant="default">R$ {plano.prices[0].preco},00/mês</Badge>
+                    )}
+                  </div>
+
+                  {plano.spans && plano.spans.length > 0 ? (
+                    <div className="space-y-1">
+                      {plano.spans.slice(0, 2).map((span) => (
+                        <p
+                          key={span}
+                          className="text-sm text-muted-foreground flex items-center gap-1"
+                        >
+                          • {span}
+                        </p>
+                      ))}
+                      {plano.spans.length > 2 && (
+                        <p className="text-sm text-muted-foreground italic">
+                          + {plano.spans.length - 2} outros benefícios
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {plano.descricao || "Sem descrição disponível"}
+                    </p>
+                  )}
+                </div>
+
+                <div className="ml-4">
+                  {isChangingPlan ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                  ) : (
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  )}
+                </div>
+              </div>
+            </Button>
+          ))}
+      </div>
+    </div>
+  );
+
   const renderContent = () => {
     if (isLoading) {
       return <LoadingOverlay visible={true} text="Carregando dados" />;
@@ -186,94 +291,128 @@ export default function PlanDetailsPage() {
                 <div>
                   <h1 className="text-3xl font-bold">Meu Plano</h1>
                   <p className="text-muted-foreground mt-2">Gerencie seu método de pagamento</p>
-                  {/* <p className="text-muted-foreground mt-2">
-                    Gerencie sua assinatura e método de pagamento
-                  </p> */}
                 </div>
               </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Card className="shadow-lg">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-lg bg-primary/10 p-3">
-                      <CheckCircle className="h-8 w-8 text-primary" />
+              {/* Coluna da Esquerda: Informações do Plano */}
+              <div className="space-y-6">
+                <Card className="shadow-lg">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="rounded-lg bg-primary/10 p-3">
+                        <CheckCircle className="h-8 w-8 text-primary" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-2xl">
+                          {planoDoUsuario?.nome || "Plano não identificado"}
+                        </CardTitle>
+                        <CardDescription>Detalhes do seu plano atual</CardDescription>
+                      </div>
                     </div>
+                  </CardHeader>
+
+                  <CardContent className="space-y-6">
                     <div>
-                      <CardTitle className="text-2xl">
-                        {planoDoUsuario?.nome || "Plano não identificado"}
-                      </CardTitle>
-                      <CardDescription>Detalhes do seu plano atual</CardDescription>
+                      <h3 className="font-semibold text-lg mb-3">Recursos do Plano</h3>
+                      {planoDoUsuario?.spans && planoDoUsuario.spans.length > 0 ? (
+                        <ul className="space-y-2">
+                          {planoDoUsuario.spans.map((span) => (
+                            <li key={span} className="flex items-start gap-2">
+                              <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{span}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          {planoDoUsuario?.descricao ||
+                            "Acesso completo a todos os recursos de gestão fiscal, financeira e contábil."}
+                        </p>
+                      )}
                     </div>
-                  </div>
-                </CardHeader>
 
-                <CardContent className="space-y-6">
-                  <div>
-                    <h3 className="font-semibold text-lg mb-3">Recursos do Plano</h3>
-                    {planoDoUsuario?.spans && planoDoUsuario.spans.length > 0 ? (
-                      <ul className="space-y-2">
-                        {planoDoUsuario.spans.map((span) => (
-                          <li key={span} className="flex items-start gap-2">
-                            <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-sm">{span}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        {planoDoUsuario?.descricao ||
-                          "Acesso completo a todos os recursos de gestão fiscal, financeira e contábil."}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="pt-4 border-t space-y-4">
-                    {planoDoUsuario?.prices?.[0]?.preco && (
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Valor mensal</p>
-                          <p className="text-2xl font-bold">
-                            R$ {planoDoUsuario.prices[0].preco},00
-                            <span className="text-sm font-normal text-muted-foreground">/mês</span>
-                          </p>
+                    <div className="pt-4 border-t space-y-4">
+                      {planoDoUsuario?.prices?.[0]?.preco && (
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Valor mensal</p>
+                            <p className="text-2xl font-bold">
+                              R$ {planoDoUsuario.prices[0].preco},00
+                              <span className="text-sm font-normal text-muted-foreground">
+                                /mês
+                              </span>
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
-              <Card className="shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-xl">Método de Pagamento</CardTitle>
-                  <CardDescription>Gerencie sua forma de pagamento</CardDescription>
-                </CardHeader>
+              {/* Coluna da Direita: Método de Pagamento E Alterar Plano */}
+              <div className="space-y-6">
+                <Card className="shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="text-xl">Método de Pagamento</CardTitle>
+                    <CardDescription>Gerencie sua forma de pagamento</CardDescription>
+                  </CardHeader>
 
-                <CardContent className="space-y-6">
-                  {latestPaymentMethod ? (
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3 p-4 border rounded-lg">
-                        <div className="rounded-lg bg-muted p-3">
-                          <CreditCard className="h-6 w-6" />
+                  <CardContent className="space-y-6">
+                    {latestPaymentMethod ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3 p-4 border rounded-lg">
+                          <div className="rounded-lg bg-muted p-3">
+                            <CreditCard className="h-6 w-6" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium">
+                              {formatCardBrand(latestPaymentMethod.brand)} ••••{" "}
+                              {latestPaymentMethod.last4}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Expira em:{" "}
+                              {formatExpiryDate(
+                                latestPaymentMethod.expMonth,
+                                latestPaymentMethod.expYear,
+                              )}
+                            </p>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <p className="font-medium">
-                            {formatCardBrand(latestPaymentMethod.brand)} ••••{" "}
-                            {latestPaymentMethod.last4}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            Expira em:{" "}
-                            {formatExpiryDate(
-                              latestPaymentMethod.expMonth,
-                              latestPaymentMethod.expYear,
+
+                        <div className="space-y-3">
+                          <Button
+                            onClick={handleChangePaymentMethod}
+                            disabled={!clientSecret}
+                            className="w-full"
+                          >
+                            {!clientSecret ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Configurando...
+                              </>
+                            ) : (
+                              "Trocar Cartão"
                             )}
-                          </p>
+                          </Button>
                         </div>
                       </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3 p-4 border rounded-lg">
+                          <div className="rounded-lg bg-muted p-3">
+                            <CreditCardOff className="h-6 w-6" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium">Nenhum cartão cadastrado</p>
+                            <p className="text-sm text-muted-foreground">
+                              Adicione um cartão para pagamentos recorrentes
+                            </p>
+                          </div>
+                        </div>
 
-                      <div className="space-y-3">
                         <Button
                           onClick={handleChangePaymentMethod}
                           disabled={!clientSecret}
@@ -285,75 +424,57 @@ export default function PlanDetailsPage() {
                               Configurando...
                             </>
                           ) : (
-                            "Trocar Cartão"
+                            "Adicionar Cartão"
                           )}
                         </Button>
-
-                        {/* <Button
-                          variant="outline"
-                          onClick={handleChangePaymentMethod}
-                          disabled={!clientSecret}
-                          className="w-full"
-                        >
-                          Adicionar Outro Cartão
-                        </Button> */}
                       </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3 p-4 border rounded-lg">
-                        <div className="rounded-lg bg-muted p-3">
-                          <CreditCardOff className="h-6 w-6" />
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Seção "Alterar Plano" - AGORA ABAIXO DO MÉTODO DE PAGAMENTO */}
+                <Card className="shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="text-xl flex items-center gap-2">
+                      <ArrowRightLeft className="h-5 w-5" />
+                      Alterar Plano
+                    </CardTitle>
+                    <CardDescription>Escolha entre nossos planos disponíveis</CardDescription>
+                  </CardHeader>
+
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-lg bg-muted p-2">
+                          <CheckCircle className="h-5 w-5 text-primary" />
                         </div>
-                        <div className="flex-1">
-                          <p className="font-medium">Nenhum cartão cadastrado</p>
+                        <div>
+                          <p className="font-medium">Plano atual: {planoDoUsuario?.nome}</p>
                           <p className="text-sm text-muted-foreground">
-                            Adicione um cartão para pagamentos recorrentes
+                            {
+                              listaDePlanos.filter((p) => p.id.toString() !== subscriptionPlan)
+                                .length
+                            }
+                            {listaDePlanos.filter((p) => p.id.toString() !== subscriptionPlan)
+                              .length === 1
+                              ? " opção"
+                              : " opções"}{" "}
+                            disponível
+                            {listaDePlanos.filter((p) => p.id.toString() !== subscriptionPlan)
+                              .length === 1
+                              ? ""
+                              : "s"}
                           </p>
                         </div>
                       </div>
 
-                      <Button
-                        onClick={handleChangePaymentMethod}
-                        disabled={!clientSecret}
-                        className="w-full"
-                      >
-                        {!clientSecret ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Configurando...
-                          </>
-                        ) : (
-                          "Adicionar Cartão"
-                        )}
+                      <Button onClick={() => setShowPlanDialog(true)} variant="default">
+                        Ver Planos
                       </Button>
                     </div>
-                  )}
-
-                  {/* Ações Adicionais */}
-                  {/* <div className="pt-4 border-t">
-                    <h4 className="font-semibold mb-3">Ações</h4>
-                    <div className="space-y-2">
-                      <Button variant="outline" className="w-full justify-start" asChild>
-                        <a href="/dashboard/invoices" className="cursor-pointer">
-                          Ver Histórico de Faturas
-                        </a>
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start" asChild>
-                        <a href="/dashboard/change-plan" className="cursor-pointer">
-                          Alterar Plano
-                        </a>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-                      >
-                        Cancelar Assinatura
-                      </Button>
-                    </div>
-                  </div> */}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>
@@ -370,6 +491,28 @@ export default function PlanDetailsPage() {
             />
           </StripeElementsWrapper>
         )}
+
+        {/* Modal para escolher novo plano */}
+        <Dialog open={showPlanDialog} onOpenChange={setShowPlanDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Alterar Plano</DialogTitle>
+              <DialogDescription>Selecione um novo plano para sua assinatura.</DialogDescription>
+            </DialogHeader>
+
+            {renderPlanOptions()}
+
+            <div className="flex justify-end pt-4 border-t">
+              <Button
+                variant="outline"
+                onClick={() => setShowPlanDialog(false)}
+                disabled={isChangingPlan}
+              >
+                Cancelar
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </>
     );
   };
