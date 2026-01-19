@@ -17,7 +17,6 @@ export class AlterarPlanoService implements IAlterarPlanoService {
   }
 
   async exec(assinaturaId: number, planoId: string): Promise<AlterarPlanoResponse> {
-    console.log("assinaturaId", assinaturaId, "planoId", planoId);
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };

@@ -1,4 +1,4 @@
-import { FileDigit, Receipt } from "lucide-react";
+import { FileDigit, Landmark, Receipt } from "lucide-react";
 import { ActionButton } from "./ActionButton";
 
 interface DashboardActionProps {
@@ -21,7 +21,13 @@ export function DashboardActions({ onNavigate }: DashboardActionProps) {
       description: "Consulte notas fiscais e boletos",
       path: "/consulta-nf-boleto",
     },
-    // Adicione mais ações aqui facilmente
+    {
+      id: "impostos",
+      icon: Landmark,
+      title: "Impostos",
+      description: "Consulte os seus impostos",
+      path: "/impostos",
+    },
   ];
 
   return (

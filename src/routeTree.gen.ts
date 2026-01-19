@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
@@ -31,6 +32,11 @@ import { Route as AppRegisterWebIndexRouteImport } from './routes/app/register-w
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpostosIndexRoute = ImpostosIndexRouteImport.update({
+  id: '/impostos/',
+  path: '/impostos/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/impostos': typeof ImpostosIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/impostos': typeof ImpostosIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/impostos/': typeof ImpostosIndexRoute
   '/app/register-web/': typeof AppRegisterWebIndexRoute
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso/': typeof AuthPrimeiroAcessoIndexRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
+    | '/impostos'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
+    | '/impostos'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/company/'
     | '/consulta-nf-boleto/'
     | '/dashboard/'
+    | '/impostos/'
     | '/app/register-web/'
     | '/auth/login/'
     | '/auth/primeiro-acesso/'
@@ -252,6 +264,7 @@ export interface RootRouteChildren {
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  ImpostosIndexRoute: typeof ImpostosIndexRoute
   AppRegisterWebIndexRoute: typeof AppRegisterWebIndexRoute
   AuthLoginIndexRoute: typeof AuthLoginIndexRoute
   AuthPrimeiroAcessoIndexRoute: typeof AuthPrimeiroAcessoIndexRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impostos/': {
+      id: '/impostos/'
+      path: '/impostos'
+      fullPath: '/impostos'
+      preLoaderRoute: typeof ImpostosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -404,6 +424,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  ImpostosIndexRoute: ImpostosIndexRoute,
   AppRegisterWebIndexRoute: AppRegisterWebIndexRoute,
   AuthLoginIndexRoute: AuthLoginIndexRoute,
   AuthPrimeiroAcessoIndexRoute: AuthPrimeiroAcessoIndexRoute,
