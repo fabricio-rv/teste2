@@ -1,0 +1,253 @@
+import { useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Calendar, FileText, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import LoadingSpinner from "@/components/impostos/LoadingSpinner";
+import MonthModal from "@/components/impostos/MonthModal";
+import YearModal from "@/components/impostos/YearModal";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { httpClientInstance } from "@/services/httpClientInstance";
+import { RelatorioImpostoSimplesService } from "@/services/impostos";
+
+export default function ImpostosPage() {
+  const navigate = useNavigate();
+
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [uri, setUri] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [showMonthModal, setShowMonthModal] = useState(false);
+  const [showYearModal, setShowYearModal] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const relatorioImpostoSimplesService = new RelatorioImpostoSimplesService(httpClientInstance);
+
+  const handleImposto = async () => {
+    try {
+      setLoading(true);
+      setPdfError(null);
+
+      const response = await relatorioImpostoSimplesService.exec({
+        mes: selectedMonth,
+        ano: selectedYear,
+      });
+
+      setUri(response);
+
+      toast.success("Documento gerado com sucesso", {
+        description: `Período: ${getMonthName(selectedMonth)}/${selectedYear}`,
+      });
+    } catch (error: unknown) {
+      console.error("Erro:", error);
+
+      let errorMessage = "Erro ao carregar o relatório";
+
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === "string") {
+        errorMessage = error;
+      } else if (error && typeof error === "object" && "message" in error) {
+        errorMessage = String((error as { message: unknown }).message);
+      }
+
+      setPdfError(errorMessage);
+
+      toast.error("Erro ao gerar documento", {
+        description: errorMessage,
+        duration: 5000,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clearPdf = () => {
+    setUri(null);
+    setPdfError(null);
+    toast.info("Visualização fechada");
+  };
+
+  const getMonthName = (monthValue: number) => {
+    const months = [
+      "Janeiro",
+      "Fevereiro",
+      "Março",
+      "Abril",
+      "Maio",
+      "Junho",
+      "Julho",
+      "Agosto",
+      "Setembro",
+      "Outubro",
+      "Novembro",
+      "Dezembro",
+    ];
+    return months[monthValue - 1] || "Selecione";
+  };
+
+  const periodoFormatado = `${getMonthName(selectedMonth)} de ${selectedYear}`;
+
+  useEffect(() => {
+    if (pdfError) {
+      toast.error("Erro ao carregar PDF", {
+        description: pdfError,
+        duration: 4000,
+      });
+    }
+  }, [pdfError]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background text-foreground">
+      <div className="container mx-auto px-4 py-10 space-y-8">
+        <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <Button
+              variant="ghost"
+              onClick={() => navigate({ to: "/dashboard" })}
+              className="gap-2 mb-4"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Voltar para o dashboard
+            </Button>
+            <h1 className="text-3xl font-bold leading-tight">Rotina de Impostos</h1>
+            <p className="text-muted-foreground">Gere e visualize documentos fiscais por período</p>
+          </div>
+        </header>
+
+        <Card className="md:col-span-2 shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-primary" />
+              Gerar Documento Fiscal
+            </CardTitle>
+            <CardDescription>
+              Selecione o período para gerar o documento de impostos
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Selecione o período:</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Mês */}
+                <div className="space-y-2">
+                  <label htmlFor="month-select" className="text-sm font-medium">
+                    Mês
+                  </label>
+                  <Button
+                    id="month-select"
+                    variant="outline"
+                    className="w-full justify-between h-12"
+                    onClick={() => setShowMonthModal(true)}
+                    disabled={loading}
+                  >
+                    <span className={loading ? "text-muted-foreground" : ""}>
+                      {getMonthName(selectedMonth)}
+                    </span>
+                    <Calendar className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {/* Ano */}
+                <div className="space-y-2">
+                  <label htmlFor="year-select" className="text-sm font-medium">
+                    Ano
+                  </label>
+                  <Button
+                    id="year-select"
+                    variant="outline"
+                    className="w-full justify-between h-12"
+                    onClick={() => setShowYearModal(true)}
+                    disabled={loading}
+                  >
+                    <span className={loading ? "text-muted-foreground" : ""}>{selectedYear}</span>
+                    <Calendar className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <Button onClick={handleImposto} disabled={loading} className="w-full h-12 text-lg">
+                {loading ? <LoadingSpinner /> : <>Gerar Documento</>}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {uri && (
+          <Card className="shadow-sm">
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <CardTitle>Visualização do Documento</CardTitle>
+                  <CardDescription>
+                    Visualização do PDF gerado para {periodoFormatado}
+                  </CardDescription>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={clearPdf} className="gap-2">
+                    <X className="h-4 w-4" />
+                    Fechar
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {pdfError && (
+                <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+                  <div className="flex items-start gap-2">
+                    <div className="mt-0.5 h-4 w-4 rounded-full bg-destructive flex-shrink-0" />
+                    <div>
+                      <p className="font-semibold text-destructive">Erro ao carregar PDF</p>
+                      <p className="text-sm text-destructive/90">{pdfError}</p>
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="h-auto p-0 text-destructive"
+                        onClick={() => setPdfError(null)}
+                      >
+                        Fechar
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="border rounded-lg overflow-hidden h-[600px]">
+                <iframe
+                  src={uri}
+                  title={`PDF Impostos ${periodoFormatado}`}
+                  className="w-full h-full"
+                  onError={() =>
+                    setPdfError("Não foi possível carregar o PDF. Tente fazer o download.")
+                  }
+                />
+              </div>
+
+              <p className="text-sm text-muted-foreground text-center">
+                Se o PDF não estiver visível, tente gerar o arquivo novamente, se o erro persistir
+                entre em contato com o suporte.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        <MonthModal
+          isOpen={showMonthModal}
+          onClose={() => setShowMonthModal(false)}
+          selectedMonth={selectedMonth}
+          onSelectMonth={setSelectedMonth}
+        />
+
+        <YearModal
+          isOpen={showYearModal}
+          onClose={() => setShowYearModal(false)}
+          selectedYear={selectedYear}
+          onSelectYear={setSelectedYear}
+        />
+      </div>
+    </div>
+  );
+}

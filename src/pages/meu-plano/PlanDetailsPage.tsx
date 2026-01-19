@@ -284,7 +284,7 @@ export default function PlanDetailsPage() {
             <div className="mb-8">
               <Button variant="ghost" className="mb-4 gap-2" onClick={handleBack}>
                 <ArrowLeft className="h-4 w-4" />
-                Voltar ao Dashboard
+                Voltar para o dashboard
               </Button>
 
               <div className="flex flex-col md:flex-row md:items-center md:justify-between">
