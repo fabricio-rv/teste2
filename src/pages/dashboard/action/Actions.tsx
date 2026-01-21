@@ -1,4 +1,4 @@
-import { FileDigit, Landmark, Receipt } from "lucide-react";
+import { FileDigit, Landmark, Receipt, Users } from "lucide-react";
 import { ActionButton } from "./ActionButton";
 
 interface DashboardActionProps {
@@ -27,6 +27,13 @@ export function DashboardActions({ onNavigate }: DashboardActionProps) {
       title: "Impostos",
       description: "Consulte os seus impostos",
       path: "/impostos",
+    },
+    {
+      id: "clientes",
+      icon: Users,
+      title: "Clientes",
+      description: "Vizualise ou cadastre clientes",
+      path: "/clientes/todosClientes",
     },
   ];
 
