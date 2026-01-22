@@ -1,17 +1,24 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
+  Building,
   CheckCircle2,
   ChevronRight,
+  FileText,
   LogOut,
   Mail,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  type CompanySocioDTO,
+  GetUserCompanyService,
+} from "@/services/api/nota-fiscal/get-user-company.service";
+import { SociosProLaboreService } from "@/services/api/pro-labore/SociosProLaboreService";
 import { useSessionStore } from "@/store/session";
 import { RegisterState } from "@/utils/enums";
 import { DashboardActions } from "./action/Actions";
@@ -22,10 +29,22 @@ const PLAN_LABEL: Record<string, string> = {
   "3": "Plano Global",
 };
 
+type SocioReal = {
+  nome: string;
+  id: number;
+  [key: string]: unknown;
+};
+
 export default function Dashboard() {
   const session = useSessionStore((state) => state.session);
   const clearSession = useSessionStore((state) => state.clearSession);
   const navigate = useNavigate();
+  const getUserCompanyService = new GetUserCompanyService();
+  const sociosProLaboreService = new SociosProLaboreService();
+  const [companyData, setCompanyData] = useState<CompanySocioDTO | null>(null);
+  const [loadingCompany, setLoadingCompany] = useState(false);
+  const [companyError, setCompanyError] = useState<string | null>(null);
+  const [socios, setSocios] = useState<SocioReal[]>([]);
 
   const statusBadge = useMemo(() => {
     if (session?.estadoRegistro === RegisterState.Completado) {
@@ -38,6 +57,45 @@ export default function Dashboard() {
 
   const handleNavigate = (path: string) => {
     navigate({ to: path });
+  };
+
+  useEffect(() => {
+    const fetchCompanyData = async () => {
+      if (!session?.id) return;
+
+      try {
+        setLoadingCompany(true);
+        setCompanyError(null);
+        const data = await getUserCompanyService.exec();
+        setCompanyData(data);
+        const sociosResult = await sociosProLaboreService.exec();
+        setSocios(sociosResult as unknown as SocioReal[]);
+      } catch (error) {
+        console.error("Erro ao buscar dados da empresa:", error);
+        setCompanyError("Erro ao carregar dados da empresa");
+      } finally {
+        setLoadingCompany(false);
+      }
+    };
+
+    fetchCompanyData();
+  }, [session?.id, getUserCompanyService.exec, sociosProLaboreService.exec]);
+
+  const formatDocument = (doc: string | undefined) => {
+    if (!doc) return "-";
+    if (doc.length === 11) {
+      return doc.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+    } else if (doc.length === 14) {
+      return doc.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+    }
+    return doc;
+  };
+
+  const handleLogout = () => {
+    clearSession();
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
+    navigate({ to: "/auth/login" });
   };
 
   return (
@@ -109,36 +167,79 @@ export default function Dashboard() {
 
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Dados do usuário</CardTitle>
-            <CardDescription>Informações retornadas no login</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm text-muted-foreground">
-            <div className="grid gap-3 md:grid-cols-2">
-              <Field label="Nome" value={session?.nome} />
-              <Field
-                label="E-mail"
-                value={session?.email}
-                icon={<Mail className="h-4 w-4 text-primary" />}
-              />
-              <Field label="ID usuário" value={session?.id} />
-              <Field label="Customer ID" value={session?.customerId} />
-              <Field label="Estado registro" value={session?.estadoRegistro} />
-              <Field label="User state" value={session?.userState} />
-              <Field label="Assinatura ID" value={session?.assinaturaId} />
-              <Field label="Plano (código)" value={session?.subscriptionPlan} />
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Dados da empresa</CardTitle>
+                <CardDescription>Informações da empresa vinculada à sua conta</CardDescription>
+              </div>
+              {loadingCompany && (
+                <Badge variant="outline" className="animate-pulse">
+                  Carregando...
+                </Badge>
+              )}
             </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {companyError ? (
+              <div className="text-center py-6 text-destructive">
+                <p>{companyError}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => window.location.reload()}
+                >
+                  Tentar novamente
+                </Button>
+              </div>
+            ) : loadingCompany ? (
+              <div className="text-center py-6">
+                <p className="text-muted-foreground">Carregando dados da empresa...</p>
+              </div>
+            ) : companyData ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <Field
+                  label="Razão Social"
+                  value={companyData.razaoSocial}
+                  icon={<Building className="h-4 w-4 text-primary" />}
+                />
+                <Field
+                  label="CNPJ"
+                  value={formatDocument(companyData.cnpj)}
+                  icon={<FileText className="h-4 w-4 text-primary" />}
+                />
+                <Field
+                  label="Email"
+                  value={companyData.email}
+                  icon={<Mail className="h-4 w-4 text-primary" />}
+                />
+                {socios?.map((nome) => (
+                  <Field
+                    key={nome.id}
+                    label="Sócio"
+                    value={nome.nome}
+                    icon={<Mail className="h-4 w-4 text-primary" />}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-muted-foreground">
+                <p>Nenhuma empresa cadastrada encontrada.</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => handleNavigate("/empresa/cadastro")}
+                >
+                  Cadastrar empresa
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
     </div>
   );
-
-  function handleLogout() {
-    clearSession();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    navigate({ to: "/auth/login" });
-  }
 }
 
 type InfoCardProps = {

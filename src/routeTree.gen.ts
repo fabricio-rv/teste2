@@ -15,6 +15,9 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
 import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
+import { Route as ClientesTodosClientesRouteImport } from './routes/clientes/todosClientes'
+import { Route as ClientesClientePJRouteImport } from './routes/clientes/clientePJ'
+import { Route as ClientesClientePFRouteImport } from './routes/clientes/clientePF'
 import { Route as AppLayoutRouteImport } from './routes/app/_layout'
 import { Route as StatusPagamentoPendenteIndexRouteImport } from './routes/status/pagamento-pendente/index'
 import { Route as StatusDocumentacaoIndexRouteImport } from './routes/status/documentacao/index'
@@ -57,6 +60,21 @@ const CompanyIndexRoute = CompanyIndexRouteImport.update({
 const NotaFiscalEmitirRoute = NotaFiscalEmitirRouteImport.update({
   id: '/nota-fiscal/emitir',
   path: '/nota-fiscal/emitir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesTodosClientesRoute = ClientesTodosClientesRouteImport.update({
+  id: '/clientes/todosClientes',
+  path: '/clientes/todosClientes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesClientePJRoute = ClientesClientePJRouteImport.update({
+  id: '/clientes/clientePJ',
+  path: '/clientes/clientePJ',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesClientePFRoute = ClientesClientePFRouteImport.update({
+  id: '/clientes/clientePF',
+  path: '/clientes/clientePF',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLayoutRoute = AppLayoutRouteImport.update({
@@ -130,6 +148,9 @@ const AppRegisterWebIndexRoute = AppRegisterWebIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/clientes/clientePF': typeof ClientesClientePFRoute
+  '/clientes/clientePJ': typeof ClientesClientePJRoute
+  '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
@@ -151,6 +172,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/clientes/clientePF': typeof ClientesClientePFRoute
+  '/clientes/clientePJ': typeof ClientesClientePJRoute
+  '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
@@ -173,6 +197,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app/_layout': typeof AppLayoutRoute
+  '/clientes/clientePF': typeof ClientesClientePFRoute
+  '/clientes/clientePJ': typeof ClientesClientePJRoute
+  '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
@@ -196,6 +223,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/clientes/clientePF'
+    | '/clientes/clientePJ'
+    | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
     | '/company'
     | '/consulta-nf-boleto'
@@ -217,6 +247,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/clientes/clientePF'
+    | '/clientes/clientePJ'
+    | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
     | '/company'
     | '/consulta-nf-boleto'
@@ -238,6 +271,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app/_layout'
+    | '/clientes/clientePF'
+    | '/clientes/clientePJ'
+    | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
     | '/company/'
     | '/consulta-nf-boleto/'
@@ -260,6 +296,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppLayoutRoute: typeof AppLayoutRoute
+  ClientesClientePFRoute: typeof ClientesClientePFRoute
+  ClientesClientePJRoute: typeof ClientesClientePJRoute
+  ClientesTodosClientesRoute: typeof ClientesTodosClientesRoute
   NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
@@ -321,6 +360,27 @@ declare module '@tanstack/react-router' {
       path: '/nota-fiscal/emitir'
       fullPath: '/nota-fiscal/emitir'
       preLoaderRoute: typeof NotaFiscalEmitirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes/todosClientes': {
+      id: '/clientes/todosClientes'
+      path: '/clientes/todosClientes'
+      fullPath: '/clientes/todosClientes'
+      preLoaderRoute: typeof ClientesTodosClientesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes/clientePJ': {
+      id: '/clientes/clientePJ'
+      path: '/clientes/clientePJ'
+      fullPath: '/clientes/clientePJ'
+      preLoaderRoute: typeof ClientesClientePJRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes/clientePF': {
+      id: '/clientes/clientePF'
+      path: '/clientes/clientePF'
+      fullPath: '/clientes/clientePF'
+      preLoaderRoute: typeof ClientesClientePFRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/_layout': {
@@ -420,6 +480,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppLayoutRoute: AppLayoutRoute,
+  ClientesClientePFRoute: ClientesClientePFRoute,
+  ClientesClientePJRoute: ClientesClientePJRoute,
+  ClientesTodosClientesRoute: ClientesTodosClientesRoute,
   NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,

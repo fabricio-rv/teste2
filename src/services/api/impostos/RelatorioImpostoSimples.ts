@@ -31,7 +31,7 @@ export class RelatorioImpostoSimplesService {
         Ano: params.ano.toString(),
       },
     });
-    
+
     if (!response.sucesso) {
       throw new Error("Falha ao gerar relatório de impostos");
     }

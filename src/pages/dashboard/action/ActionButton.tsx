@@ -22,7 +22,7 @@ export function ActionButton({
       variant={variant}
       size={size}
       className={cn(
-        "gap-3 px-6 py-6 h-auto justify-start",
+        "gap-3 px-6 py-6 h-auto justify-start cursor-pointer",
         variant === "outline" && "bg-white hover:bg-gray-50",
         className,
       )}
