@@ -1,6 +1,6 @@
 export interface PixPaymentRequest {
   planId: string;
-  amount: number; 
+  amount: number;
   correlationID?: string;
   customer?: {
     name: string;

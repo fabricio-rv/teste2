@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 interface PixPaymentButtonProps {
   onClick: () => Promise<void>;
-  isLoading?: boolean;
-  disabled?: boolean;
+  // isLoading?: boolean;
+  // disabled?: boolean;
   amount: number;
   className?: string;
   size?: "default" | "sm" | "lg" | "xl";
@@ -14,8 +14,8 @@ interface PixPaymentButtonProps {
 
 export function PixPaymentButton({
   onClick,
-  isLoading = false,
-  disabled = false,
+  // isLoading = false,
+  // disabled = false,
   amount,
   className,
   size = "lg",
