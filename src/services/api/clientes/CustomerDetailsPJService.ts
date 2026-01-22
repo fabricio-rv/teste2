@@ -1,4 +1,3 @@
-// services/api/clientes/CustomerDetailsPJService.ts
 import type { HttpClient } from "@/interface/HttpClient";
 
 export interface ClientePJDetails {
@@ -32,6 +31,16 @@ export interface ClientePJDetails {
   usuarioId: number;
 }
 
+export interface ApiResponse<T = unknown> {
+  sucesso: boolean;
+  status: number;
+  data: T;
+}
+
+export interface ClientePJApiResponse {
+  data: ClientePJDetails;
+}
+
 export interface ICustomerDetailsPJService {
   exec: (id: number) => Promise<ClientePJDetails>;
 }
@@ -52,7 +61,7 @@ export class CustomerDetailsPJService implements ICustomerDetailsPJService {
     }
 
     try {
-      const response = await this.httpClient.request<any>({
+      const response = await this.httpClient.request<ApiResponse<ClientePJDetails>>({
         url: `/clientes/buscar/${id}`,
         method: "get",
         headers: headers,

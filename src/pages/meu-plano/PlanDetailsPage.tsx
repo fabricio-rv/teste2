@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import LoadingOverlay from "@/components/loading/LoadingOverlay";
+import { PixPlanButton } from "@/components/meu-plano/PixPlanButton";
 import { PaymentMethodUpdateForm } from "@/components/stripe/PaymentMethodUpdateForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -335,16 +336,31 @@ export default function PlanDetailsPage() {
 
                     <div className="pt-4 border-t space-y-4">
                       {planoDoUsuario?.prices?.[0]?.preco && (
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm text-muted-foreground">Valor mensal</p>
-                            <p className="text-2xl font-bold">
-                              R$ {planoDoUsuario.prices[0].preco},00
-                              <span className="text-sm font-normal text-muted-foreground">
-                                /mês
-                              </span>
-                            </p>
+                        <div className="pt-4 border-t space-y-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-muted-foreground">Valor mensal</p>
+                              <p className="text-2xl font-bold">
+                                R$ {planoDoUsuario.prices[0].preco},00
+                                <span className="text-sm font-normal text-muted-foreground">
+                                  /mês
+                                </span>
+                              </p>
+                            </div>
                           </div>
+
+                          {/* Botão PIX */}
+                          <PixPlanButton
+                            planId={planoDoUsuario.id.toString()}
+                            planName={planoDoUsuario.nome}
+                            amount={planoDoUsuario.prices[0].preco}
+                            onSuccess={() => {
+                              // Recarregar dados após sucesso
+                              loadSubscriptionData();
+                              toast.success("Plano alterado com sucesso!");
+                            }}
+                            className="w-full"
+                          />
                         </div>
                       )}
                     </div>
