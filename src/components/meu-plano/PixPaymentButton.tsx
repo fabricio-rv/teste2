@@ -30,7 +30,6 @@ export function PixPaymentButton({
   return (
     <Button
       onClick={onClick}
-      disabled={disabled || isLoading}
       className={cn(
         "relative overflow-hidden transition-all duration-300 group",
         "bg-gradient-to-r from-green-600 via-emerald-600 to-green-700",
