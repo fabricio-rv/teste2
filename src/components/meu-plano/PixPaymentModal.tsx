@@ -159,7 +159,7 @@ export function PixPaymentModal({
               </label>
               <div className="relative">
                 <Textarea
-                  id="pix-code-textarea" 
+                  id="pix-code-textarea"
                   value={pixState.brCode}
                   readOnly
                   className="pr-10 font-mono text-sm resize-none"

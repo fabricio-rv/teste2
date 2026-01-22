@@ -68,7 +68,7 @@ export function PixPlanButton({
     <>
       <PixPaymentButton
         onClick={handlePagarComPix}
-        isLoading={pixState.isLoading}
+        // isLoading={pixState.isLoading}
         amount={amount}
         className={className}
         size="xl"

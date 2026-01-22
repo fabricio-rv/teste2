@@ -2,7 +2,7 @@ import type { HttpClient } from "@/interface/HttpClient";
 
 export interface PixRequest {
   valor: number;
-  planId?: string; 
+  planId?: string;
   tipoPagamento?: "plano" | "conveniencia" | "outro";
   clienteId?: string;
   clienteNome?: string;
