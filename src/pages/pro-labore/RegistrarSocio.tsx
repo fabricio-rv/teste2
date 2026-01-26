@@ -10,7 +10,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import  { useEffect, useMemo, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { prolaboreFormSchema } from "@/components/pro-labore/registrar-socio/prolabore-schema";
@@ -354,19 +354,19 @@ export default function RegistrarSociosPage() {
     setValue("socios", updatedSocios, { shouldValidate: true });
   };
 
-  const formatarDataComHora = (data: Date): string => {
-    if (!data) return "";
+  // const formatarDataComHora = (data: Date): string => {
+  //   if (!data) return "";
 
-    const ano = data.getFullYear();
-    const mes = String(data.getMonth() + 1).padStart(2, "0");
-    const dia = String(data.getDate()).padStart(2, "0");
-    const horas = String(data.getHours()).padStart(2, "0");
-    const minutos = String(data.getMinutes()).padStart(2, "0");
-    const segundos = String(data.getSeconds()).padStart(2, "0");
-    const milissegundos = String(data.getMilliseconds()).padStart(3, "0");
+  //   const ano = data.getFullYear();
+  //   const mes = String(data.getMonth() + 1).padStart(2, "0");
+  //   const dia = String(data.getDate()).padStart(2, "0");
+  //   const horas = String(data.getHours()).padStart(2, "0");
+  //   const minutos = String(data.getMinutes()).padStart(2, "0");
+  //   const segundos = String(data.getSeconds()).padStart(2, "0");
+  //   const milissegundos = String(data.getMilliseconds()).padStart(3, "0");
 
-    return `${ano}-${mes}-${dia} ${horas}:${minutos}:${segundos}.${milissegundos}`;
-  };
+  //   return `${ano}-${mes}-${dia} ${horas}:${minutos}:${segundos}.${milissegundos}`;
+  // };
 
   const onSubmit = handleSubmit(async (data) => {
     console.log("passando no submit");
@@ -2107,10 +2107,10 @@ export default function RegistrarSociosPage() {
                     // Mostrar erros detalhados
                     if (errors.socios && errors.socios[0]) {
                       console.log("Erros do sócio 1:");
-                      const socioErrors = errors.socios[0];
-                      Object.keys(socioErrors).forEach((key) => {
-                        console.log(`  ${key}:`, socioErrors[key]);
-                      });
+                     // const socioErrors = errors.socios[0];
+                      // Object.keys(socioErrors).forEach((key) => {
+                      //   console.log(`  ${key}:`, socioErrors[key]);
+                      // });
                     }
 
                     console.log("✅ Formulário válido?", isValid);
