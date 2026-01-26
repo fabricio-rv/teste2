@@ -25,6 +25,7 @@ export interface PixPaymentState {
   qrCodeImage?: string;
   brCode?: string;
   status?: string;
+  transactionId: string;
   valorTotal: number;
   isLoading: boolean;
   error?: string;

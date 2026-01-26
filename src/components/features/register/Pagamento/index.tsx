@@ -2,23 +2,30 @@ import { CardElement, Elements, useElements, useStripe } from "@stripe/react-str
 import type { StripeCardElement, StripeCardElementOptions } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useNavigate } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
+import { Copy, Lock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { IPagesRegister } from "@/pages/register/Register";
-import { httpClientInstance } from "../../../services/httpClientInstance";
-import { CheckoutCardService } from "../../../services/register/CheckoutCard";
-import persistenceService from "../../../services/register/persistenceService";
-import { RegisterService } from "../../../services/register/RegisterService";
-import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
-import { SendEmailUserService } from "../../../services/register/SendEmailUserService";
-import useRegisterStore from "../../../store/registes";
-import AlertBox from "../../../utils/alertBox/index";
-import Checkbox from "../../../utils/checkbox/index";
-import { generateSecurePassword } from "../../../utils/generatePassoword/index";
-import { formatNumeroCelular } from "../../../utils/validarNumeroCelular";
+import { ChecarPagamentoPixService } from "@/services/api/register/checarPagamentoPixService";
+import {
+  PixRegisterService,
+  type PixRequest,
+  type PixResponse,
+} from "@/services/api/register/pixService";
+import { httpClientInstance } from "@/services/httpClientInstance";
+import { CheckoutCardService } from "@/services/register/CheckoutCard";
+import persistenceService from "@/services/register/persistenceService";
+import { RegisterService } from "@/services/register/RegisterService";
+import { RastreioUsuarioService } from "@/services/register/rastreioUsuarioService";
+import { SendEmailUserService } from "@/services/register/SendEmailUserService";
+import useRegisterStore from "@/store/registes";
+import AlertBox from "@/utils/alertBox";
+import Checkbox from "@/utils/checkbox";
+import { generateSecurePassword } from "@/utils/generatePassoword";
+import { formatNumeroCelular } from "@/utils/validarNumeroCelular";
 import { ConfirmacaoPagamento, ProcessandoPagamento } from "../confirmacaoPagamento";
 import * as S from "./styles";
 
@@ -33,7 +40,7 @@ type PagamentoProps = {
   onRegistrationComplete?: () => void;
 };
 
-type PaymentStatus = "idle" | "processing" | "success" | "error";
+type PaymentStatus = "idle" | "processing" | "waiting_payment" | "success" | "error";
 
 interface StripePaymentIntentResponse {
   sucesso: boolean;
@@ -63,11 +70,16 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   const registerService = new RegisterService(httpClientInstance);
   const sendEmailUserService = new SendEmailUserService(httpClientInstance);
   const checkoutCardService = new CheckoutCardService(httpClientInstance);
+  const pixService = new PixRegisterService(httpClientInstance);
   const [isLoading, setIsLoading] = useState(false);
+  const [generatingPix, setGeneratingPix] = useState(false);
   const acceptedCardBrands = ["Visa", "Mastercard", "Elo", "Amex"];
   const stripe = useStripe();
   const elements = useElements();
   const cardElementRef = useRef<StripeCardElement | null>(null);
+  const confirmarPagamento = new ChecarPagamentoPixService(httpClientInstance);
+  const [copied, setCopied] = useState(false);
+  const [pixData, setPixData] = useState<PixResponse | null>(null);
 
   useEffect(() => {
     return () => {
@@ -78,6 +90,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   useEffect(() => {
     if (paymentMethod !== "Cartao") {
       cardElementRef.current = null;
+    }
+
+    if (paymentMethod !== "pix") {
+      setPixData(null);
     }
   }, [paymentMethod]);
 
@@ -178,6 +194,153 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     }
   }, [nomeTitular, paymentMethod, saveCurrentData, watchedFields.cpfDoCartao]);
 
+  const generatePixQRCode = async () => {
+    if (!dadosPlano?.priceId) {
+      alert("Plano não selecionado. Volte e escolha um plano.");
+      return;
+    }
+
+    setGeneratingPix(true);
+
+    try {
+      const storeData = useRegisterStore.getState().getDadosCompletos();
+
+      const request: PixRequest = {
+        cpfUsuario: storeData.cpf,
+        nomeUsuario: storeData.fullName,
+        clienteId: "123",
+        clienteTipo: "pessoa_fisica",
+        nomeCliente: storeData.fullName,
+        itens: [
+          {
+            quantidade: 1,
+            nomeProduto: "Plano A",
+            valorUnitario: dadosPlano.preco,
+            valorTotal: dadosPlano.preco,
+          },
+        ],
+        contexto: "string",
+      };
+
+      const pixResponse = await pixService.exec(request);
+
+      if (!pixResponse.sucesso) {
+        throw new Error(pixResponse.message || "Erro ao gerar QR Code PIX");
+      }
+
+      setPixData(pixResponse);
+      setPaymentStatus("waiting_payment");
+    } catch (error) {
+      console.error("Erro ao gerar PIX:", error);
+      setPaymentStatus("error");
+      alert(error instanceof Error ? error.message : "Erro ao gerar QR Code PIX");
+      setPaymentMethod("");
+      setPixData(null);
+    } finally {
+      setGeneratingPix(false);
+    }
+  };
+
+  const handleCopyPixCode = () => {
+    if (!pixData?.pixCopiaECola) return;
+
+    navigator.clipboard.writeText(pixData.pixCopiaECola).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const handlePixPayment = async () => {
+    if (!pixData) {
+      await generatePixQRCode();
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await confirmarPagamento.exec(pixData.transactionId);
+
+      if (response.pagamentoConfirmado) {
+        await processPaymentSuccess();
+        setPaymentStatus("success");
+        setShowSuccess(true);
+      } else {
+        toast.error(
+          "Pagamento não confirmado, realize o pagamento e tente novamente a confirmação",
+        );
+      }
+    } catch (error) {
+      console.error("Erro no pagamento PIX:", error);
+      setPaymentStatus("error");
+      toast.error("Erro ao processar pagamento PIX. Tente novamente.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const processPaymentSuccess = async () => {
+    const storeData = useRegisterStore.getState().getDadosCompletos();
+
+    if (!storeData.email || !storeData.fullName) {
+      alert("Dados incompletos. Entre em contato com o suporte.");
+      return;
+    }
+
+    const senha = generateSecurePassword({
+      length: 8,
+      numbers: true,
+      symbols: false,
+      uppercase: true,
+      lowercase: true,
+    });
+
+    useRegisterStore.getState().setSenha(senha);
+
+    try {
+      const envioEmail = await sendEmailUserService.exec(storeData.email, senha);
+
+      if (envioEmail.sucesso) {
+        setShowSuccess(true);
+
+        const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
+        const dadosParaEnviar = {
+          nome: storeData.fullName,
+          email: storeData.email,
+          contato: phoneNumberFormatted,
+          tela: "3",
+          dataRastreio: new Date(),
+          cidade: storeData.endereco.cidade,
+          estado: storeData.endereco.estado,
+        };
+
+        await rastreioUsuarioService.exec(dadosParaEnviar);
+
+        await clearAllData();
+
+        navigate({
+          to: "/auth/primeiro-acesso",
+          search: {
+            message:
+              "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
+          },
+        });
+      } else {
+        console.error("❌ Erro ao enviar email:", envioEmail);
+        alert(
+          "Pagamento realizado, mas houve um erro ao enviar a senha temporária. Entre em contato com o suporte.",
+        );
+        await clearAllData();
+        setShowSuccess(true);
+      }
+    } catch (error) {
+      console.error("Erro no processamento pós-pagamento:", error);
+      alert(
+        "Pagamento realizado, mas houve um erro no processamento. Entre em contato com o suporte.",
+      );
+    }
+  };
+
   const processarPagamentoCartaoWeb = async (userId: string) => {
     if (!stripe || !elements) {
       return false;
@@ -249,57 +412,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
       if (paymentIntent?.status === "succeeded") {
         setPaymentStatus("success");
-
-        alert("Pagamento realizado com sucesso!");
-
-        const senha = generateSecurePassword({
-          length: 8,
-          numbers: true,
-          symbols: false,
-          uppercase: true,
-          lowercase: true,
-        });
-
-        useRegisterStore.getState().setSenha(senha);
-
-        const envioEmail = await sendEmailUserService.exec(storeData.email, senha);
-
-        if (envioEmail.sucesso) {
-          setShowSuccess(true);
-
-          const phoneNumberFormatted = formatNumeroCelular(storeData.phoneNumber);
-          const dadosParaEnviar = {
-            nome: storeData.fullName,
-            email: storeData.email,
-            contato: phoneNumberFormatted,
-            tela: "3",
-            dataRastreio: new Date(),
-            cidade: storeData.endereco.cidade,
-            estado: storeData.endereco.estado,
-          };
-
-          await rastreioUsuarioService.exec(dadosParaEnviar);
-
-          // Limpar dados do registro antes de redirecionar
-          await clearAllData();
-
-          // Redirecionar para a página standalone de primeiro acesso
-          navigate({
-            to: "/auth/primeiro-acesso",
-            search: {
-              message:
-                "Pagamento realizado com sucesso! Use a senha temporária enviada por email para criar sua senha definitiva.",
-            },
-          });
-        } else {
-          console.error("❌ Erro ao enviar email:", envioEmail);
-          alert(
-            "Pagamento realizado, mas houve um erro ao enviar a senha temporária. Entre em contato com o suporte.",
-          );
-          await clearAllData();
-          setShowSuccess(true);
-        }
-
+        await processPaymentSuccess();
         return true;
       }
 
@@ -336,8 +449,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       setPaymentStatus("error");
       return;
     }
+    if (paymentMethod === "cartao") {
+      setPaymentStatus("processing");
+    }
 
-    setPaymentStatus("processing");
     await saveCurrentData();
 
     const store = useRegisterStore.getState();
@@ -366,9 +481,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       atividadesRegistro: storeData.atividadeRegistro,
     };
 
-    let activeCustomerId = customerId;
-
-    if (!activeCustomerId || !activeCustomerId.startsWith("cus_")) {
+    if (customerId) {
+      await handlePixPayment();
+      return;
+    } else {
       try {
         const response = (await registerService.exec(registerData)) as RegisterResponse;
 
@@ -388,8 +504,14 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           return;
         }
 
-        activeCustomerId = createdCustomerId;
         setCustomerId(createdCustomerId);
+
+        if (paymentMethod === "pix") {
+          await handlePixPayment();
+          return;
+        } else {
+          await processarPagamentoCartaoWeb(createdCustomerId);
+        }
       } catch (registerError) {
         console.error("❌ Erro no RegisterService:", registerError);
         const errorMessage =
@@ -399,8 +521,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         return;
       }
     }
-
-    await processarPagamentoCartaoWeb(activeCustomerId);
   };
 
   const clearAllData = async () => {
@@ -491,7 +611,15 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     setPaymentMethod(isSelected ? "Cartao" : "");
   };
 
-  const getPaymentMethodText = () => "Cartão de crédito";
+  const handlePixSelect = (isSelected: boolean) => {
+    if (isSelected) {
+      setPaymentMethod("pix");
+      generatePixQRCode();
+    } else {
+      setPaymentMethod("");
+      setPixData(null);
+    }
+  };
 
   if (paymentStatus === "success" && showSuccess) {
     const dadosCliente = useRegisterStore.getState().getDadosCompletos();
@@ -505,6 +633,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           <ProcessandoPagamento />
         </div>
       )}
+
       <S.ContentHeader>
         <S.HeaderTop>
           <S.LogoToGoBack onClick={onSubmitToGoBack}>
@@ -527,7 +656,11 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
             onChange={handleCartaoSelect}
             variant="white"
           >
-            {getPaymentMethodText()}
+            <div className="flex items-center gap-2">Cartão de crédito</div>
+          </Checkbox>
+
+          <Checkbox checked={paymentMethod === "pix"} onChange={handlePixSelect} variant="white">
+            <div className="flex items-center gap-2">Pix</div>
           </Checkbox>
         </S.ContentCheckBox>
 
@@ -587,10 +720,100 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           </>
         )}
 
+        {paymentMethod === "pix" && (
+          <div className="mt-5">
+            <Card className="border-border/50 shadow-sm">
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between flex-wrap gap-4">
+                  <CardTitle className="text-base font-semibold text-foreground font-['Montserrat',sans-serif]">
+                    Pagamento via PIX
+                  </CardTitle>
+                  {generatingPix && (
+                    <div className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                      Gerando QR Code...
+                    </div>
+                  )}
+                  {pixData && !generatingPix && (
+                    <div className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+                      Aguardando pagamento...
+                    </div>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {generatingPix ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+                    <p className="text-muted-foreground">Gerando QR Code PIX...</p>
+                  </div>
+                ) : pixData ? (
+                  <>
+                    <div className="flex flex-col items-center space-y-4">
+                      <div className="p-4 bg-white rounded-lg border border-border">
+                        <img
+                          src={pixData.qrCodeImageUrl}
+                          alt="QR Code PIX"
+                          className="w-48 h-48 mx-auto"
+                          onError={(e) => {
+                            console.error("Erro ao carregar QR Code:", e);
+                            e.currentTarget.src =
+                              "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ERRO_AO_CARREGAR_QRCODE";
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <label
+                          htmlFor="pix-code-textarea"
+                          className="text-sm font-semibold text-muted-foreground font-['Montserrat',sans-serif]"
+                        >
+                          Código PIX (copia e cola)
+                        </label>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCopyPixCode}
+                          className="gap-2"
+                          disabled={!pixData.pixCopiaECola}
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          {copied ? "Copiado!" : "Copiar código"}
+                        </Button>
+                      </div>
+                      <div className="p-3 bg-muted/50 rounded-lg border border-input">
+                        <textarea
+                          id="pix-code-textarea"
+                          readOnly
+                          value={pixData.pixCopiaECola || "Código PIX não disponível"}
+                          className="w-full text-sm bg-transparent border-none outline-none font-mono text-foreground resize-none"
+                          rows={3}
+                        />
+                      </div>
+                    </div>
+
+                    <AlertBox
+                      type="info"
+                      message="Após realizar o pagamento, clique no botão 'Confirmar Pagamento' abaixo para prosseguir com o cadastro."
+                    />
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-4">
+                      Clique em "Gerar QR Code PIX" para criar seu código de pagamento.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         {!paymentMethod && (
           <AlertBox
             type="info"
-            message="Selecione a opção de cartão de crédito para prosseguir com o pagamento."
+            message="Selecione a opção de cartão de crédito ou pix para prosseguir com o pagamento."
           />
         )}
       </S.ContentBody>
@@ -599,11 +822,24 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         <S.ContentFooter>
           <Button
             onClick={() => handleProcessPayment()}
-            disabled={isLoading || !stripe}
+            disabled={
+              isLoading ||
+              generatingPix ||
+              (paymentMethod === "Cartao" && !stripe) ||
+              (paymentMethod === "pix" && !pixData && !generatingPix)
+            }
             className="w-full h-11 text-base font-semibold font-['Montserrat',sans-serif] mt-3 mb-3"
             size="lg"
           >
-            {isLoading ? "Processando..." : `Pagar R$ ${dadosPlano?.preco},00`}
+            {isLoading
+              ? "Processando..."
+              : generatingPix
+                ? "Gerando QR Code..."
+                : paymentMethod === "pix"
+                  ? pixData
+                    ? `Confirmar Pagamento PIX - R$ ${dadosPlano?.preco},00`
+                    : `Gerar QR Code PIX - R$ ${dadosPlano?.preco},00`
+                  : `Pagar R$ ${dadosPlano?.preco},00`}
           </Button>
         </S.ContentFooter>
       )}

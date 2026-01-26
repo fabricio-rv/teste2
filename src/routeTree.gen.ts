@@ -14,10 +14,13 @@ import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
+import { Route as ProLaboreRegistrarSocioRouteImport } from './routes/pro-labore/registrar-socio'
+import { Route as ProLaboreInicialRouteImport } from './routes/pro-labore/inicial'
 import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
 import { Route as ClientesTodosClientesRouteImport } from './routes/clientes/todosClientes'
 import { Route as ClientesClientePJRouteImport } from './routes/clientes/clientePJ'
 import { Route as ClientesClientePFRouteImport } from './routes/clientes/clientePF'
+import { Route as ClientesCadastroPFPJRouteImport } from './routes/clientes/cadastroPFPJ'
 import { Route as AppLayoutRouteImport } from './routes/app/_layout'
 import { Route as StatusPagamentoPendenteIndexRouteImport } from './routes/status/pagamento-pendente/index'
 import { Route as StatusDocumentacaoIndexRouteImport } from './routes/status/documentacao/index'
@@ -57,6 +60,16 @@ const CompanyIndexRoute = CompanyIndexRouteImport.update({
   path: '/company/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProLaboreRegistrarSocioRoute = ProLaboreRegistrarSocioRouteImport.update({
+  id: '/pro-labore/registrar-socio',
+  path: '/pro-labore/registrar-socio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProLaboreInicialRoute = ProLaboreInicialRouteImport.update({
+  id: '/pro-labore/inicial',
+  path: '/pro-labore/inicial',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotaFiscalEmitirRoute = NotaFiscalEmitirRouteImport.update({
   id: '/nota-fiscal/emitir',
   path: '/nota-fiscal/emitir',
@@ -75,6 +88,11 @@ const ClientesClientePJRoute = ClientesClientePJRouteImport.update({
 const ClientesClientePFRoute = ClientesClientePFRouteImport.update({
   id: '/clientes/clientePF',
   path: '/clientes/clientePF',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesCadastroPFPJRoute = ClientesCadastroPFPJRouteImport.update({
+  id: '/clientes/cadastroPFPJ',
+  path: '/clientes/cadastroPFPJ',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLayoutRoute = AppLayoutRouteImport.update({
@@ -148,10 +166,13 @@ const AppRegisterWebIndexRoute = AppRegisterWebIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/clientes/cadastroPFPJ': typeof ClientesCadastroPFPJRoute
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/inicial': typeof ProLaboreInicialRoute
+  '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -172,10 +193,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppLayoutRoute
+  '/clientes/cadastroPFPJ': typeof ClientesCadastroPFPJRoute
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/inicial': typeof ProLaboreInicialRoute
+  '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -197,10 +221,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app/_layout': typeof AppLayoutRoute
+  '/clientes/cadastroPFPJ': typeof ClientesCadastroPFPJRoute
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/inicial': typeof ProLaboreInicialRoute
+  '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -223,10 +250,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/clientes/cadastroPFPJ'
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/inicial'
+    | '/pro-labore/registrar-socio'
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
@@ -247,10 +277,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/clientes/cadastroPFPJ'
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/inicial'
+    | '/pro-labore/registrar-socio'
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
@@ -271,10 +304,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app/_layout'
+    | '/clientes/cadastroPFPJ'
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/inicial'
+    | '/pro-labore/registrar-socio'
     | '/company/'
     | '/consulta-nf-boleto/'
     | '/dashboard/'
@@ -296,10 +332,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppLayoutRoute: typeof AppLayoutRoute
+  ClientesCadastroPFPJRoute: typeof ClientesCadastroPFPJRoute
   ClientesClientePFRoute: typeof ClientesClientePFRoute
   ClientesClientePJRoute: typeof ClientesClientePJRoute
   ClientesTodosClientesRoute: typeof ClientesTodosClientesRoute
   NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
+  ProLaboreInicialRoute: typeof ProLaboreInicialRoute
+  ProLaboreRegistrarSocioRoute: typeof ProLaboreRegistrarSocioRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -355,6 +394,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompanyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pro-labore/registrar-socio': {
+      id: '/pro-labore/registrar-socio'
+      path: '/pro-labore/registrar-socio'
+      fullPath: '/pro-labore/registrar-socio'
+      preLoaderRoute: typeof ProLaboreRegistrarSocioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro-labore/inicial': {
+      id: '/pro-labore/inicial'
+      path: '/pro-labore/inicial'
+      fullPath: '/pro-labore/inicial'
+      preLoaderRoute: typeof ProLaboreInicialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nota-fiscal/emitir': {
       id: '/nota-fiscal/emitir'
       path: '/nota-fiscal/emitir'
@@ -381,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes/clientePF'
       fullPath: '/clientes/clientePF'
       preLoaderRoute: typeof ClientesClientePFRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes/cadastroPFPJ': {
+      id: '/clientes/cadastroPFPJ'
+      path: '/clientes/cadastroPFPJ'
+      fullPath: '/clientes/cadastroPFPJ'
+      preLoaderRoute: typeof ClientesCadastroPFPJRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/_layout': {
@@ -480,10 +540,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppLayoutRoute: AppLayoutRoute,
+  ClientesCadastroPFPJRoute: ClientesCadastroPFPJRoute,
   ClientesClientePFRoute: ClientesClientePFRoute,
   ClientesClientePJRoute: ClientesClientePJRoute,
   ClientesTodosClientesRoute: ClientesTodosClientesRoute,
   NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
+  ProLaboreInicialRoute: ProLaboreInicialRoute,
+  ProLaboreRegistrarSocioRoute: ProLaboreRegistrarSocioRoute,
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,

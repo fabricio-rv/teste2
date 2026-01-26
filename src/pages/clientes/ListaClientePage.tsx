@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, RefreshCw, Users } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, RefreshCw, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import HeaderListarClientes from "@/components/clientes/HeaderListarClientes";
@@ -78,14 +78,21 @@ export default function ListaClientesPage() {
         </div>
 
         <header className="flex flex-col gap-6">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <Users className="h-8 w-8 text-primary" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-lg bg-primary/10">
+                <Users className="h-8 w-8 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold">Clientes</h1>
+                <p className="text-muted-foreground">Gerencie e visualize todos os clientes</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold">Clientes</h1>
-              <p className="text-muted-foreground">Gerencie e visualize todos os clientes</p>
-            </div>
+
+            <Button onClick={() => navigate({ to: "/clientes/cadastroPFPJ" })} className="gap-2">
+              <Plus className="h-4 w-4" />
+              Cadastrar Cliente
+            </Button>
           </div>
 
           <div className="flex flex-col gap-4">

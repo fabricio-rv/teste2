@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { PixPaymentState } from "@/DTO/meu-plano/pix";
+import { CheckPixService } from "@/services/api/plano/checkPixService";
 import { type PixRequest, PixService } from "@/services/api/plano/pixService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
@@ -8,11 +9,12 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
   const [pixState, setPixState] = useState<PixPaymentState>({
     isLoading: false,
     valorTotal: 0,
+    transactionId: "",
     ...initialState,
   });
 
   const pixService = new PixService(httpClientInstance);
-  // const checkPixService = new CheckPixService(httpClientInstance);
+  const checkPixService = new CheckPixService(httpClientInstance);
 
   const criarCobrancaPix = useCallback(
     async (
@@ -37,6 +39,7 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
           chargeId: response.correlationId,
           //  correlationID: response.data.correlationID,
           qrCodeImage: response.qrCodeImageUrl,
+          transactionId: response.transactionId,
           brCode: response.pixCopiaECola,
           status: response.status,
           valorTotal: valor,
@@ -66,35 +69,42 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
     [pixService.exec],
   );
 
-  const verificarPagamento = useCallback(async (chargeId: string) => {
-    if (!chargeId) {
-      toast.error("ID da cobrança não encontrado.");
-      throw new Error("Charge ID não encontrado");
-    }
+  const verificarPagamento = useCallback(
+    async (chargeId: string) => {
+      if (!chargeId) {
+        toast.error("ID da cobrança não encontrado.");
+        throw new Error("Charge ID não encontrado");
+      }
 
-    setPixState((prev) => ({ ...prev, isLoading: true }));
+      setPixState((prev) => ({ ...prev, isLoading: true }));
 
-    // try {
-    //   const response = await checkPixService.exec({
-    //       chargeId,
-    //       correlationID,
-    //   });
-    //   const isCompleted = response.data.status === 'COMPLETED';
-    //   setPixState(prev => ({
-    //       ...prev,
-    //       status: response.data.status,
-    //       isLoading: false,
-    //   }));
-    //   if (isCompleted) {
-    //       toast.success('Pagamento confirmado com sucesso!');
-    //   }
-    //   return isCompleted;
-    // } catch (error) {
-    //   const errorMessage = error instanceof Error ? error.message : "Erro ao verificar pagamento";
-    //   setPixState((prev) => ({ ...prev, isLoading: false, error: errorMessage }));
-    //   throw error;
-    // }
-  }, []);
+      try {
+        const response = await checkPixService.exec(pixState.transactionId);
+        let isCompleted = "";
+        if (response.pagamentoConfirmado) {
+          isCompleted = "COMPLETED";
+        } else {
+          toast.error(
+            "Pagamento não confirmado, realize o pagamento e tente novamente a confirmação",
+          );
+        }
+        setPixState((prev) => ({
+          ...prev,
+          status: isCompleted,
+          isLoading: false,
+        }));
+        if (isCompleted) {
+          toast.success("Pagamento confirmado com sucesso!");
+        }
+        return isCompleted;
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : "Erro ao verificar pagamento";
+        setPixState((prev) => ({ ...prev, isLoading: false, error: errorMessage }));
+        throw error;
+      }
+    },
+    [checkPixService.exec, pixState.transactionId],
+  );
 
   const copiarCodigoPix = useCallback(() => {
     if (!pixState.brCode) {
@@ -117,6 +127,7 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
     setPixState({
       isLoading: false,
       valorTotal: 0,
+      transactionId: "",
     });
     localStorage.removeItem("pixPayment");
   }, []);

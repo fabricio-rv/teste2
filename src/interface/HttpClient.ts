@@ -4,7 +4,7 @@ export interface IUseApiConfig {
   baseURL?: string;
   url?: string;
   params?: Record<string, unknown>;
-  data?: Record<string, unknown> | string | number | boolean;
+  data?: Record<string, unknown> | string | number | boolean | unknown[];
   headers?: Record<string, string>;
   responseType?: string;
 }

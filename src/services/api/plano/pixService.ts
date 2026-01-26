@@ -60,11 +60,11 @@ export class PixService implements IPixService {
         },
       });
 
+      console.log(response);
       if (!response.sucesso) {
-        throw new Error("Falha ao gerar PIX");
+        throw new Error("Falha ao gerar PIX responde");
       }
 
-      console.log("resposta do pix", response.data);
       return response.data;
     } catch (error) {
       console.error("❌ Falha ao gerar PIX:", error);

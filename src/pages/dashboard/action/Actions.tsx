@@ -35,6 +35,13 @@ export function DashboardActions({ onNavigate }: DashboardActionProps) {
       description: "Vizualise ou cadastre clientes",
       path: "/clientes/todosClientes",
     },
+    {
+      id: "pró-labore",
+      icon: Users,
+      title: "Pró-labore",
+      description: "Vizualise, cadastre, altere e emita",
+      path: "/pro-labore/inicial",
+    },
   ];
 
   return (

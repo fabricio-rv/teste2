@@ -13,17 +13,10 @@ interface PixPlanButtonProps {
   className?: string;
 }
 
-export function PixPlanButton({
-  planId,
-  planName,
-  amount,
-  onSuccess,
-  className,
-}: PixPlanButtonProps) {
+export function PixPlanButton({ planId, amount, className }: PixPlanButtonProps) {
   const [showPixModal, setShowPixModal] = useState(false);
   const { session } = useSessionStore();
-  const { pixState, criarCobrancaPix, verificarPagamento, copiarCodigoPix, limparEstado } =
-    usePixPayment();
+  const { pixState, criarCobrancaPix, verificarPagamento, copiarCodigoPix } = usePixPayment();
 
   const handlePagarComPix = async () => {
     if (!session) {
@@ -47,20 +40,9 @@ export function PixPlanButton({
 
     try {
       return await verificarPagamento(pixState.chargeId);
-
-      //return await verificarPagamento(pixState.chargeId, pixState.correlationID);
     } catch (error) {
       console.error("Erro ao verificar pagamento:", error);
       throw error;
-    }
-  };
-
-  const handlePagamentoSucesso = () => {
-    toast.success(`Plano "${planName}" ativado com sucesso!`);
-    limparEstado();
-
-    if (onSuccess) {
-      onSuccess();
     }
   };
 
@@ -68,7 +50,6 @@ export function PixPlanButton({
     <>
       <PixPaymentButton
         onClick={handlePagarComPix}
-        // isLoading={pixState.isLoading}
         amount={amount}
         className={className}
         size="xl"
@@ -80,7 +61,6 @@ export function PixPlanButton({
         pixState={pixState}
         onCopyPix={copiarCodigoPix}
         onVerifyPayment={handleVerificarPagamento}
-        onPaymentSuccess={handlePagamentoSucesso}
       />
     </>
   );
