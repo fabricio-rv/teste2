@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/dialog";
 import { AlterarPlanoService } from "@/services/api/plano/alterarPlanoService";
 import { type Card as CardType, GetCardService } from "@/services/api/plano/GetCardService";
+import {
+  GetListaPagamentoService,
+  type ListaPagamentoResponse,
+} from "@/services/api/plano/listaPagamentoService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { GetClientSecretService } from "@/services/plano/cancellationService";
 import { type Plano, PlanosService } from "@/services/register/PlanosService";
@@ -61,11 +65,14 @@ export default function PlanDetailsPage() {
   const [listaDePlanos, setListaDePlanos] = useState<Plano[]>([]);
   const [latestPaymentMethod, setLatestPaymentMethod] = useState<CardType | null>(null);
   const [clientSecret, setClientSecret] = useState("");
+  const [ultimaMensalidade, setUltimaMensalidade] = useState<string>("");
+
   const { subscriptionPlan, session } = useSessionStore();
   const planosService = new PlanosService(httpClientInstance);
   const getCardService = new GetCardService(httpClientInstance);
   const getClientSecretService = new GetClientSecretService(httpClientInstance);
   const alterarPlanoService = new AlterarPlanoService(httpClientInstance);
+  const getListaPagamentoService = new GetListaPagamentoService(httpClientInstance);
 
   const loadClientSecret = async () => {
     try {
@@ -104,10 +111,57 @@ export default function PlanDetailsPage() {
     }
   };
 
+  // Função para processar a última mensalidade
+  const processarUltimaMensalidade = (pagamentos: ListaPagamentoResponse[]) => {
+    if (!pagamentos || pagamentos.length === 0) {
+      setUltimaMensalidade("");
+      return;
+    }
+
+    // Filtrar apenas pagamentos com isOpen === true
+    const pagamentosAbertos = pagamentos.filter((pagamento) => pagamento.isOpen === true);
+
+    if (pagamentosAbertos.length === 0) {
+      setUltimaMensalidade("");
+      return;
+    }
+
+    // Encontrar o pagamento com data mais recente
+    const pagamentoMaisRecente = pagamentosAbertos.reduce((maisRecente, atual) => {
+      const dataRecente = new Date(maisRecente.createdAt);
+      const dataAtual = new Date(atual.createdAt);
+      return dataAtual > dataRecente ? atual : maisRecente;
+    });
+
+    // Formatar a data
+    const data = new Date(pagamentoMaisRecente.createdAt);
+    const mes = data.toLocaleDateString("pt-BR", { month: "long" });
+    const ano = data.getFullYear();
+
+    // Capitalizar primeira letra do mês
+    const mesFormatado = mes.charAt(0).toUpperCase() + mes.slice(1);
+
+    setUltimaMensalidade(`Última mensalidade paga de ${mesFormatado} de ${ano}`);
+  };
+
   const loadSubscriptionData = async () => {
     try {
       setIsLoading(true);
+
+      // Carregar dados em paralelo
       await Promise.all([loadPlanos(), loadPaymentMethod(), loadClientSecret()]);
+
+      // Carregar lista de pagamentos
+      const response = await getListaPagamentoService.exec();
+      console.log("tela principal", response);
+
+      // Verificar se a resposta é um array
+      if (Array.isArray(response)) {
+        processarUltimaMensalidade(response);
+      } else {
+        console.warn("Formato de resposta inesperado:", response);
+        setUltimaMensalidade("");
+      }
     } catch (error) {
       console.error("Erro ao carregar dados da assinatura:", error);
       toast.error("Erro ao carregar informações do plano");
@@ -192,8 +246,7 @@ export default function PlanDetailsPage() {
 
     setIsChangingPlan(true);
     try {
-      const response = await alterarPlanoService.exec(session?.assinaturaId, novoPlanoId);
-      console.log("Resposta da alteração de plano:", response);
+      await alterarPlanoService.exec(session?.assinaturaId, novoPlanoId);
 
       const novoPlano = listaDePlanos.find((plano) => plano.id.toString() === novoPlanoId);
       if (novoPlano) {
@@ -201,9 +254,6 @@ export default function PlanDetailsPage() {
         setShowPlanDialog(false);
 
         toast.success("Plano alterado com sucesso!");
-
-        // Atualiza o plano na session store se necessário
-        // useSessionStore.getState().setSubscriptionPlan(novoPlanoId);
       }
     } catch (error) {
       console.error("Erro ao alterar plano:", error);
@@ -336,7 +386,7 @@ export default function PlanDetailsPage() {
 
                     <div className="pt-4 border-t space-y-4">
                       {planoDoUsuario?.prices?.[0]?.preco && (
-                        <div className="pt-4 border-t space-y-4">
+                        <div className="space-y-4">
                           <div className="flex items-center justify-between">
                             <div>
                               <p className="text-sm text-muted-foreground">Valor mensal</p>
@@ -448,7 +498,6 @@ export default function PlanDetailsPage() {
                   </CardContent>
                 </Card>
 
-                {/* Seção "Alterar Plano" - AGORA ABAIXO DO MÉTODO DE PAGAMENTO */}
                 <Card className="shadow-lg">
                   <CardHeader>
                     <CardTitle className="text-xl flex items-center gap-2">
@@ -490,6 +539,12 @@ export default function PlanDetailsPage() {
                     </div>
                   </CardContent>
                 </Card>
+
+                {ultimaMensalidade && (
+                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <p className="text-sm text-green-800 font-medium">✅ {ultimaMensalidade}</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -508,7 +563,6 @@ export default function PlanDetailsPage() {
           </StripeElementsWrapper>
         )}
 
-        {/* Modal para escolher novo plano */}
         <Dialog open={showPlanDialog} onOpenChange={setShowPlanDialog}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
