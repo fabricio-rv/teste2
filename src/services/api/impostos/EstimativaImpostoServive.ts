@@ -2,10 +2,10 @@ import type { HttpClient } from "@/interface/HttpClient";
 
 export interface EstimativaImpostoServiveResponse {
   ano: number;
-    impostoAproximado: number;
-    mes: number;
-    receita12Meses: number;
-    receitaMensal: number;
+  impostoAproximado: number;
+  mes: number;
+  receita12Meses: number;
+  receitaMensal: number;
 }
 
 export class EstimativaImpostoServive {
@@ -15,7 +15,7 @@ export class EstimativaImpostoServive {
     this.httpClient = httpClient;
   }
 
-    async exec(mes: number, ano: number): Promise<EstimativaImpostoServiveResponse> {
+  async exec(mes: number, ano: number): Promise<EstimativaImpostoServiveResponse> {
     const headers: Record<string, string> = {};
 
     const token = localStorage.getItem("token");
@@ -23,8 +23,8 @@ export class EstimativaImpostoServive {
       headers.Authorization = `Bearer ${token}`;
     }
 
-      const response = await this.httpClient.request<EstimativaImpostoServiveResponse>({
-          url: `/impostos/calculo-imposto-das/${mes}/${ano}`,
+    const response = await this.httpClient.request<EstimativaImpostoServiveResponse>({
+      url: `/impostos/calculo-imposto-das/${mes}/${ano}`,
       method: "get",
       headers: headers,
     });
@@ -32,7 +32,6 @@ export class EstimativaImpostoServive {
     if (!response.sucesso) {
       throw new Error("Falha ao gerar calculo do impostos DAS");
     }
-
 
     return response.data;
   }

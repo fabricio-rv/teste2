@@ -39,7 +39,7 @@ export class CadastroSocioProlaboreService implements ICadastroSocioProlaboreSer
         throw new Error(errorResponse.mensagem || "Erro ao cadastrar sócio(s).");
       }
 
-    //  console.log(response.sucesso);
+      //  console.log(response.sucesso);
       const successResponse = response as any;
       return successResponse.data;
     } catch (error) {

@@ -254,9 +254,16 @@
 //   );
 // }
 
-
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, FileText, X, TrendingUp, DollarSign, CalendarDays, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Calendar,
+  DollarSign,
+  FileText,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import LoadingSpinner from "@/components/impostos/LoadingSpinner";
@@ -264,10 +271,12 @@ import MonthModal from "@/components/impostos/MonthModal";
 import YearModal from "@/components/impostos/YearModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  EstimativaImpostoServive,
+  type EstimativaImpostoServiveResponse,
+} from "@/services/api/impostos/EstimativaImpostoServive";
 import { httpClientInstance } from "@/services/httpClientInstance";
 import { RelatorioImpostoSimplesService } from "@/services/impostos";
-import { EstimativaImpostoServive, EstimativaImpostoServiveResponse } from "@/services/api/impostos/EstimativaImpostoServive";
-
 
 export default function ImpostosPage() {
   const navigate = useNavigate();
@@ -295,10 +304,9 @@ export default function ImpostosPage() {
       setEstimativaError(null);
 
       // Ajuste a chamada conforme os parâmetros que seu serviço precisa
-      const response = await estimativaImpostoServive.exec(  selectedMonth,  selectedYear);
+      const response = await estimativaImpostoServive.exec(selectedMonth, selectedYear);
 
       setEstimativa(response);
-
     } catch (error: unknown) {
       console.error("Erro ao buscar estimativa:", error);
 
@@ -323,7 +331,7 @@ export default function ImpostosPage() {
     }
   };
 
-  // Efeito para buscar estimativa ao montar o componente
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional one-time load
   useEffect(() => {
     fetchEstimativa();
   }, []); // Executa apenas uma vez ao montar
@@ -402,44 +410,44 @@ export default function ImpostosPage() {
 
   // Formatar valor monetário
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
     }).format(value);
   };
 
   // Formatar data
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-BR');
-  };
+  // const formatDate = (dateString: string) => {
+  //   return new Date(dateString).toLocaleDateString("pt-BR");
+  // };
 
   // Função para obter a cor baseada no status
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'PAGO':
-        return 'text-green-600 bg-green-50 border-green-200';
-      case 'CALCULADO':
-        return 'text-blue-600 bg-blue-50 border-blue-200';
-      case 'PENDENTE':
-        return 'text-amber-600 bg-amber-50 border-amber-200';
-      default:
-        return 'text-gray-600 bg-gray-50 border-gray-200';
-    }
-  };
+  // const getStatusColor = (status: string) => {
+  //   switch (status) {
+  //     case "PAGO":
+  //       return "text-green-600 bg-green-50 border-green-200";
+  //     case "CALCULADO":
+  //       return "text-blue-600 bg-blue-50 border-blue-200";
+  //     case "PENDENTE":
+  //       return "text-amber-600 bg-amber-50 border-amber-200";
+  //     default:
+  //       return "text-gray-600 bg-gray-50 border-gray-200";
+  //   }
+  // };
 
   // Função para obter o texto do status
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'PAGO':
-        return 'Pago';
-      case 'CALCULADO':
-        return 'Calculado';
-      case 'PENDENTE':
-        return 'Pendente';
-      default:
-        return status;
-    }
-  };
+  // const getStatusText = (status: string) => {
+  //   switch (status) {
+  //     case "PAGO":
+  //       return "Pago";
+  //     case "CALCULADO":
+  //       return "Calculado";
+  //     case "PENDENTE":
+  //       return "Pendente";
+  //     default:
+  //       return status;
+  //   }
+  // };
 
   useEffect(() => {
     if (pdfError) {
@@ -475,9 +483,7 @@ export default function ImpostosPage() {
               <TrendingUp className="h-5 w-5 text-primary" />
               Estimativa Mensal de Impostos
             </CardTitle>
-            <CardDescription>
-              Previsão de valor a ser pago para {periodoFormatado}
-            </CardDescription>
+            <CardDescription>Previsão de valor a ser pago para {periodoFormatado}</CardDescription>
           </CardHeader>
           <CardContent>
             {loadingEstimativa ? (
@@ -514,18 +520,17 @@ export default function ImpostosPage() {
                   <p className="text-3xl font-bold text-primary">
                     {formatCurrency(estimativa.impostoAproximado)}
                   </p>
-                
-                </div>    
+                </div>
 
                 {/* Observações (se houver) */}
-                    {estimativa.fileName && (
+                {/* {estimativa.fileName && (
                   <div className="md:col-span-3 mt-4">
                     <div className="text-sm text-muted-foreground mb-1">Observações</div>
                     <div className="p-3 bg-secondary/50 rounded-lg border">
-                          <p className="text-sm">{estimativa.fileName}</p>
+                      <p className="text-sm">{estimativa.fileName}</p>
                     </div>
                   </div>
-                )}
+                )} */}
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
