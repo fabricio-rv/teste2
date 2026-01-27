@@ -10,7 +10,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import  { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { prolaboreFormSchema } from "@/components/pro-labore/registrar-socio/prolabore-schema";
@@ -2107,7 +2107,7 @@ export default function RegistrarSociosPage() {
                     // Mostrar erros detalhados
                     if (errors.socios && errors.socios[0]) {
                       console.log("Erros do sócio 1:");
-                     // const socioErrors = errors.socios[0];
+                      // const socioErrors = errors.socios[0];
                       // Object.keys(socioErrors).forEach((key) => {
                       //   console.log(`  ${key}:`, socioErrors[key]);
                       // });

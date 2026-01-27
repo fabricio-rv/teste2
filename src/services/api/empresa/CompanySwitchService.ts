@@ -30,7 +30,7 @@ export class CompanySwitchService {
   }
 
   cadastrarTroca(payload: TrocaContadorPayload) {
-    return this.httpClient.request<EmpresaCadastroResponse>({
+    const response = this.httpClient.request<EmpresaCadastroResponse>({
       method: "post",
       version: "",
       url: "/v1/empresa/cadastrar-empresa/troca-contador",
@@ -40,6 +40,7 @@ export class CompanySwitchService {
         ...this.authHeaders,
       },
     });
+    return response;
   }
 
   enviarDocumentos(docs: DocumentoEmpresa[]) {
