@@ -11,7 +11,7 @@ class AxiosAdapter implements HttpClient {
   constructor() {
     this.apiClient = axios.create({
       baseURL: API_URL,
-      timeout: Number(API_TIMEOUT) || 300000,
+      timeout: Number(API_TIMEOUT) || 3000000000,
       withCredentials: false,
     });
 
@@ -75,7 +75,6 @@ class AxiosAdapter implements HttpClient {
         data: config.data,
         headers: config.headers || {},
       };
-
       const response = await this.apiClient(requestConfig);
 
       return {
