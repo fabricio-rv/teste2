@@ -212,7 +212,7 @@ export function OpenCompanyFlow() {
       }
 
       toast.success("Empresa cadastrada com sucesso!");
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/auth/login" });
     } catch (error) {
       console.error(error);
       toast.error("Erro ao cadastrar empresa");
@@ -428,9 +428,9 @@ export function OpenCompanyFlow() {
                           </SelectItem>
                         ))
                       ) : (
-                        <SelectItem value="" disabled>
+                        <div className="px-2 py-1.5 text-sm text-muted-foreground">
                           Nenhuma atividade encontrada
-                        </SelectItem>
+                        </div>
                       )}
                     </SelectContent>
                   </Select>

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { IPagesRegister } from "@/pages/register/Register";
+import { CheckoutPixService } from "@/services/api/register/ChecoutPix";
 import { ChecarPagamentoPixService } from "@/services/api/register/checarPagamentoPixService";
 import {
   PixRegisterService,
@@ -40,7 +41,7 @@ type PagamentoProps = {
   onRegistrationComplete?: () => void;
 };
 
-type PaymentStatus = "idle" | "processing" | "waiting_payment" | "success" | "error";
+type PaymentStatus = "idle" | "processing" | "success" | "error";
 
 interface StripePaymentIntentResponse {
   sucesso: boolean;
@@ -78,6 +79,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   const elements = useElements();
   const cardElementRef = useRef<StripeCardElement | null>(null);
   const confirmarPagamento = new ChecarPagamentoPixService(httpClientInstance);
+  const checkoutPixService = new CheckoutPixService(httpClientInstance);
   const [copied, setCopied] = useState(false);
   const [pixData, setPixData] = useState<PixResponse | null>(null);
 
@@ -229,7 +231,10 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       }
 
       setPixData(pixResponse);
-      setPaymentStatus("waiting_payment");
+
+      if (!customerId) {
+        usuarioPix();
+      }
     } catch (error) {
       console.error("Erro ao gerar PIX:", error);
       setPaymentStatus("error");
@@ -238,6 +243,64 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       setPixData(null);
     } finally {
       setGeneratingPix(false);
+    }
+  };
+
+  const usuarioPix = async () => {
+    await saveCurrentData();
+
+    const store = useRegisterStore.getState();
+    const dadosCompletos = store.getDadosCompletos();
+
+    if (!dadosCompletos.fullName || !dadosCompletos.email) {
+      alert("Dados incompletos. Complete o cadastro antes de prosseguir com o pagamento.");
+      setPaymentStatus("error");
+      return;
+    }
+
+    if (!dadosCompletos.cpf || dadosCompletos.cpf.length < 11) {
+      alert("CPF inválido ou incompleto.");
+      setPaymentStatus("error");
+      return;
+    }
+
+    const storeData = store.getDadosCompletos();
+
+    const registerData = {
+      nome: storeData.fullName,
+      cpf: storeData.cpf,
+      email: storeData.email,
+      telefone: storeData.phoneNumber,
+      endereco: storeData.endereco,
+      atividadesRegistro: storeData.atividadeRegistro,
+    };
+
+    try {
+      const response = (await registerService.exec(registerData)) as RegisterResponse;
+      if (!response?.sucesso || !response.data?.sucesso) {
+        console.error("❌ Erro ao criar usuário:", response);
+        alert("Erro ao criar usuário. Tente novamente.");
+        setPaymentStatus("error");
+        return;
+      }
+
+      const createdCustomerId = response.data.customerIdStripe;
+
+      if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
+        console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
+        alert("❌ Erro no servidor: Customer não foi criado no Stripe.");
+        setPaymentStatus("error");
+        return;
+      }
+
+      setCustomerId(createdCustomerId);
+    } catch (registerError) {
+      console.error("❌ Erro no RegisterService:", registerError);
+      const errorMessage =
+        registerError instanceof Error ? registerError.message : "Erro desconhecido";
+      alert(`Erro no cadastro: ${errorMessage}`);
+      setPaymentStatus("error");
+      return;
     }
   };
 
@@ -262,6 +325,16 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       const response = await confirmarPagamento.exec(pixData.transactionId);
 
       if (response.pagamentoConfirmado) {
+        const requestData = {
+          priceStripeId: dadosPlano?.priceStripeId || "",
+          costumerStripeId: customerId,
+          planoId: dadosPlano?.planoId || 0,
+          priceId: dadosPlano?.priceId || 0,
+        };
+        // const response = await checkoutPixService.exec(requestData)
+        // console.log(response)
+        await checkoutPixService.exec(requestData);
+
         await processPaymentSuccess();
         setPaymentStatus("success");
         setShowSuccess(true);
@@ -444,11 +517,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   };
 
   const handleProcessPayment = async () => {
-    if (!paymentMethod) {
-      alert("Selecione o método de pagamento para continuar.");
-      setPaymentStatus("error");
-      return;
-    }
     if (paymentMethod === "cartao") {
       setPaymentStatus("processing");
     }
@@ -481,45 +549,34 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       atividadesRegistro: storeData.atividadeRegistro,
     };
 
-    if (customerId) {
-      await handlePixPayment();
-      return;
-    } else {
-      try {
-        const response = (await registerService.exec(registerData)) as RegisterResponse;
-
-        if (!response?.sucesso || !response.data?.sucesso) {
-          console.error("❌ Erro ao criar usuário:", response);
-          alert("Erro ao criar usuário. Tente novamente.");
-          setPaymentStatus("error");
-          return;
-        }
-
-        const createdCustomerId = response.data.customerIdStripe;
-
-        if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
-          console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
-          alert("❌ Erro no servidor: Customer não foi criado no Stripe.");
-          setPaymentStatus("error");
-          return;
-        }
-
-        setCustomerId(createdCustomerId);
-
-        if (paymentMethod === "pix") {
-          await handlePixPayment();
-          return;
-        } else {
-          await processarPagamentoCartaoWeb(createdCustomerId);
-        }
-      } catch (registerError) {
-        console.error("❌ Erro no RegisterService:", registerError);
-        const errorMessage =
-          registerError instanceof Error ? registerError.message : "Erro desconhecido";
-        alert(`Erro no cadastro: ${errorMessage}`);
+    try {
+      const response = (await registerService.exec(registerData)) as RegisterResponse;
+      if (!response?.sucesso || !response.data?.sucesso) {
+        console.error("❌ Erro ao criar usuário:", response);
+        alert("Erro ao criar usuário. Tente novamente.");
         setPaymentStatus("error");
         return;
       }
+
+      const createdCustomerId = response.data.customerIdStripe;
+
+      if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
+        console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
+        alert("❌ Erro no servidor: Customer não foi criado no Stripe.");
+        setPaymentStatus("error");
+        return;
+      }
+
+      setCustomerId(createdCustomerId);
+
+      await processarPagamentoCartaoWeb(createdCustomerId);
+    } catch (registerError) {
+      console.error("❌ Erro no RegisterService:", registerError);
+      const errorMessage =
+        registerError instanceof Error ? registerError.message : "Erro desconhecido";
+      alert(`Erro no cadastro: ${errorMessage}`);
+      setPaymentStatus("error");
+      return;
     }
   };
 
@@ -608,7 +665,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   }
 
   const handleCartaoSelect = (isSelected: boolean) => {
-    setPaymentMethod(isSelected ? "Cartao" : "");
+    setPaymentMethod(isSelected ? "cartao" : "");
   };
 
   const handlePixSelect = (isSelected: boolean) => {
@@ -652,7 +709,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
 
         <S.ContentCheckBox style={{ marginBottom: 30, marginTop: 30 }}>
           <Checkbox
-            checked={paymentMethod === "Cartao"}
+            checked={paymentMethod === "cartao"}
             onChange={handleCartaoSelect}
             variant="white"
           >
@@ -664,7 +721,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           </Checkbox>
         </S.ContentCheckBox>
 
-        {paymentMethod === "Cartao" && (
+        {paymentMethod === "cartao" && (
           <>
             <AlertBox
               type="warning"
@@ -818,28 +875,32 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         )}
       </S.ContentBody>
 
-      {paymentMethod && (
+      {paymentMethod === "pix" && (
         <S.ContentFooter>
           <Button
-            onClick={() => handleProcessPayment()}
-            disabled={
-              isLoading ||
-              generatingPix ||
-              (paymentMethod === "Cartao" && !stripe) ||
-              (paymentMethod === "pix" && !pixData && !generatingPix)
-            }
+            onClick={() => handlePixPayment()}
+            disabled={isLoading || generatingPix}
             className="w-full h-11 text-base font-semibold font-['Montserrat',sans-serif] mt-3 mb-3"
             size="lg"
           >
-            {isLoading
-              ? "Processando..."
-              : generatingPix
-                ? "Gerando QR Code..."
-                : paymentMethod === "pix"
-                  ? pixData
-                    ? `Confirmar Pagamento PIX - R$ ${dadosPlano?.preco},00`
-                    : `Gerar QR Code PIX - R$ ${dadosPlano?.preco},00`
-                  : `Pagar R$ ${dadosPlano?.preco},00`}
+            {generatingPix
+              ? "Gerando QR Code..."
+              : pixData
+                ? `Confirmar Pagamento PIX - R$ ${dadosPlano?.preco},00`
+                : `Gerar QR Code PIX - R$ ${dadosPlano?.preco},00`}
+          </Button>
+        </S.ContentFooter>
+      )}
+
+      {paymentMethod === "cartao" && (
+        <S.ContentFooter>
+          <Button
+            onClick={() => handleProcessPayment()}
+            disabled={isLoading}
+            className="w-full h-11 text-base font-semibold font-['Montserrat',sans-serif] mt-3 mb-3"
+            size="lg"
+          >
+            {isLoading ? "Processando..." : `Pagar R$ ${dadosPlano?.preco},00`}
           </Button>
         </S.ContentFooter>
       )}
