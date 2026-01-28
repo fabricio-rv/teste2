@@ -21,7 +21,6 @@ export class CadastroSocioProlaboreService implements ICadastroSocioProlaboreSer
 
   async exec(data: SocioProlaboreDTO[]): Promise<CadastroSocioProlaboreResponse> {
     try {
-      //console.log("Enviando dados para API:", JSON.stringify(data, null, 2));
       const token = localStorage.getItem("token");
       const headers: Record<string, string> = {};
       if (token) {
@@ -39,9 +38,8 @@ export class CadastroSocioProlaboreService implements ICadastroSocioProlaboreSer
         throw new Error(errorResponse.mensagem || "Erro ao cadastrar sócio(s).");
       }
 
-      //  console.log(response.sucesso);
       const successResponse = response as any;
-      return successResponse.data;
+      return successResponse;
     } catch (error) {
       console.error("❌ Erro no CadastroSocioProlaboreService:", error);
       throw error;

@@ -1,4 +1,4 @@
-export interface DependenteFormData {
+export interface DependenteFormDataDTO {
   nome: string;
   cpf: string;
   dataNasc: Date;
@@ -11,7 +11,7 @@ export interface DependenteFormData {
   consomeAlcool: number;
 }
 
-export interface EnderecoFormData {
+export interface EnderecoFormDataDTO {
   cep: string;
   estado: string;
   cidade: string;
@@ -22,7 +22,7 @@ export interface EnderecoFormData {
   tipoLogradouro: number;
 }
 
-export interface ColaboradorFormData {
+export interface ColaboradorFormDataDTO {
   nome: string;
   cpf: string;
   dataAdmissao: Date;
@@ -58,12 +58,12 @@ export interface ColaboradorFormData {
   tipoAdmissao: number;
   tipoRegimePrevidenciario: number;
   tipoRegimeTrabalhista: number;
-  dependentes: DependenteFormData[];
+  dependentes: DependenteFormDataDTO[];
 }
 
-export interface ProlaboreFormData {
+export interface ProlaboreFormDataDTO {
   quantidadeDeColaboradores: number;
-  socios: ColaboradorFormData[];
+  socios: ColaboradorFormDataDTO[];
 }
 
 export interface SocioProlaboreDTO {
@@ -110,7 +110,7 @@ export interface SocioProlaboreDTO {
   categoriaContrato: string;
   categoriaESocial: string;
   indicativoAdmissao: string;
-  dependentes: Array<{
+  dependentes?: Array<{
     nome: string;
     dataNasc: Date;
     parentesco: string;
