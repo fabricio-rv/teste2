@@ -2132,63 +2132,63 @@
 //   );
 // }
 
-// import { Loader2 } from "lucide-react";
-// import { Header } from "@/components/pro-labore/registrar-socio/Header";
-// import { QuantidadeSocios } from "@/components/pro-labore/registrar-socio/QuantidadeSocios";
-// import { SocioForm } from "@/components/pro-labore/registrar-socio/SocioForm";
-// import { SubmitButtons } from "@/components/pro-labore/registrar-socio/SubmitButtons";
-// import { useRegistrarSocios } from "@/components/pro-labore/registrar-socio/useRegistrarSocios";
+import { Loader2 } from "lucide-react";
+import { Header } from "@/components/pro-labore/registrar-socio/Header";
+import { QuantidadeSocios } from "@/components/pro-labore/registrar-socio/QuantidadeSocios";
+import { SocioForm } from "@/components/pro-labore/registrar-socio/SocioForm";
+import { SubmitButtons } from "@/components/pro-labore/registrar-socio/SubmitButtons";
+import { useRegistrarSocios } from "@/components/pro-labore/registrar-socio/useRegistrarSocios";
 
 export default function RegistrarSociosPage() {
-  // const {
-  //   form,
-  //   sociosFields,
-  //   removeSocio,
-  //   loadingCep,
-  //   loadingCities,
-  //   isLoadingData,
-  //   isSubmitting,
-  //   clearSavedData,
-  //   handleSearchCep,
-  //   handleSearchCities,
-  //   getCityOptions,
-  //   formatCPF,
-  //   formatPhone,
-  //   formatCEP,
-  //   formatCurrency,
-  //   adicionarDependente,
-  //   removerDependente,
-  //   calcularIdade,
-  //   onSubmit,
-  //   subscriptionPlan,
-  //   getColaboradorDefaultValues,
-  // } = useRegistrarSocios();
+  const {
+    form,
+    sociosFields,
+    removeSocio,
+    loadingCep,
+    loadingCities,
+    isLoadingData,
+    isSubmitting,
+    clearSavedData,
+    handleSearchCep,
+    handleSearchCities,
+    getCityOptions,
+    formatCPF,
+    formatPhone,
+    formatCEP,
+    formatCurrency,
+    adicionarDependente,
+    removerDependente,
+    calcularIdade,
+    onSubmit,
+    subscriptionPlan,
+    getColaboradorDefaultValues,
+  } = useRegistrarSocios();
 
-  // if (isLoadingData) {
-  //   return (
-  //     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background flex items-center justify-center">
-  //       <div className="text-center space-y-4">
-  //         <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-  //         <p className="text-muted-foreground">Carregando dados salvos...</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (isLoadingData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
+          <p className="text-muted-foreground">Carregando dados salvos...</p>
+        </div>
+      </div>
+    );
+  }
 
-  // const quantidadeOptions = [
-  //   { value: 1, label: "1" },
-  //   ...(subscriptionPlan === "1" || subscriptionPlan === "2"
-  //     ? []
-  //     : [2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => ({
-  //         value,
-  //         label: value.toString(),
-  //       }))),
-  // ];
+  const quantidadeOptions = [
+    { value: 1, label: "1" },
+    ...(subscriptionPlan === "1" || subscriptionPlan === "2"
+      ? []
+      : [2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => ({
+          value,
+          label: value.toString(),
+        }))),
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background">
       Em desenvolvimento
-      {/* <div className="container mx-auto px-4 py-8 space-y-8">
+      <div className="container mx-auto px-4 py-8 space-y-8">
         <Header onClearData={clearSavedData} />
 
         <form onSubmit={onSubmit}>
@@ -2244,7 +2244,7 @@ export default function RegistrarSociosPage() {
             </div>
           </div>
         </form>
-      </div> */}
+      </div>
     </div>
   );
 }
