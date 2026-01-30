@@ -26,7 +26,6 @@ export function DadosBasicos({
 }: DadosBasicosProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* Nome completo */}
       <div className="space-y-2">
         <Label htmlFor={`nome-${socioIndex}`}>Nome completo</Label>
         <Controller
@@ -41,7 +40,6 @@ export function DadosBasicos({
         )}
       </div>
 
-      {/* CPF */}
       <div className="space-y-2">
         <Label htmlFor={`cpf-${socioIndex}`}>CPF</Label>
         <Controller
@@ -64,7 +62,6 @@ export function DadosBasicos({
         )}
       </div>
 
-      {/* Email */}
       <div className="space-y-2">
         <Label htmlFor={`email-${socioIndex}`}>E-mail</Label>
         <Controller
@@ -84,7 +81,6 @@ export function DadosBasicos({
         )}
       </div>
 
-      {/* Telefone */}
       <div className="space-y-2">
         <Label htmlFor={`telefone-${socioIndex}`}>Telefone</Label>
         <Controller
@@ -107,7 +103,6 @@ export function DadosBasicos({
         )}
       </div>
 
-      {/* Data de Admissão */}
       <div className="space-y-2">
         <Label htmlFor={`dataAdmissao-${socioIndex}`}>Data de Admissão</Label>
         <Controller
@@ -132,7 +127,6 @@ export function DadosBasicos({
         )}
       </div>
 
-      {/* Data de Nascimento */}
       <div className="space-y-2">
         <Label htmlFor={`dataNasc-${socioIndex}`}>Data de Nascimento</Label>
         <Controller

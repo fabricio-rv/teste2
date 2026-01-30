@@ -24,7 +24,6 @@ interface CondicoesTrabalhoProps {
 export function CondicoesTrabalho({ control, socioIndex, errors }: CondicoesTrabalhoProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* Já Exposto? */}
       <Controller
         control={control}
         name={`socios.${socioIndex}.jaExposto`}
@@ -40,7 +39,6 @@ export function CondicoesTrabalho({ control, socioIndex, errors }: CondicoesTrab
         )}
       />
 
-      {/* Agente Nocivo */}
       <div className="space-y-2">
         <Label htmlFor={`agenteNocivo-${socioIndex}`}>Agente Nocivo</Label>
         <Controller
@@ -72,7 +70,6 @@ export function CondicoesTrabalho({ control, socioIndex, errors }: CondicoesTrab
         )}
       </div>
 
-      {/* Nome da Mãe */}
       <div className="space-y-2">
         <Label htmlFor={`nomeMae-${socioIndex}`}>Nome da Mãe</Label>
         <Controller

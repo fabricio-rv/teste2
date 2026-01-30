@@ -43,7 +43,6 @@ export function DependenteItem({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {/* Nome */}
         <div className="space-y-2">
           <Label>Nome completo</Label>
           <Controller
@@ -53,26 +52,26 @@ export function DependenteItem({
           />
         </div>
 
-        {/* CPF */}
         <div className="space-y-2">
           <Label>CPF</Label>
           <Controller
             control={control}
             name={`socios.${socioIndex}.dependentes.${dependenteIndex}.cpf`}
-            render={({ field }) => (
-              <Input
-                placeholder="000.000.000-00"
-                value={field.value ? formatCPF(field.value) : ""}
-                onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, "");
-                  field.onChange(value);
-                }}
-              />
-            )}
+            render={({ field }) => {
+              return (
+                <Input
+                  placeholder="000.000.000-00"
+                  value={field.value ? formatCPF(field.value) : ""}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "");
+                    field.onChange(value);
+                  }}
+                />
+              );
+            }}
           />
         </div>
 
-        {/* Data de Nascimento */}
         <div className="space-y-2">
           <Label>Data de Nascimento</Label>
           <Controller
@@ -92,7 +91,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Parentesco */}
         <div className="space-y-2">
           <Label>Parentesco</Label>
           <Controller
@@ -119,7 +117,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Sexo */}
         <div className="space-y-2">
           <Label>Sexo</Label>
           <Controller
@@ -149,7 +146,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Estado Civil */}
         <div className="space-y-2">
           <Label>Estado Civil</Label>
           <Controller
@@ -179,7 +175,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Grau de Instrução */}
         <div className="space-y-2">
           <Label>Grau de Instrução</Label>
           <Controller
@@ -209,7 +204,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Forma de Controle do IR */}
         <div className="space-y-2">
           <Label>Forma de Controle do IR</Label>
           <Controller
@@ -239,7 +233,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Fumante */}
         <div className="space-y-2">
           <Controller
             control={control}
@@ -257,7 +250,6 @@ export function DependenteItem({
           />
         </div>
 
-        {/* Consome Álcool */}
         <div className="space-y-2">
           <Controller
             control={control}

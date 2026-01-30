@@ -125,7 +125,7 @@ export function CompanySwitchFlow() {
   const [telefoneValue, setTelefoneValue] = useState("");
   const [contadorTelefoneValue, setContadorTelefoneValue] = useState("");
   const [certificadoFile, setCertificadoFile] = useState<File | null>(null);
-  const [enviandoDocumentos, setEnviandoDocumentos] = useState(false);
+  // const [enviandoDocumentos, setEnviandoDocumentos] = useState(false);
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const [dadosCnpj, setDadosCnpj] = useState<{
     capitalSocial?: number;
@@ -355,7 +355,7 @@ export function CompanySwitchFlow() {
       .map((doc) => doc.file as { pdfbase64: string; fileName: string });
 
     try {
-      setEnviandoDocumentos(true);
+      // setEnviandoDocumentos(true);
       const docsResp = await service.enviarDocumentos(docsParaEnviar);
       if (!docsResp.sucesso || !("data" in docsResp) || !docsResp.data?.sucesso) {
         toast.error("Não foi possível enviar os documentos. Tente novamente.");
@@ -373,7 +373,7 @@ export function CompanySwitchFlow() {
       toast.success("Documentos enviados com sucesso.");
       return true;
     } finally {
-      setEnviandoDocumentos(false);
+      //setEnviandoDocumentos(false);
     }
   }
 
@@ -901,7 +901,7 @@ export function CompanySwitchFlow() {
                       </div>
                     </div>
                   ))}
-                  <div className="flex flex-wrap gap-3">
+                  {/* <div className="flex flex-wrap gap-3">
                     <Button
                       type="button"
                       variant="default"
@@ -918,7 +918,7 @@ export function CompanySwitchFlow() {
                     <p className="text-sm text-muted-foreground">
                       Use este botão se precisar reenviar os PDFs manualmente.
                     </p>
-                  </div>
+                  </div> */}
                 </div>
               </section>
             )}

@@ -35,7 +35,6 @@ export function DadosPessoais({
 }: DadosPessoaisProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* Estado de Nascimento */}
       <div className="space-y-2">
         <Label htmlFor={`ufNasc-${socioIndex}`}>Estado de Nascimento</Label>
         <Controller
@@ -73,7 +72,6 @@ export function DadosPessoais({
         )}
       </div>
 
-      {/* Município de Nascimento */}
       <div className="space-y-2">
         <Label htmlFor={`cidadeNasc-${socioIndex}`}>Município de Nascimento</Label>
         <Controller
@@ -120,7 +118,6 @@ export function DadosPessoais({
         )}
       </div>
 
-      {/* Sexo */}
       <div className="space-y-2">
         <Label htmlFor={`sexo-${socioIndex}`}>Sexo</Label>
         <Controller
@@ -153,7 +150,6 @@ export function DadosPessoais({
         )}
       </div>
 
-      {/* Raça/Cor */}
       <div className="space-y-2">
         <Label htmlFor={`racaCor-${socioIndex}`}>Raça/Cor</Label>
         <Controller
@@ -186,7 +182,6 @@ export function DadosPessoais({
         )}
       </div>
 
-      {/* Estado Civil */}
       <div className="space-y-2">
         <Label htmlFor={`estadoCivil-${socioIndex}`}>Estado Civil</Label>
         <Controller
@@ -221,7 +216,6 @@ export function DadosPessoais({
         )}
       </div>
 
-      {/* Grau de Instrução */}
       <div className="space-y-2">
         <Label htmlFor={`escolaridade-${socioIndex}`}>Grau de Instrução</Label>
         <Controller

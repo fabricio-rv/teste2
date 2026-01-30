@@ -10,7 +10,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import type { ColaboradorFormData, ProlaboreFormData } from "./prolabore-schema";
 
-// Tipo com dependentes opcional
 export type ProlaboreFormValues = {
   quantidadeDeColaboradores: number;
   socios: Array<{

@@ -26,9 +26,10 @@ export function Dependentes({
 }: DependentesProps) {
   return (
     <div className="space-y-4">
-      {dependentes?.map((dependente, dependenteIndex) => (
+      {dependentes?.map((_, dependenteIndex) => (
         <DependenteItem
-          key={`dependente-${socioIndex}-${dependente.cpf}`}
+          //biome-ignore lint/suspicious/noArrayIndexKey: Não há ID único disponível /
+          key={`dependente-${socioIndex}-${dependenteIndex}`}
           control={control}
           socioIndex={socioIndex}
           dependenteIndex={dependenteIndex}
