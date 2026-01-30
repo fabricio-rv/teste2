@@ -406,14 +406,14 @@ export default function LandingPage() {
             <div className="flex gap-4">
               <button
                 type="button"
-                onClick={() => console.log("Termos de Uso")}
+                //onClick={() => console.log("Termos de Uso")}
                 className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
                 Termos de Uso
               </button>
               <button
                 type="button"
-                onClick={() => console.log("Privacidade")}
+                //onClick={() => console.log("Privacidade")}
                 className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
                 Privacidade

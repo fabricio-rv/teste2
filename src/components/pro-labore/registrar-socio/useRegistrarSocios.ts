@@ -420,13 +420,12 @@ export const useRegistrarSocios = () => {
 
       const response = await cadastroSocioProlaboreService.exec(dadosParaEnviar);
 
-      console.log("respota do cadastro do socio", response);
       if (response.success || response.sucesso) {
-        // localStorage.removeItem(STORAGE_KEY);
-        // form.reset({
-        //   quantidadeDeColaboradores: 1,
-        //   socios: [getColaboradorDefaultValues()],
-        // });
+        localStorage.removeItem(STORAGE_KEY);
+        form.reset({
+          quantidadeDeColaboradores: 1,
+          socios: [getColaboradorDefaultValues()],
+        });
 
         toast.success("Sócios cadastrados com sucesso!");
         navigate({ to: "/pro-labore/inicial" });

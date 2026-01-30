@@ -49,17 +49,7 @@ export function ProLaborePage() {
     }
   };
 
-  const handleEditarSocioProlabore = () => {
-    if (!temsocio) {
-      setShowNoSocioModal(true);
-    } else {
-      // navigate({ to: '/pro-labore/editar-socios' });
-    }
-  };
-
   if (step !== "main") {
-    // Para os outros steps, você pode criar páginas separadas
-    // ou implementar os componentes aqui
     return (
       <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background">
         <div className="container mx-auto px-4 py-8">
@@ -104,7 +94,6 @@ export function ProLaborePage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background">
       <div className="container mx-auto px-4 py-8 space-y-8">
-        {/* Header */}
         <header className="flex items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => navigate({ to: "/dashboard" })} className="gap-2">
             <ArrowLeft className="h-4 w-4" />
@@ -112,7 +101,6 @@ export function ProLaborePage() {
           </Button>
         </header>
 
-        {/* Main Content */}
         <Card className="shadow-lg">
           <CardHeader>
             <div className="flex items-center gap-3">
@@ -131,7 +119,6 @@ export function ProLaborePage() {
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
                 onClick={() => {
-                  // Navegação para cadastro de sócios
                   navigate({ to: "/pro-labore/registrar-socio" });
                 }}
               >
@@ -177,7 +164,9 @@ export function ProLaborePage() {
               <Button
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
-                onClick={handleEditarSocioProlabore}
+                onClick={() => {
+                  navigate({ to: "/pro-labore/alterar-dados-socio" });
+                }}
                 disabled={!temsocio}
               >
                 <Edit2 className="h-10 w-10 text-primary" />
@@ -190,7 +179,6 @@ export function ProLaborePage() {
               </Button>
             </div>
 
-            {/* Mensagem quando não tem sócios */}
             {!temsocio && (
               <Card className="border-dashed">
                 <CardContent className="pt-6">
@@ -222,7 +210,6 @@ export function ProLaborePage() {
         </Card>
       </div>
 
-      {/* Modal de Confirmação */}
       <AlertDialog open={showNoSocioModal} onOpenChange={setShowNoSocioModal}>
         <AlertDialogContent>
           <AlertDialogHeader>

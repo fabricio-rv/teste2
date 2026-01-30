@@ -193,7 +193,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         ],
         contexto: "string",
       };
-      console.log("request", request);
+   //   console.log("request", request);
       const pixResponse = await pixService.exec(request);
 
       if (!pixResponse.sucesso) {
@@ -222,7 +222,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
   };
 
   const handlePixPayment = async () => {
-    console.log("verificando ", pixData);
+  //  console.log("verificando ", pixData);
     if (!pixData) {
       await generatePixQRCode();
       return;
