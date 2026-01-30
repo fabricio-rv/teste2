@@ -22,15 +22,9 @@ interface DadosTrabalhistasProps {
   formatCurrency: (value: string) => string;
 }
 
-export function DadosTrabalhistas({
-  control,
-  socioIndex,
-  errors,
-  formatCurrency,
-}: DadosTrabalhistasProps) {
+export function DadosTrabalhistas({ control, socioIndex, errors }: DadosTrabalhistasProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* Optante FGTS */}
       <Controller
         control={control}
         name={`socios.${socioIndex}.optanteFGTS`}
@@ -46,7 +40,6 @@ export function DadosTrabalhistas({
         )}
       />
 
-      {/* Tipo de Contrato */}
       <div className="space-y-2">
         <Label htmlFor={`tipoContrato-${socioIndex}`}>Tipo de Contrato</Label>
         <Controller
@@ -81,7 +74,6 @@ export function DadosTrabalhistas({
         )}
       </div>
 
-      {/* Tipo de Vínculo */}
       <div className="space-y-2">
         <Label htmlFor={`tipoVinculo-${socioIndex}`}>Tipo de Vínculo</Label>
         <Controller
@@ -116,7 +108,6 @@ export function DadosTrabalhistas({
         )}
       </div>
 
-      {/* Categoria de Contrato */}
       <div className="space-y-2">
         <Label htmlFor={`categoriaContrato-${socioIndex}`}>Categoria de Contrato</Label>
         <Controller
@@ -151,7 +142,6 @@ export function DadosTrabalhistas({
         )}
       </div>
 
-      {/* Categoria eSocial */}
       <div className="space-y-2">
         <Label htmlFor={`categoriaESocial-${socioIndex}`}>Categoria eSocial</Label>
         <Controller
@@ -186,7 +176,6 @@ export function DadosTrabalhistas({
         )}
       </div>
 
-      {/* Tipo de Salário */}
       <div className="space-y-2">
         <Label htmlFor={`tipoSalario-${socioIndex}`}>Tipo de Salário</Label>
         <Controller
@@ -221,23 +210,69 @@ export function DadosTrabalhistas({
         )}
       </div>
 
-      {/* Salário */}
       <div className="space-y-2">
         <Label htmlFor={`salario-${socioIndex}`}>Salário (R$)</Label>
         <Controller
           control={control}
           name={`socios.${socioIndex}.salario`}
-          render={({ field }) => (
-            <Input
-              id={`salario-${socioIndex}`}
-              placeholder="0,00"
-              value={formatCurrency(field.value?.toString() || "0")}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, "");
-                field.onChange(parseFloat(value) / 100);
-              }}
-            />
-          )}
+          render={({ field }) => {
+            const formatToBRL = (value: number) => {
+              return new Intl.NumberFormat("pt-BR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }).format(value);
+            };
+
+            const parseFromBRL = (formattedValue: string) => {
+              const cleaned = formattedValue
+                .replace(/\./g, "")
+                .replace(",", ".")
+                .replace(/[^\d.-]/g, "");
+
+              return parseFloat(cleaned) || 0;
+            };
+
+            return (
+              <Input
+                id={`salario-${socioIndex}`}
+                placeholder="0,00"
+                value={formatToBRL(field.value || 0)}
+                onChange={(e) => {
+                  const cursorPosition = e.target.selectionStart;
+                  const rawValue = e.target.value;
+
+                  const cleanedValue = rawValue.replace(/[^\d,]/g, "");
+
+                  if (!cleanedValue) {
+                    field.onChange(0);
+                    return;
+                  }
+
+                  const numericValue = parseFromBRL(cleanedValue);
+
+                  if (!Number.isNaN(numericValue)) {
+                    field.onChange(numericValue);
+                  }
+
+                  setTimeout(() => {
+                    if (e.target.selectionStart !== cursorPosition) {
+                      e.target.setSelectionRange(cursorPosition, cursorPosition);
+                    }
+                  }, 0);
+                }}
+                onFocus={(e) => {
+                  if (field.value === 0) {
+                    e.target.value = "";
+                  }
+                }}
+                onBlur={(e) => {
+                  if (!e.target.value.trim()) {
+                    field.onChange(0);
+                  }
+                }}
+              />
+            );
+          }}
         />
         {errors.socios?.[socioIndex]?.salario && (
           <p className="text-sm text-destructive">{errors.socios[socioIndex]?.salario?.message}</p>

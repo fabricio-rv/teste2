@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Logo from "@/assets/LogoLarge.png";
+import PagamentoSemRegistro from "@/components/register/PagamentoSemRegistro";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -22,6 +23,7 @@ const pages = {
   step3: Step3,
   planos: Planos,
   pagamentoDoPlano: Pagamento,
+  pagamentoSemRegistro: PagamentoSemRegistro,
   atividadeNaoRealizada: AtividadeNaoRealizada,
   screenChangePasswordFirstAccess: ScreenChangePasswordFirstAccess,
 };

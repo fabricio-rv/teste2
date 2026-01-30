@@ -1,8 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { IoCall, IoIdCard, IoMail, IoPerson } from "react-icons/io5";
+import { toast } from "sonner";
+import { VerificaçãoEmailCadastradoService } from "@/services/api/register/VerificacaoEmailCadastradoService";
 import type { IPagesRegister } from "../../../pages/register/Register";
 import { httpClientInstance } from "../../../services/httpClientInstance";
 import { RastreioUsuarioService } from "../../../services/register/rastreioUsuarioService";
@@ -20,8 +23,12 @@ type StepOneProps = {
 
 export default function Step1({ nextPage }: StepOneProps) {
   const { setFullName, setEmail, setPhoneNumber, setCPF } = useRegisterStore();
-
+  const { setDadosVerificacaoEmail } = useRegisterStore.getState();
+  const navigate = useNavigate();
   const rastreioUsuarioService = new RastreioUsuarioService(httpClientInstance);
+  const verificaçãoEmailCadastradoService = new VerificaçãoEmailCadastradoService(
+    httpClientInstance,
+  );
 
   const {
     control,
@@ -73,18 +80,49 @@ export default function Step1({ nextPage }: StepOneProps) {
           return;
         }
 
-        const phoneNumberFormatted = dados.phoneNumber
-          ? formatNumeroCelular(dados.phoneNumber)
-          : "";
+        const resp = await verificaçãoEmailCadastradoService.exec(dados.email);
+        if (!resp.sucesso) {
+          toast.error("O sistema se encontra indiponivel tente novamente mais tarde");
+          return;
+        } else if (resp.status.emailJaCadastrado) {
+          if (resp.status.dataFatura !== null || resp.status.dataPagamentoPix !== null) {
+            if (resp.status.possuiSenha) {
+              toast.error(
+                `No sistema consta que você ja possui um cadastro valido pago com o email:${dados.email}, faça o login.`,
+                {
+                  duration: 10000,
+                },
+              );
+              return;
+            } else {
+              toast.error(
+                `Verificamos que já tem um cadastro com esse email, porém falta a criação da senha de acesso. Já foi enviado uma senha temporária para seu email: ${dados.email}.`,
+                {
+                  duration: 10000,
+                },
+              );
+              navigate({
+                to: "/auth/primeiro-acesso",
+              });
+            }
+          } else {
+            setDadosVerificacaoEmail(resp);
+            nextPage("pagamentoSemRegistro");
+          }
+        } else {
+          const phoneNumberFormatted = dados.phoneNumber
+            ? formatNumeroCelular(dados.phoneNumber)
+            : "";
 
-        setFullName(dados.fullName);
-        setEmail(dados.email);
-        setPhoneNumber(phoneNumberFormatted);
-        setCPF(dados.cpf);
+          setFullName(dados.fullName);
+          setEmail(dados.email);
+          setPhoneNumber(phoneNumberFormatted);
+          setCPF(dados.cpf);
 
-        await enviarDadosParaServidor(dados);
+          await enviarDadosParaServidor(dados);
 
-        nextPage("step2");
+          nextPage("step2");
+        }
       } catch (error) {
         console.error("❌ Erro completo no processo de cadastro:");
         console.error("Mensagem:", error);

@@ -35,7 +35,6 @@ export function Endereco({
 }: EnderecoProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* CEP */}
       <div className="space-y-2">
         <Label htmlFor={`cep-${socioIndex}`}>CEP</Label>
         <Controller
@@ -66,7 +65,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Tipo de Logradouro */}
       <div className="space-y-2">
         <Label htmlFor={`tipoLogradouro-${socioIndex}`}>Tipo de Logradouro</Label>
         <Controller
@@ -101,7 +99,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Logradouro */}
       <div className="space-y-2">
         <Label htmlFor={`logradouro-${socioIndex}`}>Logradouro</Label>
         <Controller
@@ -118,7 +115,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Número */}
       <div className="space-y-2">
         <Label htmlFor={`numero-${socioIndex}`}>Número</Label>
         <Controller
@@ -135,7 +131,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Bairro */}
       <div className="space-y-2">
         <Label htmlFor={`bairro-${socioIndex}`}>Bairro</Label>
         <Controller
@@ -152,7 +147,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Cidade */}
       <div className="space-y-2">
         <Label htmlFor={`cidade-${socioIndex}`}>Cidade</Label>
         <Controller
@@ -169,7 +163,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Estado */}
       <div className="space-y-2">
         <Label htmlFor={`estado-${socioIndex}`}>Estado</Label>
         <Controller
@@ -186,7 +179,6 @@ export function Endereco({
         )}
       </div>
 
-      {/* Complemento */}
       <div className="space-y-2">
         <Label htmlFor={`complemento-${socioIndex}`}>Complemento (opcional)</Label>
         <Controller

@@ -548,35 +548,38 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       endereco: storeData.endereco,
       atividadesRegistro: storeData.atividadeRegistro,
     };
+    if (customerId) {
+      await processarPagamentoCartaoWeb(customerId);
+    } else {
+      try {
+        const response = (await registerService.exec(registerData)) as RegisterResponse;
+        if (!response?.sucesso || !response.data?.sucesso) {
+          console.error("❌ Erro ao criar usuário:", response);
+          alert("Erro ao criar usuário. Tente novamente.");
+          setPaymentStatus("error");
+          return;
+        }
 
-    try {
-      const response = (await registerService.exec(registerData)) as RegisterResponse;
-      if (!response?.sucesso || !response.data?.sucesso) {
-        console.error("❌ Erro ao criar usuário:", response);
-        alert("Erro ao criar usuário. Tente novamente.");
+        const createdCustomerId = response.data.customerIdStripe;
+
+        if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
+          console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
+          alert("❌ Erro no servidor: Customer não foi criado no Stripe.");
+          setPaymentStatus("error");
+          return;
+        }
+
+        setCustomerId(createdCustomerId);
+
+        await processarPagamentoCartaoWeb(createdCustomerId);
+      } catch (registerError) {
+        console.error("❌ Erro no RegisterService:", registerError);
+        const errorMessage =
+          registerError instanceof Error ? registerError.message : "Erro desconhecido";
+        alert(`Erro no cadastro: ${errorMessage}`);
         setPaymentStatus("error");
         return;
       }
-
-      const createdCustomerId = response.data.customerIdStripe;
-
-      if (typeof createdCustomerId !== "string" || !createdCustomerId.startsWith("cus_")) {
-        console.error("❌ Backend retornou customerIdStripe inválido:", createdCustomerId);
-        alert("❌ Erro no servidor: Customer não foi criado no Stripe.");
-        setPaymentStatus("error");
-        return;
-      }
-
-      setCustomerId(createdCustomerId);
-
-      await processarPagamentoCartaoWeb(createdCustomerId);
-    } catch (registerError) {
-      console.error("❌ Erro no RegisterService:", registerError);
-      const errorMessage =
-        registerError instanceof Error ? registerError.message : "Erro desconhecido";
-      alert(`Erro no cadastro: ${errorMessage}`);
-      setPaymentStatus("error");
-      return;
     }
   };
 

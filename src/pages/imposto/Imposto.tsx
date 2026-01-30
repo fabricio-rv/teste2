@@ -185,9 +185,8 @@ export default function ImpostosPage() {
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              Estimativa Mensal de Impostos
+              Estimativa do imposto de {periodoFormatado}
             </CardTitle>
-            <CardDescription>Previsão de valor a ser pago para {periodoFormatado}</CardDescription>
           </CardHeader>
           <CardContent>
             {loadingEstimativa ? (
@@ -218,7 +217,7 @@ export default function ImpostosPage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <DollarSign className="h-4 w-4" />
-                    <span>Valor Aproximadamente</span>
+                    <span>Valor Aproximado</span>
                   </div>
                   <p className="text-3xl font-bold text-primary">
                     {formatCurrency(estimativa.impostoAproximado)}

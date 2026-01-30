@@ -28,16 +28,9 @@ export const useRegistrarSocios = () => {
   const [cities, setCities] = useState<Record<number, City[]>>({});
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const searchAddressService = new SearchAddressService(httpClientInstance);
   const listMunicipiosProlaboreService = new ListMunicipiosProlaboreService();
   const cadastroSocioProlaboreService = new CadastroSocioProlaboreService(httpClientInstance);
-
-  // const maximumDateBirth = useMemo(() => {
-  //   const date = new Date();
-  //   date.setFullYear(date.getFullYear() - 16);
-  //   return date;
-  // }, []);
 
   const canAddMoreSocios = (quantidade: number): boolean => {
     if (subscriptionPlan === "1" || subscriptionPlan === "2") {
@@ -46,7 +39,6 @@ export const useRegistrarSocios = () => {
     return true;
   };
 
-  // Funções para criar valores padrão
   const getColaboradorDefaultValues = (): ColaboradorFormData => {
     return {
       nome: "",

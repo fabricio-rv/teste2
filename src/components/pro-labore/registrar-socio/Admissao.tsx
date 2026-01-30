@@ -22,7 +22,6 @@ interface AdmissaoProps {
 export function Admissao({ control, socioIndex, errors }: AdmissaoProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {/* Indicativo de Admissão */}
       <div className="space-y-2">
         <Label htmlFor={`indicativoAdmissao-${socioIndex}`}>Indicativo de Admissão</Label>
         <Controller
@@ -57,7 +56,6 @@ export function Admissao({ control, socioIndex, errors }: AdmissaoProps) {
         )}
       </div>
 
-      {/* Tipo de Admissão */}
       <div className="space-y-2">
         <Label htmlFor={`tipoAdmissao-${socioIndex}`}>Tipo de Admissão</Label>
         <Controller
@@ -92,7 +90,6 @@ export function Admissao({ control, socioIndex, errors }: AdmissaoProps) {
         )}
       </div>
 
-      {/* Tipo de Regime Previdenciário */}
       <div className="space-y-2">
         <Label htmlFor={`tipoRegimePrevidenciario-${socioIndex}`}>
           Tipo de Regime Previdenciário
@@ -129,7 +126,6 @@ export function Admissao({ control, socioIndex, errors }: AdmissaoProps) {
         )}
       </div>
 
-      {/* Tipo de Regime Trabalhista */}
       <div className="space-y-2">
         <Label htmlFor={`tipoRegimeTrabalhista-${socioIndex}`}>Tipo de Regime Trabalhista</Label>
         <Controller

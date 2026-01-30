@@ -43,7 +43,6 @@ export function SocioForm({
       />
 
       <CardContent className="space-y-6 pt-6">
-        {/* Dados Básicos */}
         <SectionTitle title="Dados Básicos" />
         <DadosBasicos
           control={control}
@@ -54,7 +53,6 @@ export function SocioForm({
           calcularIdade={calcularIdade}
         />
 
-        {/* Endereço */}
         <SectionTitle title="Endereço" />
         <Endereco
           control={control}
@@ -65,7 +63,6 @@ export function SocioForm({
           formatCEP={formatCEP}
         />
 
-        {/* Dados Pessoais */}
         <SectionTitle title="Dados Pessoais" />
         <DadosPessoais
           control={control}
@@ -77,11 +74,9 @@ export function SocioForm({
           getCityOptions={() => getCityOptions(socioIndex)}
         />
 
-        {/* Deficiências */}
         <SectionTitle title="Deficiências" />
         <Deficiencias control={control} socioIndex={socioIndex} />
 
-        {/* Dados Trabalhistas */}
         <SectionTitle title="Dados Trabalhistas" />
         <DadosTrabalhistas
           control={control}
@@ -90,15 +85,12 @@ export function SocioForm({
           formatCurrency={formatCurrency}
         />
 
-        {/* Condições de Trabalho */}
         <SectionTitle title="Condições de Trabalho" />
         <CondicoesTrabalho control={control} socioIndex={socioIndex} errors={errors} />
 
-        {/* Admissão */}
         <SectionTitle title="Admissão" />
         <Admissao control={control} socioIndex={socioIndex} errors={errors} />
 
-        {/* Dependentes */}
         <SectionTitle title="Dependentes" />
         <Dependentes
           socioIndex={socioIndex}
