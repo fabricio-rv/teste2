@@ -188,7 +188,7 @@ export default function LoginDelete() {
                   <div className="flex flex-col items-end gap-1">
                     <button
                       type="button"
-                      onClick={() => console.log("Esqueci senha")}
+                     // onClick={() => console.log("Esqueci senha")}
                       className="text-primary hover:underline bg-transparent border-none p-0 cursor-pointer"
                     >
                       Esqueci minha senha

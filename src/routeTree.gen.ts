@@ -16,6 +16,7 @@ import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
 import { Route as ProLaboreRegistrarSocioRouteImport } from './routes/pro-labore/registrar-socio'
 import { Route as ProLaboreInicialRouteImport } from './routes/pro-labore/inicial'
+import { Route as ProLaboreAlterarDadosSocioRouteImport } from './routes/pro-labore/alterar-dados-socio'
 import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
 import { Route as ClientesTodosClientesRouteImport } from './routes/clientes/todosClientes'
 import { Route as ClientesClientePJRouteImport } from './routes/clientes/clientePJ'
@@ -70,6 +71,12 @@ const ProLaboreInicialRoute = ProLaboreInicialRouteImport.update({
   path: '/pro-labore/inicial',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProLaboreAlterarDadosSocioRoute =
+  ProLaboreAlterarDadosSocioRouteImport.update({
+    id: '/pro-labore/alterar-dados-socio',
+    path: '/pro-labore/alterar-dados-socio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const NotaFiscalEmitirRoute = NotaFiscalEmitirRouteImport.update({
   id: '/nota-fiscal/emitir',
   path: '/nota-fiscal/emitir',
@@ -171,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company': typeof CompanyIndexRoute
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company': typeof CompanyIndexRoute
@@ -226,6 +235,7 @@ export interface FileRoutesById {
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
+  '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
   '/company/': typeof CompanyIndexRoute
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
     | '/company'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
     | '/company'
@@ -309,6 +321,7 @@ export interface FileRouteTypes {
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
     | '/nota-fiscal/emitir'
+    | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
     | '/company/'
@@ -337,6 +350,7 @@ export interface RootRouteChildren {
   ClientesClientePJRoute: typeof ClientesClientePJRoute
   ClientesTodosClientesRoute: typeof ClientesTodosClientesRoute
   NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
+  ProLaboreAlterarDadosSocioRoute: typeof ProLaboreAlterarDadosSocioRoute
   ProLaboreInicialRoute: typeof ProLaboreInicialRoute
   ProLaboreRegistrarSocioRoute: typeof ProLaboreRegistrarSocioRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
@@ -406,6 +420,13 @@ declare module '@tanstack/react-router' {
       path: '/pro-labore/inicial'
       fullPath: '/pro-labore/inicial'
       preLoaderRoute: typeof ProLaboreInicialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro-labore/alterar-dados-socio': {
+      id: '/pro-labore/alterar-dados-socio'
+      path: '/pro-labore/alterar-dados-socio'
+      fullPath: '/pro-labore/alterar-dados-socio'
+      preLoaderRoute: typeof ProLaboreAlterarDadosSocioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nota-fiscal/emitir': {
@@ -545,6 +566,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientesClientePJRoute: ClientesClientePJRoute,
   ClientesTodosClientesRoute: ClientesTodosClientesRoute,
   NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
+  ProLaboreAlterarDadosSocioRoute: ProLaboreAlterarDadosSocioRoute,
   ProLaboreInicialRoute: ProLaboreInicialRoute,
   ProLaboreRegistrarSocioRoute: ProLaboreRegistrarSocioRoute,
   CompanyIndexRoute: CompanyIndexRoute,

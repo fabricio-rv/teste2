@@ -25,7 +25,6 @@ export class SociosProLaboreService implements ISociosProLaboreService {
       if (response.sucesso === false) {
         throw new Error("Falha ao buscar dados dos socios");
       }
-
       return response.data;
     } catch (error: unknown) {
       console.error("❌ Erro ao buscar empresa:", error);

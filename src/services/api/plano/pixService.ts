@@ -60,7 +60,6 @@ export class PixService implements IPixService {
         },
       });
 
-      console.log(response);
       if (!response.sucesso) {
         throw new Error("Falha ao gerar PIX responde");
       }

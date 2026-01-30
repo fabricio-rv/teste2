@@ -41,7 +41,6 @@ export class GetListaPagamentoService {
       throw new Error("Erro ao obter lista de pagamentos feitos");
     }
 
-    console.log("respota", response.data);
     return response.data;
   }
 }

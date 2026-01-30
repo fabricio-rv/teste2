@@ -1,4 +1,5 @@
 export interface DependenteFormDataDTO {
+  id?: number;
   nome: string;
   cpf: string;
   dataNasc: Date;
@@ -23,6 +24,8 @@ export interface EnderecoFormDataDTO {
 }
 
 export interface ColaboradorFormDataDTO {
+  id?: number;
+  codigoFuncPessoa?: string;
   nome: string;
   cpf: string;
   dataAdmissao: Date;
@@ -67,6 +70,7 @@ export interface ProlaboreFormDataDTO {
 }
 
 export interface SocioProlaboreDTO {
+  id?: number;
   nome: string;
   cpf: string;
   dataNasc: Date;

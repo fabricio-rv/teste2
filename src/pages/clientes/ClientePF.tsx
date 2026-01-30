@@ -83,7 +83,6 @@ export default function ClientePFDetailsPage() {
     }
     toggleEditMode();
   };
-  console.log(customer);
 
   if (!customerId) {
     return (

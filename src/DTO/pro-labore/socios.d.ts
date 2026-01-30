@@ -3,8 +3,8 @@ export type SociosProLaboreDTO = {
   codigoFuncPessoa: string;
   nome: string;
   cpf: string;
-  dataNasc: string;
-  dataAdmissao: string;
+  dataNasc: Date;
+  dataAdmissao: Date;
   endereco: EnderecoDTO;
   telefone: string;
   email: string;
@@ -22,7 +22,7 @@ export type SociosProLaboreDTO = {
   escolaridade: number;
   salario: number;
   tipoSalario: string;
-  agenteNocivo: string;
+  agenteNocivo: string; //ok
   jaExposto: string;
   nomeMae: string;
   tipoRegimePrevidenciario: string;
@@ -33,6 +33,7 @@ export type SociosProLaboreDTO = {
   tipoVinculo: string;
   categoriaContrato: string;
   categoriaESocial: string;
+  cidadeNasc: string;
   indicativoAdmissao: string;
   dependentes: DependenteDTO[];
 };
@@ -51,7 +52,7 @@ export type EnderecoDTO = {
 export type DependenteDTO = {
   id: number;
   nome: string;
-  dataNasc: string;
+  dataNasc: Date;
   parentesco: string;
   cpf: string;
   sexo: number;
