@@ -14,6 +14,7 @@ import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
+import { Route as SocietarioGeralRouteImport } from './routes/societario/geral'
 import { Route as ProLaboreRegistrarSocioRouteImport } from './routes/pro-labore/registrar-socio'
 import { Route as ProLaboreInicialRouteImport } from './routes/pro-labore/inicial'
 import { Route as ProLaboreCalcularRouteImport } from './routes/pro-labore/calcular'
@@ -60,6 +61,11 @@ const ConsultaNfBoletoIndexRoute = ConsultaNfBoletoIndexRouteImport.update({
 const CompanyIndexRoute = CompanyIndexRouteImport.update({
   id: '/company/',
   path: '/company/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SocietarioGeralRoute = SocietarioGeralRouteImport.update({
+  id: '/societario/geral',
+  path: '/societario/geral',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProLaboreRegistrarSocioRoute = ProLaboreRegistrarSocioRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/pro-labore/calcular': typeof ProLaboreCalcularRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/pro-labore/calcular': typeof ProLaboreCalcularRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/pro-labore/calcular': typeof ProLaboreCalcularRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/societario/geral': typeof SocietarioGeralRoute
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/pro-labore/calcular'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/societario/geral'
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/pro-labore/calcular'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/societario/geral'
     | '/company'
     | '/consulta-nf-boleto'
     | '/dashboard'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/pro-labore/calcular'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/societario/geral'
     | '/company/'
     | '/consulta-nf-boleto/'
     | '/dashboard/'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   ProLaboreCalcularRoute: typeof ProLaboreCalcularRoute
   ProLaboreInicialRoute: typeof ProLaboreInicialRoute
   ProLaboreRegistrarSocioRoute: typeof ProLaboreRegistrarSocioRoute
+  SocietarioGeralRoute: typeof SocietarioGeralRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       path: '/company'
       fullPath: '/company'
       preLoaderRoute: typeof CompanyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/societario/geral': {
+      id: '/societario/geral'
+      path: '/societario/geral'
+      fullPath: '/societario/geral'
+      preLoaderRoute: typeof SocietarioGeralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pro-labore/registrar-socio': {
@@ -590,6 +610,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProLaboreCalcularRoute: ProLaboreCalcularRoute,
   ProLaboreInicialRoute: ProLaboreInicialRoute,
   ProLaboreRegistrarSocioRoute: ProLaboreRegistrarSocioRoute,
+  SocietarioGeralRoute: SocietarioGeralRoute,
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
