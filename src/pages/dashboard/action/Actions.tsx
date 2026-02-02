@@ -42,6 +42,13 @@ export function DashboardActions({ onNavigate }: DashboardActionProps) {
       description: "Vizualise, cadastre, altere e emita",
       path: "/pro-labore/inicial",
     },
+    {
+      id: "societário",
+      icon: Users,
+      title: "Societário",
+      description: "Assuntos em geral",
+      path: "/societario/geral",
+    },
   ];
 
   return (

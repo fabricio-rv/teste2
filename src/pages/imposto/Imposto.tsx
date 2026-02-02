@@ -91,7 +91,7 @@ export default function ImpostosPage() {
         mes: selectedMonth,
         ano: selectedYear,
       });
-
+      console.log("imposto: ", response);
       setUri(response);
 
       toast.success("Documento gerado com sucesso", {
