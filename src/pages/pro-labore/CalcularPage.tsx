@@ -87,15 +87,33 @@ export function CalcularPage() {
 
   const calcularIRRF = (valor: number, inss: number): number => {
     const baseCalculo = valor - inss;
-    let ir = 0;
 
-    if (baseCalculo <= 2428.8) ir = 0;
-    else if (baseCalculo <= 2826.65) ir = baseCalculo * 0.075 - 182.16;
-    else if (baseCalculo <= 3751.05) ir = baseCalculo * 0.15 - 394.16;
-    else if (baseCalculo <= 4664.68) ir = baseCalculo * 0.225 - 675.49;
-    else ir = baseCalculo * 0.275 - 908.73;
+    if (valor <= 5000) {
+      return 0;
+    }
 
-    return Math.max(0, Math.round(ir * 100) / 100);
+    let impostoTabela = 0;
+    if (baseCalculo <= 2428.8) {
+      impostoTabela = 0;
+    } else if (baseCalculo <= 2826.65) {
+      impostoTabela = baseCalculo * 0.075 - 182.16;
+    } else if (baseCalculo <= 3751.05) {
+      impostoTabela = baseCalculo * 0.15 - 394.16;
+    } else if (baseCalculo <= 4664.68) {
+      impostoTabela = baseCalculo * 0.225 - 675.49;
+    } else {
+      impostoTabela = baseCalculo * 0.275 - 908.73;
+    }
+
+    impostoTabela = Math.max(0, impostoTabela);
+
+    if (valor <= 7350) {
+      const redutor = 978.62 - 0.133145 * valor;
+      const impostoComReducao = impostoTabela - redutor;
+      return Math.max(0, Math.round(impostoComReducao * 100) / 100);
+    }
+
+    return Math.round(impostoTabela * 100) / 100;
   };
 
   const formatarReal = (valor: number): string => {
