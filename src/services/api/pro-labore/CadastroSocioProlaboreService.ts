@@ -26,6 +26,7 @@ export class CadastroSocioProlaboreService implements ICadastroSocioProlaboreSer
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
+
       const response = await this.httpClient.request<CadastroSocioProlaboreResponse>({
         url: "/prolabore/cadastro-admissao",
         method: "post",
@@ -34,12 +35,16 @@ export class CadastroSocioProlaboreService implements ICadastroSocioProlaboreSer
       });
 
       if (!response.sucesso) {
-        const errorResponse = response as any;
-        throw new Error(errorResponse.mensagem || "Erro ao cadastrar sócio(s).");
+        throw new Error(response.mensagem || "Erro ao cadastrar sócio(s).");
       }
 
-      const successResponse = response as any;
-      return successResponse;
+      const responseData = response.data as CadastroSocioProlaboreResponse;
+
+      if (!responseData.sucesso) {
+        throw new Error(responseData.mensagem || "Erro ao cadastrar sócio(s).");
+      }
+
+      return responseData;
     } catch (error) {
       console.error("❌ Erro no CadastroSocioProlaboreService:", error);
       throw error;

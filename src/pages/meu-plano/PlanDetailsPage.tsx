@@ -153,7 +153,7 @@ export default function PlanDetailsPage() {
 
       // Carregar lista de pagamentos
       const response = await getListaPagamentoService.exec();
-     // console.log("tela principal", response);
+      // console.log("tela principal", response);
 
       // Verificar se a resposta é um array
       if (Array.isArray(response)) {
