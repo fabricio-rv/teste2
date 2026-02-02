@@ -4,7 +4,7 @@ import { Box, Container, Label } from "./styles";
 interface CheckboxProps {
   checked: boolean;
   onChange: (newValue: boolean) => void;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   variant?: "white" | "primary" | "secondary";
 }
 

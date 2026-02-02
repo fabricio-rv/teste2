@@ -32,15 +32,6 @@ export function ProLaborePage() {
     }
   };
 
-  const handleCalculateProlabore = () => {
-    if (!temsocio) {
-      setShowNoSocioModal(true);
-    } else {
-      // Implementar navegação para cálculo
-      // navigate({ to: '/pro-labore/calcular' });
-    }
-  };
-
   const handleConfiguracaoAutomacaoProlabore = () => {
     if (!temsocio) {
       setShowNoSocioModal(true);
@@ -134,7 +125,9 @@ export function ProLaborePage() {
               <Button
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
-                onClick={handleCalculateProlabore}
+                onClick={() => {
+                  navigate({ to: "/pro-labore/calcular" });
+                }}
                 disabled={!temsocio}
               >
                 <Calculator className="h-10 w-10 text-primary" />
