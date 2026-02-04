@@ -11,6 +11,8 @@ interface SessionState {
   setSubscriptionPlan: (plan: string | undefined) => void;
   municipioEmpresa: string;
   setMunicipioEmpresa: (municipio: string | undefined) => void;
+  cpf: string;
+  setCpf: (cpf: string | undefined) => void;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -23,4 +25,6 @@ export const useSessionStore = create<SessionState>((set) => ({
   setSubscriptionPlan: (plan) => set({ subscriptionPlan: plan || "" }),
   municipioEmpresa: "",
   setMunicipioEmpresa: (municipio) => set({ municipioEmpresa: municipio || "" }),
+  cpf: "",
+  setCpf: (cpf) => set({ cpf: cpf || "" }),
 }));

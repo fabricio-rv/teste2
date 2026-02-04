@@ -12,6 +12,7 @@ export interface AuthResponse extends IUserSession {
   expiresIn: number;
   estadoRegistro?: RegisterState;
   municipio: string;
+  cpf: string;
 }
 
 export interface IAuthService {
