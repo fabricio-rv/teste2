@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Calculator, Edit2, Settings, Users } from "lucide-react";
+import { ArrowLeft, Calculator, Edit2, Users } from "lucide-react";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -29,14 +29,6 @@ export function ProLaborePage() {
       setStep("main");
     } else {
       navigate({ to: "/dashboard" });
-    }
-  };
-
-  const handleConfiguracaoAutomacaoProlabore = () => {
-    if (!temsocio) {
-      setShowNoSocioModal(true);
-    } else {
-      // navigate({ to: '/pro-labore/configuracao' });
     }
   };
 
@@ -135,21 +127,6 @@ export function ProLaborePage() {
                   <p className="font-semibold text-lg">Calcular Pró-Labore</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     Calcule o valor do pró-labore dos sócios
-                  </p>
-                </div>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
-                onClick={handleConfiguracaoAutomacaoProlabore}
-                disabled={!temsocio}
-              >
-                <Settings className="h-10 w-10 text-primary" />
-                <div className="text-center">
-                  <p className="font-semibold text-lg">Configuração da Automação</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Configure a automação do pró-labore
                   </p>
                 </div>
               </Button>

@@ -2,7 +2,6 @@ import { BarChart3, Calculator, Calendar, Download, FileSpreadsheet, FileText } 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Header } from "@/components/pro-labore/calcular/Header";
-import { ModalAutomatico } from "@/components/pro-labore/calcular/ModalAutomatico";
 import { useCalcularModal } from "@/components/pro-labore/calcular/useCalcularModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,11 +49,9 @@ export function CalcularPage() {
     socios,
     pdfUrls,
     gerarDocumentos,
-    idEmpresa,
   } = useCalcularModal();
 
   const [showManualModal, setShowManualModal] = useState(false);
-  const [showAutomaticoModal, setShowAutomaticoModal] = useState(false);
   const [gerarApenasEsteMes, setGerarApenasEsteMes] = useState(false);
   const [simulacoes, setSimulacoes] = useState<SimulacaoSocio[]>([]);
   const [documentoAtivo, setDocumentoAtivo] = useState<"envelope" | "relacao" | "relatorio">(
@@ -362,7 +359,7 @@ export function CalcularPage() {
                       <FileSpreadsheet className="h-5 w-5 text-primary" />
                       <CardTitle className="text-xl">Modo de Geração</CardTitle>
                     </div>
-                    <CardDescription>Escolha como deseja gerar os documentos</CardDescription>
+                    <CardDescription>Escolha a data e gere os documentos</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-6">
                     <div className="space-y-6">
@@ -373,7 +370,7 @@ export function CalcularPage() {
                           </div>
                           <h3 className="text-lg font-semibold mb-2">Modo Manual</h3>
                           <p className="text-muted-foreground text-sm mb-4">
-                            Gere os documentos para um período específico
+                            Gere os documentos para o mês selecionado
                           </p>
                           <Button
                             onClick={handleModoManual}
@@ -390,31 +387,9 @@ export function CalcularPage() {
                             ) : (
                               <>
                                 <Calculator className="mr-2 h-4 w-4" />
-                                Gerar Manualmente
+                                Gerar Documentos
                               </>
                             )}
-                          </Button>
-                        </div>
-                      </div>
-
-                      <div className=" rounded-xl hover:border-primary/50 transition-colors duration-300 bg-card">
-                        <div className="flex flex-col items-center text-center">
-                          <div className="p-4 rounded-full bg-green-100 dark:bg-green-900/30 mb-4">
-                            <FileText className="h-8 w-8 text-green-600 dark:text-green-400" />
-                          </div>
-                          <h3 className="text-lg font-semibold mb-2">Modo Automático</h3>
-                          <p className="text-muted-foreground text-sm mb-4">
-                            Configure agendamento automático
-                          </p>
-                          <Button
-                            onClick={() => setShowAutomaticoModal(true)}
-                            disabled={loading}
-                            className="w-full hover:bg-green-600 hover:text-white hover:border-green-600 transition-colors duration-200"
-                            variant="outline"
-                            size="lg"
-                          >
-                            <FileText className="mr-2 h-4 w-4" />
-                            Configurar Automático
                           </Button>
                         </div>
                       </div>
@@ -598,12 +573,6 @@ export function CalcularPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <ModalAutomatico
-        open={showAutomaticoModal}
-        onOpenChange={setShowAutomaticoModal}
-        idEmpresa={idEmpresa}
-      />
     </div>
   );
 }

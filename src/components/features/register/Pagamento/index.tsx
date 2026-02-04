@@ -231,7 +231,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       }
 
       setPixData(pixResponse);
-
+      console.log("customerId do pix", customerId)
       if (!customerId) {
         usuarioPix();
       }
