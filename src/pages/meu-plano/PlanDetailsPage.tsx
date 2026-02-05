@@ -67,7 +67,7 @@ export default function PlanDetailsPage() {
   const [clientSecret, setClientSecret] = useState("");
   const [ultimaMensalidade, setUltimaMensalidade] = useState<string>("");
 
-  const { subscriptionPlan, session } = useSessionStore();
+  const { subscriptionPlan, session , setSubscriptionPlan} = useSessionStore();
   const planosService = new PlanosService(httpClientInstance);
   const getCardService = new GetCardService(httpClientInstance);
   const getClientSecretService = new GetClientSecretService(httpClientInstance);
@@ -111,14 +111,12 @@ export default function PlanDetailsPage() {
     }
   };
 
-  // Função para processar a última mensalidade
   const processarUltimaMensalidade = (pagamentos: ListaPagamentoResponse[]) => {
     if (!pagamentos || pagamentos.length === 0) {
       setUltimaMensalidade("");
       return;
     }
 
-    // Filtrar apenas pagamentos com isOpen === true
     const pagamentosAbertos = pagamentos.filter((pagamento) => pagamento.isOpen === true);
 
     if (pagamentosAbertos.length === 0) {
@@ -126,19 +124,16 @@ export default function PlanDetailsPage() {
       return;
     }
 
-    // Encontrar o pagamento com data mais recente
     const pagamentoMaisRecente = pagamentosAbertos.reduce((maisRecente, atual) => {
       const dataRecente = new Date(maisRecente.createdAt);
       const dataAtual = new Date(atual.createdAt);
       return dataAtual > dataRecente ? atual : maisRecente;
     });
 
-    // Formatar a data
     const data = new Date(pagamentoMaisRecente.createdAt);
     const mes = data.toLocaleDateString("pt-BR", { month: "long" });
     const ano = data.getFullYear();
 
-    // Capitalizar primeira letra do mês
     const mesFormatado = mes.charAt(0).toUpperCase() + mes.slice(1);
 
     setUltimaMensalidade(`Última mensalidade paga de ${mesFormatado} de ${ano}`);
@@ -148,14 +143,11 @@ export default function PlanDetailsPage() {
     try {
       setIsLoading(true);
 
-      // Carregar dados em paralelo
       await Promise.all([loadPlanos(), loadPaymentMethod(), loadClientSecret()]);
 
-      // Carregar lista de pagamentos
       const response = await getListaPagamentoService.exec();
-      // console.log("tela principal", response);
+       console.log("tela principal", response);
 
-      // Verificar se a resposta é um array
       if (Array.isArray(response)) {
         processarUltimaMensalidade(response);
       } else {
@@ -250,9 +242,10 @@ export default function PlanDetailsPage() {
 
       const novoPlano = listaDePlanos.find((plano) => plano.id.toString() === novoPlanoId);
       if (novoPlano) {
+
         setPlanoDoUsuario(novoPlano);
         setShowPlanDialog(false);
-
+        setSubscriptionPlan(`${novoPlano.id}`)
         toast.success("Plano alterado com sucesso!");
       }
     } catch (error) {
@@ -347,7 +340,6 @@ export default function PlanDetailsPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              {/* Coluna da Esquerda: Informações do Plano */}
               <div className="space-y-6">
                 <Card className="shadow-lg">
                   <CardHeader>
@@ -399,13 +391,11 @@ export default function PlanDetailsPage() {
                             </div>
                           </div>
 
-                          {/* Botão PIX */}
                           <PixPlanButton
                             planId={planoDoUsuario.id.toString()}
                             planName={planoDoUsuario.nome}
                             amount={planoDoUsuario.prices[0].preco}
                             onSuccess={() => {
-                              // Recarregar dados após sucesso
                               loadSubscriptionData();
                               toast.success("Plano alterado com sucesso!");
                             }}
@@ -418,7 +408,6 @@ export default function PlanDetailsPage() {
                 </Card>
               </div>
 
-              {/* Coluna da Direita: Método de Pagamento E Alterar Plano */}
               <div className="space-y-6">
                 <Card className="shadow-lg">
                   <CardHeader>
