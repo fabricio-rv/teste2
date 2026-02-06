@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { PixPaymentState } from "@/DTO/meu-plano/pix";
 import { CheckPixService } from "@/services/api/plano/checkPixService";
-import { type PixRequest, PixService } from "@/services/api/plano/pixService";
+import {
+  type PixRequest,
+  PixSubscriptionService,
+} from "@/services/api/plano/PixSubscriptionService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
 export function usePixPayment(initialState?: Partial<PixPaymentState>) {
@@ -13,13 +16,15 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
     ...initialState,
   });
 
-  const pixService = new PixService(httpClientInstance);
+  const pixService = new PixSubscriptionService(httpClientInstance);
   const checkPixService = new CheckPixService(httpClientInstance);
 
   const criarCobrancaPix = useCallback(
     async (
       valor: number,
-      planId?: string,
+      planId: number,
+      priceId: number,
+      customerId?: string,
       tipoPagamento: "plano" | "conveniencia" | "outro" = "plano",
     ) => {
       setPixState((prev) => ({ ...prev, isLoading: true, error: undefined }));
@@ -27,6 +32,9 @@ export function usePixPayment(initialState?: Partial<PixPaymentState>) {
       try {
         const request: PixRequest = {
           valor,
+          priceId: priceId,
+          planId: planId,
+          customerId: customerId,
         };
 
         const response = await pixService.exec(request);

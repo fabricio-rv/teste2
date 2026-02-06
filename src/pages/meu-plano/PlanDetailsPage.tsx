@@ -66,8 +66,7 @@ export default function PlanDetailsPage() {
   const [latestPaymentMethod, setLatestPaymentMethod] = useState<CardType | null>(null);
   const [clientSecret, setClientSecret] = useState("");
   const [ultimaMensalidade, setUltimaMensalidade] = useState<string>("");
-
-  const { subscriptionPlan, session , setSubscriptionPlan} = useSessionStore();
+  const { subscriptionPlan, session, setSubscriptionPlan } = useSessionStore();
   const planosService = new PlanosService(httpClientInstance);
   const getCardService = new GetCardService(httpClientInstance);
   const getClientSecretService = new GetClientSecretService(httpClientInstance);
@@ -146,7 +145,6 @@ export default function PlanDetailsPage() {
       await Promise.all([loadPlanos(), loadPaymentMethod(), loadClientSecret()]);
 
       const response = await getListaPagamentoService.exec();
-       console.log("tela principal", response);
 
       if (Array.isArray(response)) {
         processarUltimaMensalidade(response);
@@ -242,10 +240,9 @@ export default function PlanDetailsPage() {
 
       const novoPlano = listaDePlanos.find((plano) => plano.id.toString() === novoPlanoId);
       if (novoPlano) {
-
         setPlanoDoUsuario(novoPlano);
         setShowPlanDialog(false);
-        setSubscriptionPlan(`${novoPlano.id}`)
+        setSubscriptionPlan(`${novoPlano.id}`);
         toast.success("Plano alterado com sucesso!");
       }
     } catch (error) {
@@ -392,9 +389,11 @@ export default function PlanDetailsPage() {
                           </div>
 
                           <PixPlanButton
-                            planId={planoDoUsuario.id.toString()}
+                            planId={planoDoUsuario.id}
                             planName={planoDoUsuario.nome}
                             amount={planoDoUsuario.prices[0].preco}
+                            customerId={session?.customerId}
+                            priceId={planoDoUsuario.prices[0].id}
                             onSuccess={() => {
                               loadSubscriptionData();
                               toast.success("Plano alterado com sucesso!");

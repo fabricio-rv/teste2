@@ -2,10 +2,12 @@ import type { HttpClient } from "@/interface/HttpClient";
 
 export interface PixRequest {
   valor: number;
-  planId?: string;
   tipoPagamento?: "plano" | "conveniencia" | "outro";
   clienteId?: string;
   clienteNome?: string;
+  priceId: number;
+  planId: number;
+  customerId?: string;
 }
 
 export interface PixResponse {
@@ -23,7 +25,7 @@ export interface IPixService {
   exec: (request: PixRequest) => Promise<PixResponse>;
 }
 
-export class PixService implements IPixService {
+export class PixSubscriptionService implements IPixService {
   private httpClient: HttpClient;
 
   constructor(httpClient: HttpClient) {
@@ -49,6 +51,9 @@ export class PixService implements IPixService {
           clienteId: "123",
           clienteTipo: "pessoa_fisica",
           nomeCliente: "João Silva",
+          priceId: request.priceId,
+          planId: request.planId,
+          customerId: request.customerId,
           itens: [
             {
               quantidade: 1,

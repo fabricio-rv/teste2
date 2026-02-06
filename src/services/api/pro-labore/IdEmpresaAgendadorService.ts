@@ -1,4 +1,4 @@
-import type { IdEmpresaAgendadorServiceDTO } from "@/DTO/pro-labore/calcular";
+import type { IdEmpresaAgendadorServiceDTO } from "@/DTO/pro-labore/documentos";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
 export interface IIdEmpresaAgendadorService {

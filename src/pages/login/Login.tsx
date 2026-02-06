@@ -88,7 +88,7 @@ export default function Login() {
       setMunicipioEmpresa(response.municipio);
       setSession(response);
       setToken(response.token);
-      setCpf(response.cpf)
+      setCpf(response.cpf);
 
       localStorage.setItem("token", response.token);
       if (response.refreshToken) {

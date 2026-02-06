@@ -8,7 +8,7 @@ import { RelatorioRelacaoCalculoService } from "@/services/api/pro-labore/Relato
 import { SociosProLaboreService } from "@/services/api/pro-labore/SociosProLaboreService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
-export function useCalcularModal() {
+export function useDocumentosModal() {
   const [isVisibleChartOptions, setIsVisibleChartOptions] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());

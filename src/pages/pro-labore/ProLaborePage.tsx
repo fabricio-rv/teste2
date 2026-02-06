@@ -47,7 +47,7 @@ export function ProLaborePage() {
                     {step === "step1"
                       ? "Registrar Sócio(s)"
                       : step === "step2"
-                        ? "Calcular Pró-Labore"
+                        ? "Documentos"
                         : step === "step3"
                           ? "Documentos Pró-Labore"
                           : step === "step4"
@@ -118,15 +118,15 @@ export function ProLaborePage() {
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
                 onClick={() => {
-                  navigate({ to: "/pro-labore/calcular" });
+                  navigate({ to: "/pro-labore/documentos" });
                 }}
                 disabled={!temsocio}
               >
                 <Calculator className="h-10 w-10 text-primary" />
                 <div className="text-center">
-                  <p className="font-semibold text-lg">Calcular Pró-Labore</p>
+                  <p className="font-semibold text-lg">Documentos</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Calcule o valor do pró-labore dos sócios
+                    Gere os documentos do(s) sócio(s)
                   </p>
                 </div>
               </Button>

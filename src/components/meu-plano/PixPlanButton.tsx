@@ -6,14 +6,22 @@ import { PixPaymentModal } from "./PixPaymentModal";
 import { usePixPayment } from "./usePixPayment";
 
 interface PixPlanButtonProps {
-  planId: string;
+  planId: number;
   planName: string;
   amount: number;
   onSuccess?: () => void;
   className?: string;
+  customerId?: string;
+  priceId: number;
 }
 
-export function PixPlanButton({ planId, amount, className }: PixPlanButtonProps) {
+export function PixPlanButton({
+  planId,
+  amount,
+  className,
+  customerId,
+  priceId,
+}: PixPlanButtonProps) {
   const [showPixModal, setShowPixModal] = useState(false);
   const { session } = useSessionStore();
   const { pixState, criarCobrancaPix, verificarPagamento, copiarCodigoPix } = usePixPayment();
@@ -25,7 +33,7 @@ export function PixPlanButton({ planId, amount, className }: PixPlanButtonProps)
     }
 
     try {
-      await criarCobrancaPix(amount, planId, "plano");
+      await criarCobrancaPix(amount, planId, priceId, customerId, "plano");
       setShowPixModal(true);
     } catch (error) {
       console.error("Erro ao criar pagamento PIX:", error);

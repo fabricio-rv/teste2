@@ -15,6 +15,9 @@ export interface PixRequest {
     },
   ];
   contexto: "string";
+  priceId: number;
+  planId: number;
+  customerId: string;
 }
 
 export interface PixResponse {
@@ -60,6 +63,9 @@ export class PixRegisterService implements IPixService {
             },
           ],
           contexto: "CADASTRO",
+          priceId: request.priceId,
+          planId: request.planId,
+          customerId: request.customerId,
         },
       });
 

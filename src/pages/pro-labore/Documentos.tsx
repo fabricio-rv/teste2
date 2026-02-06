@@ -1,8 +1,8 @@
 import { BarChart3, Calculator, Calendar, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Header } from "@/components/pro-labore/calcular/Header";
-import { useCalcularModal } from "@/components/pro-labore/calcular/useCalcularModal";
+import { Header } from "@/components/pro-labore/documentos/Header";
+import { useDocumentosModal } from "@/components/pro-labore/documentos/useDocuementosModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +38,7 @@ type SimulacaoSocio = {
   liquido: number;
 };
 
-export function CalcularPage() {
+export function DocumentosPage() {
   const {
     selectedMonth,
     setSelectedMonth,
@@ -49,7 +49,7 @@ export function CalcularPage() {
     socios,
     pdfUrls,
     gerarDocumentos,
-  } = useCalcularModal();
+  } = useDocumentosModal();
 
   const [showManualModal, setShowManualModal] = useState(false);
   const [gerarApenasEsteMes, setGerarApenasEsteMes] = useState(false);
@@ -203,7 +203,7 @@ export function CalcularPage() {
                 <Calculator className="h-10 w-10 text-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">Calcular Pró-labore</h1>
+                <h1 className="text-3xl font-bold text-foreground">Documentos</h1>
                 <p className="text-muted-foreground mt-1">
                   Selecione o período e visualize a simulação antes de gerar os documentos
                 </p>
@@ -368,7 +368,7 @@ export function CalcularPage() {
                           <div className="p-4 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-4">
                             <Calculator className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                           </div>
-                          <h3 className="text-lg font-semibold mb-2">Modo Manual</h3>
+
                           <p className="text-muted-foreground text-sm mb-4">
                             Gere os documentos para o mês selecionado
                           </p>
@@ -525,11 +525,9 @@ export function CalcularPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Calculator className="h-5 w-5" />
-              Modo Manual
+              Gerar
             </DialogTitle>
-            <DialogDescription>
-              Confirme as opções para geração manual dos documentos
-            </DialogDescription>
+            <DialogDescription>Confirme as opções para geração dos documentos</DialogDescription>
           </DialogHeader>
 
           <div className="py-4">

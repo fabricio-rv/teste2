@@ -207,6 +207,16 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
     try {
       const storeData = useRegisterStore.getState().getDadosCompletos();
 
+      let customerIdFromPix: string | undefined = customerId;
+
+      if (!customerIdFromPix) {
+        customerIdFromPix = await usuarioPix();
+
+        if (!customerIdFromPix) {
+          throw new Error("Não foi possível criar o usuário para pagamento PIX");
+        }
+      }
+
       const request: PixRequest = {
         cpfUsuario: storeData.cpf,
         nomeUsuario: storeData.fullName,
@@ -222,6 +232,9 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           },
         ],
         contexto: "string",
+        priceId: dadosPlano.planoId,
+        planId: dadosPlano.priceId,
+        customerId: customerIdFromPix,
       };
 
       const pixResponse = await pixService.exec(request);
@@ -231,10 +244,6 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       }
 
       setPixData(pixResponse);
-      console.log("customerId do pix", customerId)
-      if (!customerId) {
-        usuarioPix();
-      }
     } catch (error) {
       console.error("Erro ao gerar PIX:", error);
       setPaymentStatus("error");
@@ -294,6 +303,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
       }
 
       setCustomerId(createdCustomerId);
+      return createdCustomerId;
     } catch (registerError) {
       console.error("❌ Erro no RegisterService:", registerError);
       const errorMessage =
@@ -331,8 +341,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           planoId: dadosPlano?.planoId || 0,
           priceId: dadosPlano?.priceId || 0,
         };
-        // const response = await checkoutPixService.exec(requestData)
-        // console.log(response)
+
         await checkoutPixService.exec(requestData);
 
         await processPaymentSuccess();

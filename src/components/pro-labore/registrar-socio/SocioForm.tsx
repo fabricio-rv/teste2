@@ -77,7 +77,7 @@ export function SocioForm({
         <SectionTitle title="Deficiências" />
         <Deficiencias control={control} socioIndex={socioIndex} />
 
-        <SectionTitle title="Dados Trabalhistas" />
+        <SectionTitle title="Dados Trabalhistass" />
         <DadosTrabalhistas
           control={control}
           socioIndex={socioIndex}
