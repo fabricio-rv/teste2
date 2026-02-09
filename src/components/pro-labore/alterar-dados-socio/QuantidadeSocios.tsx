@@ -54,8 +54,6 @@ export type ProlaboreFormValues = {
     nomeMae: string;
     indicativoAdmissao: number;
     tipoAdmissao: number;
-    tipoRegimePrevidenciario: number;
-    tipoRegimeTrabalhista: number;
     dependentes?: Array<{
       nome: string;
       cpf: string;

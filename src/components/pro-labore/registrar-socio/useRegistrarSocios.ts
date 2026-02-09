@@ -81,8 +81,6 @@ export const useRegistrarSocios = () => {
       nomeMae: "",
       indicativoAdmissao: 0,
       tipoAdmissao: 0,
-      tipoRegimePrevidenciario: 0,
-      tipoRegimeTrabalhista: 0,
       dependentes: undefined,
     };
   };
@@ -403,8 +401,6 @@ export const useRegistrarSocios = () => {
           agenteNocivo: socio.agenteNocivo,
           jaExposto: socio.jaExposto.toString(),
           nomeMae: socio.nomeMae,
-          tipoRegimePrevidenciario: socio.tipoRegimePrevidenciario.toString(),
-          tipoRegimeTrabalhista: socio.tipoRegimeTrabalhista.toString(),
           tipoAdmissao: socio.tipoAdmissao.toString(),
           tipoContrato: socio.tipoContrato.toString(),
           optanteFGTS: toBoolean(socio.optanteFGTS),
