@@ -15,6 +15,7 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
 import { Route as SocietarioGeralRouteImport } from './routes/societario/geral'
+import { Route as ProLaboreSimulacaoRouteImport } from './routes/pro-labore/simulacao'
 import { Route as ProLaboreRegistrarSocioRouteImport } from './routes/pro-labore/registrar-socio'
 import { Route as ProLaboreInicialRouteImport } from './routes/pro-labore/inicial'
 import { Route as ProLaboreDocumentosRouteImport } from './routes/pro-labore/documentos'
@@ -66,6 +67,11 @@ const CompanyIndexRoute = CompanyIndexRouteImport.update({
 const SocietarioGeralRoute = SocietarioGeralRouteImport.update({
   id: '/societario/geral',
   path: '/societario/geral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProLaboreSimulacaoRoute = ProLaboreSimulacaoRouteImport.update({
+  id: '/pro-labore/simulacao',
+  path: '/pro-labore/simulacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProLaboreRegistrarSocioRoute = ProLaboreRegistrarSocioRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
   '/pro-labore/inicial': typeof ProLaboreInicialRoute
   '/pro-labore/registrar-socio': typeof ProLaboreRegistrarSocioRoute
+  '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company/': typeof CompanyIndexRoute
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/pro-labore/documentos'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company'
     | '/consulta-nf-boleto'
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/pro-labore/documentos'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company'
     | '/consulta-nf-boleto'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/pro-labore/documentos'
     | '/pro-labore/inicial'
     | '/pro-labore/registrar-socio'
+    | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company/'
     | '/consulta-nf-boleto/'
@@ -378,6 +390,7 @@ export interface RootRouteChildren {
   ProLaboreDocumentosRoute: typeof ProLaboreDocumentosRoute
   ProLaboreInicialRoute: typeof ProLaboreInicialRoute
   ProLaboreRegistrarSocioRoute: typeof ProLaboreRegistrarSocioRoute
+  ProLaboreSimulacaoRoute: typeof ProLaboreSimulacaoRoute
   SocietarioGeralRoute: typeof SocietarioGeralRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
@@ -439,6 +452,13 @@ declare module '@tanstack/react-router' {
       path: '/societario/geral'
       fullPath: '/societario/geral'
       preLoaderRoute: typeof SocietarioGeralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro-labore/simulacao': {
+      id: '/pro-labore/simulacao'
+      path: '/pro-labore/simulacao'
+      fullPath: '/pro-labore/simulacao'
+      preLoaderRoute: typeof ProLaboreSimulacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pro-labore/registrar-socio': {
@@ -610,6 +630,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProLaboreDocumentosRoute: ProLaboreDocumentosRoute,
   ProLaboreInicialRoute: ProLaboreInicialRoute,
   ProLaboreRegistrarSocioRoute: ProLaboreRegistrarSocioRoute,
+  ProLaboreSimulacaoRoute: ProLaboreSimulacaoRoute,
   SocietarioGeralRoute: SocietarioGeralRoute,
   CompanyIndexRoute: CompanyIndexRoute,
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,

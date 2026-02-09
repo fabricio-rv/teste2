@@ -118,6 +118,23 @@ export function ProLaborePage() {
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
                 onClick={() => {
+                  navigate({ to: "/pro-labore/alterar-dados-socio" });
+                }}
+                disabled={!temsocio}
+              >
+                <Edit2 className="h-10 w-10 text-primary" />
+                <div className="text-center">
+                  <p className="font-semibold text-lg">Alterar Dados do(s) Sócio(s)</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Edite informações dos sócios cadastrados
+                  </p>
+                </div>
+              </Button>
+
+              <Button
+                variant="outline"
+                className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
+                onClick={() => {
                   navigate({ to: "/pro-labore/documentos" });
                 }}
                 disabled={!temsocio}
@@ -135,15 +152,15 @@ export function ProLaborePage() {
                 variant="outline"
                 className="h-32 flex flex-col items-center justify-center gap-3 hover:bg-primary/5 transition-colors border-2"
                 onClick={() => {
-                  navigate({ to: "/pro-labore/alterar-dados-socio" });
+                  navigate({ to: "/pro-labore/simulacao" });
                 }}
                 disabled={!temsocio}
               >
-                <Edit2 className="h-10 w-10 text-primary" />
+                <Calculator className="h-10 w-10 text-primary" />
                 <div className="text-center">
-                  <p className="font-semibold text-lg">Alterar Dados do(s) Sócio(s)</p>
+                  <p className="font-semibold text-lg">Simulação de dados</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Edite informações dos sócios cadastrados
+                    Vizualizar simulação de dados do(s) socio(s)
                   </p>
                 </div>
               </Button>
@@ -165,8 +182,7 @@ export function ProLaborePage() {
                     </div>
                     <Button
                       onClick={() => {
-                        // Navegação para cadastro
-                        // navigate({ to: '/pro-labore/cadastro-socios' });
+                        navigate({ to: "/pro-labore/registrar-socio" });
                       }}
                       className="mt-2"
                     >
