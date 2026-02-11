@@ -16,15 +16,15 @@ import { httpClientInstance } from "@/services/httpClientInstance";
 import { useSessionStore } from "@/store/session";
 import Checkbox from "@/utils/checkbox";
 import { openPDFInNewTab, revokePDFUrl } from "@/utils/nota-fiscal/pdf-utils";
-import { ClienteSelect } from "./prenchimento-dados/cliente-select";
-import { DescricaoServicoInput } from "./prenchimento-dados/descricao-servico-input";
-import { MunicipioSelect } from "./prenchimento-dados/municipio-select";
-import { NaturezaServicoSelectSimple } from "./prenchimento-dados/natureza-servico-select";
-import { TipoServicoSelect, useTipoServico } from "./prenchimento-dados/tipo-servico-select";
-import { ValorTotalInput } from "./prenchimento-dados/valor-total-input";
-import { NotaFiscalModal } from "./preview-pdf/nota-fiscal.tsx/nota-fiscal-modal";
-import { useEmitirNotaFiscal } from "./preview-pdf/nota-fiscal.tsx/use-emitir-nota-fiscal";
-import { PreviewCard } from "./preview-pdf/preview-card";
+import { ClienteSelect } from "../prenchimento-dados/cliente-select";
+import { DescricaoServicoInput } from "../prenchimento-dados/descricao-servico-input";
+import { MunicipioSelect } from "../prenchimento-dados/municipio-select";
+import { NaturezaServicoSelectSimple } from "../prenchimento-dados/natureza-servico-select";
+import { TipoServicoSelect, useTipoServico } from "../prenchimento-dados/tipo-servico-select";
+import { ValorTotalInput } from "../prenchimento-dados/valor-total-input";
+import { NotaFiscalModal } from "../preview-pdf/nota-fiscal.tsx/nota-fiscal-modal";
+import { useEmitirNotaFiscal } from "../preview-pdf/nota-fiscal.tsx/use-emitir-nota-fiscal";
+import { PreviewCard } from "../preview-pdf/preview-card";
 
 interface AtividadeSP {
   codigo: string;
@@ -440,11 +440,11 @@ export default function EmitirNotaFiscal() {
           <div className="mb-8">
             <Button
               variant="ghost"
-              onClick={() => navigate({ to: "/dashboard" })}
+              onClick={() => navigate({ to: "/nota-fiscal/allNF" })}
               className="gap-2 mb-4"
             >
               <ArrowLeft className="h-4 w-4" />
-              Voltar para o dashboard
+              Voltar
             </Button>
 
             <div className="flex items-center gap-3">

@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ObrigacaoIndexRouteImport } from './routes/obrigacao/index'
 import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
 import { Route as CompanyIndexRouteImport } from './routes/company/index'
 import { Route as SocietarioGeralRouteImport } from './routes/societario/geral'
 import { Route as ProLaboreSimulacaoRouteImport } from './routes/pro-labore/simulacao'
@@ -22,6 +21,8 @@ import { Route as ProLaboreInicialRouteImport } from './routes/pro-labore/inicia
 import { Route as ProLaboreDocumentosRouteImport } from './routes/pro-labore/documentos'
 import { Route as ProLaboreAlterarDadosSocioRouteImport } from './routes/pro-labore/alterar-dados-socio'
 import { Route as NotaFiscalEmitirRouteImport } from './routes/nota-fiscal/emitir'
+import { Route as NotaFiscalConsultarNFBoletoRouteImport } from './routes/nota-fiscal/consultarNFBoleto'
+import { Route as NotaFiscalAllNFRouteImport } from './routes/nota-fiscal/allNF'
 import { Route as ClientesTodosClientesRouteImport } from './routes/clientes/todosClientes'
 import { Route as ClientesClientePJRouteImport } from './routes/clientes/clientePJ'
 import { Route as ClientesClientePFRouteImport } from './routes/clientes/clientePF'
@@ -58,11 +59,6 @@ const ImpostosIndexRoute = ImpostosIndexRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsultaNfBoletoIndexRoute = ConsultaNfBoletoIndexRouteImport.update({
-  id: '/consulta-nf-boleto/',
-  path: '/consulta-nf-boleto/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompanyIndexRoute = CompanyIndexRouteImport.update({
@@ -104,6 +100,17 @@ const ProLaboreAlterarDadosSocioRoute =
 const NotaFiscalEmitirRoute = NotaFiscalEmitirRouteImport.update({
   id: '/nota-fiscal/emitir',
   path: '/nota-fiscal/emitir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotaFiscalConsultarNFBoletoRoute =
+  NotaFiscalConsultarNFBoletoRouteImport.update({
+    id: '/nota-fiscal/consultarNFBoleto',
+    path: '/nota-fiscal/consultarNFBoleto',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const NotaFiscalAllNFRoute = NotaFiscalAllNFRouteImport.update({
+  id: '/nota-fiscal/allNF',
+  path: '/nota-fiscal/allNF',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClientesTodosClientesRoute = ClientesTodosClientesRouteImport.update({
@@ -201,6 +208,8 @@ export interface FileRoutesByFullPath {
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
+  '/nota-fiscal/allNF': typeof NotaFiscalAllNFRoute
+  '/nota-fiscal/consultarNFBoleto': typeof NotaFiscalConsultarNFBoletoRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
@@ -209,7 +218,6 @@ export interface FileRoutesByFullPath {
   '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
-  '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
   '/obrigacao': typeof ObrigacaoIndexRoute
@@ -233,6 +241,8 @@ export interface FileRoutesByTo {
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
+  '/nota-fiscal/allNF': typeof NotaFiscalAllNFRoute
+  '/nota-fiscal/consultarNFBoleto': typeof NotaFiscalConsultarNFBoletoRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
@@ -241,7 +251,6 @@ export interface FileRoutesByTo {
   '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company': typeof CompanyIndexRoute
-  '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
   '/obrigacao': typeof ObrigacaoIndexRoute
@@ -266,6 +275,8 @@ export interface FileRoutesById {
   '/clientes/clientePF': typeof ClientesClientePFRoute
   '/clientes/clientePJ': typeof ClientesClientePJRoute
   '/clientes/todosClientes': typeof ClientesTodosClientesRoute
+  '/nota-fiscal/allNF': typeof NotaFiscalAllNFRoute
+  '/nota-fiscal/consultarNFBoleto': typeof NotaFiscalConsultarNFBoletoRoute
   '/nota-fiscal/emitir': typeof NotaFiscalEmitirRoute
   '/pro-labore/alterar-dados-socio': typeof ProLaboreAlterarDadosSocioRoute
   '/pro-labore/documentos': typeof ProLaboreDocumentosRoute
@@ -274,7 +285,6 @@ export interface FileRoutesById {
   '/pro-labore/simulacao': typeof ProLaboreSimulacaoRoute
   '/societario/geral': typeof SocietarioGeralRoute
   '/company/': typeof CompanyIndexRoute
-  '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/impostos/': typeof ImpostosIndexRoute
   '/obrigacao/': typeof ObrigacaoIndexRoute
@@ -300,6 +310,8 @@ export interface FileRouteTypes {
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
+    | '/nota-fiscal/allNF'
+    | '/nota-fiscal/consultarNFBoleto'
     | '/nota-fiscal/emitir'
     | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/documentos'
@@ -308,7 +320,6 @@ export interface FileRouteTypes {
     | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company'
-    | '/consulta-nf-boleto'
     | '/dashboard'
     | '/impostos'
     | '/obrigacao'
@@ -332,6 +343,8 @@ export interface FileRouteTypes {
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
+    | '/nota-fiscal/allNF'
+    | '/nota-fiscal/consultarNFBoleto'
     | '/nota-fiscal/emitir'
     | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/documentos'
@@ -340,7 +353,6 @@ export interface FileRouteTypes {
     | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company'
-    | '/consulta-nf-boleto'
     | '/dashboard'
     | '/impostos'
     | '/obrigacao'
@@ -364,6 +376,8 @@ export interface FileRouteTypes {
     | '/clientes/clientePF'
     | '/clientes/clientePJ'
     | '/clientes/todosClientes'
+    | '/nota-fiscal/allNF'
+    | '/nota-fiscal/consultarNFBoleto'
     | '/nota-fiscal/emitir'
     | '/pro-labore/alterar-dados-socio'
     | '/pro-labore/documentos'
@@ -372,7 +386,6 @@ export interface FileRouteTypes {
     | '/pro-labore/simulacao'
     | '/societario/geral'
     | '/company/'
-    | '/consulta-nf-boleto/'
     | '/dashboard/'
     | '/impostos/'
     | '/obrigacao/'
@@ -397,6 +410,8 @@ export interface RootRouteChildren {
   ClientesClientePFRoute: typeof ClientesClientePFRoute
   ClientesClientePJRoute: typeof ClientesClientePJRoute
   ClientesTodosClientesRoute: typeof ClientesTodosClientesRoute
+  NotaFiscalAllNFRoute: typeof NotaFiscalAllNFRoute
+  NotaFiscalConsultarNFBoletoRoute: typeof NotaFiscalConsultarNFBoletoRoute
   NotaFiscalEmitirRoute: typeof NotaFiscalEmitirRoute
   ProLaboreAlterarDadosSocioRoute: typeof ProLaboreAlterarDadosSocioRoute
   ProLaboreDocumentosRoute: typeof ProLaboreDocumentosRoute
@@ -405,7 +420,6 @@ export interface RootRouteChildren {
   ProLaboreSimulacaoRoute: typeof ProLaboreSimulacaoRoute
   SocietarioGeralRoute: typeof SocietarioGeralRoute
   CompanyIndexRoute: typeof CompanyIndexRoute
-  ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   ImpostosIndexRoute: typeof ImpostosIndexRoute
   ObrigacaoIndexRoute: typeof ObrigacaoIndexRoute
@@ -451,13 +465,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/consulta-nf-boleto/': {
-      id: '/consulta-nf-boleto/'
-      path: '/consulta-nf-boleto'
-      fullPath: '/consulta-nf-boleto'
-      preLoaderRoute: typeof ConsultaNfBoletoIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/company/': {
@@ -514,6 +521,20 @@ declare module '@tanstack/react-router' {
       path: '/nota-fiscal/emitir'
       fullPath: '/nota-fiscal/emitir'
       preLoaderRoute: typeof NotaFiscalEmitirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nota-fiscal/consultarNFBoleto': {
+      id: '/nota-fiscal/consultarNFBoleto'
+      path: '/nota-fiscal/consultarNFBoleto'
+      fullPath: '/nota-fiscal/consultarNFBoleto'
+      preLoaderRoute: typeof NotaFiscalConsultarNFBoletoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nota-fiscal/allNF': {
+      id: '/nota-fiscal/allNF'
+      path: '/nota-fiscal/allNF'
+      fullPath: '/nota-fiscal/allNF'
+      preLoaderRoute: typeof NotaFiscalAllNFRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clientes/todosClientes': {
@@ -645,6 +666,8 @@ const rootRouteChildren: RootRouteChildren = {
   ClientesClientePFRoute: ClientesClientePFRoute,
   ClientesClientePJRoute: ClientesClientePJRoute,
   ClientesTodosClientesRoute: ClientesTodosClientesRoute,
+  NotaFiscalAllNFRoute: NotaFiscalAllNFRoute,
+  NotaFiscalConsultarNFBoletoRoute: NotaFiscalConsultarNFBoletoRoute,
   NotaFiscalEmitirRoute: NotaFiscalEmitirRoute,
   ProLaboreAlterarDadosSocioRoute: ProLaboreAlterarDadosSocioRoute,
   ProLaboreDocumentosRoute: ProLaboreDocumentosRoute,
@@ -653,7 +676,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProLaboreSimulacaoRoute: ProLaboreSimulacaoRoute,
   SocietarioGeralRoute: SocietarioGeralRoute,
   CompanyIndexRoute: CompanyIndexRoute,
-  ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   ImpostosIndexRoute: ImpostosIndexRoute,
   ObrigacaoIndexRoute: ObrigacaoIndexRoute,
