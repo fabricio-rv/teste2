@@ -89,7 +89,6 @@ export function Admissao({ control, socioIndex, errors }: AdmissaoProps) {
           </p>
         )}
       </div>
-
     </div>
   );
 }

@@ -434,4 +434,3 @@ export const tipoDeAdmissãoNaRais = [
     value: 7,
   },
 ];
-
