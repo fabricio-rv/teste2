@@ -1,14 +1,4 @@
-
-import {
-  Calculator,
-  Calendar,
-  Download,
-  File,
-  FileCheck,
-  FileSpreadsheet,
-  FileText,
-  Receipt,
-} from "lucide-react";
+import { Calculator, Calendar, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Header } from "@/components/pro-labore/documentos/Header";
@@ -65,7 +55,6 @@ export function DocumentosPage() {
 
       if (response) {
         toast.success(`${getNomeDocumento(tipo)} gerado com sucesso!`);
-        // Ativa a aba do documento recém-gerado
         setDocumentoAtivo(tipo);
       }
     } catch (err) {
@@ -82,12 +71,6 @@ export function DocumentosPage() {
         return "Relação de Cálculo";
       case "relatorio":
         return "Relatório Líquido";
-      case "dctfweb":
-        return "DCTFWeb";
-      case "recibo":
-        return "Recibo";
-      case "guia":
-        return "Guia";
       default:
         return "Documento";
     }
@@ -101,12 +84,6 @@ export function DocumentosPage() {
         return FileSpreadsheet;
       case "relatorio":
         return Calculator;
-      case "dctfweb":
-        return File;
-      case "recibo":
-        return Receipt;
-      case "guia":
-        return FileCheck;
       default:
         return FileText;
     }
@@ -120,12 +97,6 @@ export function DocumentosPage() {
         return "blue";
       case "relatorio":
         return "purple";
-      case "dctfweb":
-        return "orange";
-      case "recibo":
-        return "red";
-      case "guia":
-        return "teal";
       default:
         return "green";
     }
@@ -148,24 +119,13 @@ export function DocumentosPage() {
 
   const anos = Array.from({ length: 9 }, (_, i) => new Date().getFullYear() - i);
 
-  // Array de todos os documentos para renderização dinâmica
   const documentos: { tipo: DocumentoType; nome: string }[] = [
     { tipo: "envelope", nome: "Envelope de Pagamento" },
     { tipo: "relacao", nome: "Relação de Cálculo" },
     { tipo: "relatorio", nome: "Relatório Líquido" },
-    { tipo: "dctfweb", nome: "DCTFWeb" },
-    { tipo: "recibo", nome: "Recibo" },
-    { tipo: "guia", nome: "Guia" },
   ];
 
-  // Verifica se há algum documento gerado
-  const hasAnyDocument =
-    pdfUrls.envelope ||
-    pdfUrls.relacao ||
-    pdfUrls.relatorio ||
-    pdfUrls.dctfweb ||
-    pdfUrls.recibo ||
-    pdfUrls.guia;
+  const hasAnyDocument = pdfUrls.envelope || pdfUrls.relacao || pdfUrls.relatorio;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/5 via-background to-background">
@@ -348,12 +308,6 @@ export function DocumentosPage() {
                               return "Detalhamento do cálculo do pró-labore";
                             case "relatorio":
                               return "Resumo dos valores líquidos do pró-labore";
-                            case "dctfweb":
-                              return "Declaração de Débitos e Créditos Tributários Federais";
-                            case "recibo":
-                              return "Recibo de pagamento do pró-labore";
-                            case "guia":
-                              return "Guia de recolhimento de tributos";
                             default:
                               return "";
                           }

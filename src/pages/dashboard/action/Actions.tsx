@@ -49,6 +49,13 @@ export function DashboardActions({ onNavigate }: DashboardActionProps) {
       description: "Assuntos em geral",
       path: "/societario/geral",
     },
+    {
+      id: "obrigações",
+      icon: Users,
+      title: "Obrigações",
+      description: "Documentos e outros dados",
+      path: "/obrigacao",
+    },
   ];
 
   return (

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ObrigacaoIndexRouteImport } from './routes/obrigacao/index'
 import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as ConsultaNfBoletoIndexRouteImport } from './routes/consulta-nf-boleto/index'
@@ -42,6 +43,11 @@ import { Route as AppRegisterWebIndexRouteImport } from './routes/app/register-w
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObrigacaoIndexRoute = ObrigacaoIndexRouteImport.update({
+  id: '/obrigacao/',
+  path: '/obrigacao/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImpostosIndexRoute = ImpostosIndexRouteImport.update({
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
+  '/obrigacao': typeof ObrigacaoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/consulta-nf-boleto': typeof ConsultaNfBoletoIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
+  '/obrigacao': typeof ObrigacaoIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/consulta-nf-boleto/': typeof ConsultaNfBoletoIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/impostos/': typeof ImpostosIndexRoute
+  '/obrigacao/': typeof ObrigacaoIndexRoute
   '/app/register-web/': typeof AppRegisterWebIndexRoute
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso/': typeof AuthPrimeiroAcessoIndexRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/consulta-nf-boleto'
     | '/dashboard'
     | '/impostos'
+    | '/obrigacao'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/consulta-nf-boleto'
     | '/dashboard'
     | '/impostos'
+    | '/obrigacao'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/consulta-nf-boleto/'
     | '/dashboard/'
     | '/impostos/'
+    | '/obrigacao/'
     | '/app/register-web/'
     | '/auth/login/'
     | '/auth/primeiro-acesso/'
@@ -396,6 +408,7 @@ export interface RootRouteChildren {
   ConsultaNfBoletoIndexRoute: typeof ConsultaNfBoletoIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   ImpostosIndexRoute: typeof ImpostosIndexRoute
+  ObrigacaoIndexRoute: typeof ObrigacaoIndexRoute
   AppRegisterWebIndexRoute: typeof AppRegisterWebIndexRoute
   AuthLoginIndexRoute: typeof AuthLoginIndexRoute
   AuthPrimeiroAcessoIndexRoute: typeof AuthPrimeiroAcessoIndexRoute
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obrigacao/': {
+      id: '/obrigacao/'
+      path: '/obrigacao'
+      fullPath: '/obrigacao'
+      preLoaderRoute: typeof ObrigacaoIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/impostos/': {
@@ -636,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultaNfBoletoIndexRoute: ConsultaNfBoletoIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   ImpostosIndexRoute: ImpostosIndexRoute,
+  ObrigacaoIndexRoute: ObrigacaoIndexRoute,
   AppRegisterWebIndexRoute: AppRegisterWebIndexRoute,
   AuthLoginIndexRoute: AuthLoginIndexRoute,
   AuthPrimeiroAcessoIndexRoute: AuthPrimeiroAcessoIndexRoute,
