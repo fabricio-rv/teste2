@@ -4,7 +4,7 @@
 [onclick]:not(button):not(a):not(select):not(input),
 [onchange]:not(button):not(a):not(select):not(input),
 [role="button"]:not(button):not(a):not(select):not(input) {
-  cursor: pointer !important;
+  cursor: pointer;
 }
 
 button,

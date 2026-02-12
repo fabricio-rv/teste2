@@ -25,8 +25,6 @@ export type SociosProLaboreDTO = {
   agenteNocivo: string; //ok
   jaExposto: string;
   nomeMae: string;
-  tipoRegimePrevidenciario: string;
-  tipoRegimeTrabalhista: string;
   tipoAdmissao: string;
   tipoContrato: string;
   optanteFGTS: boolean;

@@ -434,21 +434,3 @@ export const tipoDeAdmissãoNaRais = [
     value: 7,
   },
 ];
-
-export const tipoRegimePrevidenciario = [
-  { label: "Regime Geral de Previdência Social - RGPS", value: 1 },
-  {
-    label:
-      "Regime Próprio de Previdência Social - RPPS, Regime dos Parlamentares e Sistema de Proteção dos Militares dos Estados/DF",
-    value: 2,
-  },
-  { label: "Regime de Previdência Social no exterior", value: 3 },
-];
-
-export const tipoRegimeTrabalhista = [
-  { label: "CLT - Consolidação das Leis de Trabalho", value: 1 },
-  {
-    label: "Estatutário/legislações específicas (serv. temporário, militar, ag. político, etc.)",
-    value: 2,
-  },
-];

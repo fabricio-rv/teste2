@@ -126,11 +126,11 @@ export default function ListNFPage() {
         <div className="mb-8">
           <Button
             variant="ghost"
-            onClick={() => navigate({ to: "/dashboard" })}
+            onClick={() => navigate({ to: "/nota-fiscal/allNF" })}
             className="gap-2 mb-4"
           >
             <ArrowLeft className="h-4 w-4" />
-            Voltar para o dashboard
+            Voltar
           </Button>
 
           <header className="flex flex-col gap-3">

@@ -184,8 +184,6 @@ export const useAlterarDadosSocios = () => {
       nomeMae: socio.nomeMae || "",
       indicativoAdmissao: stringToNumber(socio.indicativoAdmissao),
       tipoAdmissao: stringToNumber(socio.tipoAdmissao),
-      tipoRegimePrevidenciario: stringToNumber(socio.tipoRegimePrevidenciario),
-      tipoRegimeTrabalhista: stringToNumber(socio.tipoRegimeTrabalhista),
       dependentes: dependentesMapeados,
     };
   };
@@ -234,8 +232,6 @@ export const useAlterarDadosSocios = () => {
       nomeMae: "",
       indicativoAdmissao: 0,
       tipoAdmissao: 0,
-      tipoRegimePrevidenciario: 0,
-      tipoRegimeTrabalhista: 0,
       dependentes: [],
     };
   };
@@ -385,8 +381,6 @@ export const useAlterarDadosSocios = () => {
       agenteNocivo: socio.agenteNocivo,
       jaExposto: socio.jaExposto.toString(),
       nomeMae: socio.nomeMae,
-      tipoRegimePrevidenciario: socio.tipoRegimePrevidenciario.toString(),
-      tipoRegimeTrabalhista: socio.tipoRegimeTrabalhista.toString(),
       tipoAdmissao: socio.tipoAdmissao.toString(),
       tipoContrato: socio.tipoContrato.toString(),
       optanteFGTS: toBoolean(socio.optanteFGTS),

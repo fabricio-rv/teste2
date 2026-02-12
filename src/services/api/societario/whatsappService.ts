@@ -4,8 +4,6 @@ interface WhatsAppConfig {
 }
 
 const showToast = (type: "success" | "error" | "info", message: string) => {
-  // console.log(`${type.toUpperCase()}: ${message}`);
-
   if (type === "error") {
     alert(`Erro: ${message}`);
   }

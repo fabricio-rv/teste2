@@ -8,11 +8,13 @@ import { RelatorioRelacaoCalculoService } from "@/services/api/pro-labore/Relato
 import { SociosProLaboreService } from "@/services/api/pro-labore/SociosProLaboreService";
 import { httpClientInstance } from "@/services/httpClientInstance";
 
-export function useCalcularModal() {
+export type DocumentoType = "envelope" | "relacao" | "relatorio";
+
+export function useDocumentosModal() {
   const [isVisibleChartOptions, setIsVisibleChartOptions] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<DocumentoType | "all" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [temsocio, setTemSocio] = useState(true);
   const [idEmpresa, setIdEmpresa] = useState<number | undefined>(undefined);
@@ -65,8 +67,39 @@ export function useCalcularModal() {
     setError(null);
   };
 
+  const gerarDocumento = async (tipo: DocumentoType, mes: number, ano: number) => {
+    setLoading(tipo);
+    setError(null);
+
+    try {
+      let url: string;
+
+      switch (tipo) {
+        case "envelope":
+          url = await relatorioEnvelopePagamentoService.exec({ mes, ano });
+          setPdfUrls((prev) => ({ ...prev, envelope: url }));
+          break;
+        case "relacao":
+          url = await relatorioRelacaoCalculoService.exec({ mes, ano });
+          setPdfUrls((prev) => ({ ...prev, relacao: url }));
+          break;
+        case "relatorio":
+          url = await relatorioLiquidoCalculoService.exec({ mes, ano });
+          setPdfUrls((prev) => ({ ...prev, relatorio: url }));
+          break;
+      }
+      return url;
+    } catch (err) {
+      console.error("erro");
+      // setError(`Erro ao gerar ${getNomeDocumento(tipo)}, ${err}`);
+      throw err;
+    } finally {
+      setLoading(null);
+    }
+  };
+
   const gerarDocumentos = async (mes: number, ano: number) => {
-    setLoading(true);
+    setLoading("all");
     setError(null);
 
     try {
@@ -87,8 +120,12 @@ export function useCalcularModal() {
       setError("Erro ao gerar documentos");
       throw err;
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
+  };
+
+  const isLoading = (tipo: DocumentoType | "all" | null): boolean => {
+    return loading === tipo;
   };
 
   return {
@@ -97,12 +134,14 @@ export function useCalcularModal() {
     selectedYear,
     setSelectedYear,
     loading,
+    isLoading,
     error,
     temsocio,
     socios,
     agendadorProlabore,
     pdfUrls,
     clearPdf,
+    gerarDocumento,
     gerarDocumentos,
     isVisibleChartOptions,
     setIsVisibleChartOptions,

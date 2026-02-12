@@ -22,7 +22,7 @@ type StepOneProps = {
 };
 
 export default function Step1({ nextPage }: StepOneProps) {
-  const { setFullName, setEmail, setPhoneNumber, setCPF } = useRegisterStore();
+  const { setFullName, setEmail, setPhoneNumber, setCPF, setCustomer } = useRegisterStore();
   const { setDadosVerificacaoEmail } = useRegisterStore.getState();
   const navigate = useNavigate();
   const rastreioUsuarioService = new RastreioUsuarioService(httpClientInstance);
@@ -85,6 +85,8 @@ export default function Step1({ nextPage }: StepOneProps) {
           toast.error("O sistema se encontra indiponivel tente novamente mais tarde");
           return;
         } else if (resp.status.emailJaCadastrado) {
+          console.log("status", resp.status);
+          setCustomer(resp.status.custumerId);
           if (resp.status.dataFatura !== null || resp.status.dataPagamentoPix !== null) {
             if (resp.status.possuiSenha) {
               toast.error(

@@ -80,7 +80,7 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
 
       if (createAgendamentoDeNotaDTO?.comAgendamento) {
         toast.success("Nota agendada com sucesso!");
-        navigate({ to: "/consulta-nf-boleto" });
+        navigate({ to: "/nota-fiscal/consultarNFBoleto" });
       }
       for (let i = 0; i < 10; i++) {
         pollingAttempts = i + 1;
@@ -125,7 +125,7 @@ export function useEmitirNotaFiscal({ onSuccess, onError }: UseEmitirNotaFiscalP
           return;
         } else {
           onError?.("Sua nota está sendo processada. Consulte-a na lista.");
-          navigate({ to: "/consulta-nf-boleto" });
+          navigate({ to: "/nota-fiscal/consultarNFBoleto" });
           return;
         }
       }

@@ -59,8 +59,6 @@ export interface ColaboradorFormDataDTO {
   nomeMae: string;
   indicativoAdmissao: number;
   tipoAdmissao: number;
-  tipoRegimePrevidenciario: number;
-  tipoRegimeTrabalhista: number;
   dependentes: DependenteFormDataDTO[];
 }
 
@@ -106,8 +104,6 @@ export interface SocioProlaboreDTO {
   agenteNocivo: string;
   jaExposto: string;
   nomeMae: string;
-  tipoRegimePrevidenciario: string;
-  tipoRegimeTrabalhista: string;
   tipoAdmissao: string;
   tipoContrato: string;
   optanteFGTS: boolean;

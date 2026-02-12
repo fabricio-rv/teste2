@@ -165,14 +165,6 @@ export const colaboradorSchema = z.object({
     required_error: "Tipo de admissão é obrigatório",
     invalid_type_error: "Valor inválido",
   }),
-  tipoRegimePrevidenciario: z.number({
-    required_error: "Tipo de regime previdenciário é obrigatório",
-    invalid_type_error: "Valor inválido",
-  }),
-  tipoRegimeTrabalhista: z.number({
-    required_error: "Tipo de regime trabalhista é obrigatório",
-    invalid_type_error: "Valor inválido",
-  }),
   dependentes: z.array(dependenteSchema).optional(),
 });
 

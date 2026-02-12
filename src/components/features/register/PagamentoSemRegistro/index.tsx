@@ -192,8 +192,11 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
           },
         ],
         contexto: "string",
+        priceId: dadosPlano.planoId,
+        planId: dadosPlano.priceId,
+        customerId: customer,
       };
-      //   console.log("request", request);
+      console.log("request", request);
       const pixResponse = await pixService.exec(request);
 
       if (!pixResponse.sucesso) {
