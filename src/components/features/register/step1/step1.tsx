@@ -85,7 +85,7 @@ export default function Step1({ nextPage }: StepOneProps) {
           toast.error("O sistema se encontra indiponivel tente novamente mais tarde");
           return;
         } else if (resp.status.emailJaCadastrado) {
-          console.log("status", resp.status);
+          // console.log("status", resp.status);
           setCustomer(resp.status.custumerId);
           if (resp.status.dataFatura !== null || resp.status.dataPagamentoPix !== null) {
             if (resp.status.possuiSenha) {

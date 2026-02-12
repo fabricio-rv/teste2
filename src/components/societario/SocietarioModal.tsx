@@ -183,7 +183,7 @@ export function SocietarioModal({ isOpen, onClose, item }: SocietarioModalProps)
       return;
     }
 
-    console.log("Ação para subitem:", subItem.title);
+    //  console.log("Ação para subitem:", subItem.title);
     onClose();
   };
 
