@@ -196,7 +196,7 @@ function PagamentoContent({ nextPage, onRegistrationComplete }: PagamentoProps) 
         planId: dadosPlano.priceId,
         customerId: customer,
       };
-      console.log("request", request);
+      //  console.log("request", request);
       const pixResponse = await pixService.exec(request);
 
       if (!pixResponse.sucesso) {

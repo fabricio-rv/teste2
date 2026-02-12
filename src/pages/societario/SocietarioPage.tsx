@@ -30,7 +30,7 @@ export default function SocietarioPage() {
       setSelectedItem(item);
       setModalOpen(true);
     } else {
-      console.log("Ação para item simples:", item.title);
+      // console.log("Ação para item simples:", item.title);
     }
   };
 

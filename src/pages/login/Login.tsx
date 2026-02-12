@@ -92,7 +92,7 @@ export default function Login() {
 
       localStorage.setItem("token", response.token);
       if (response.refreshToken) {
-        localStorage.setItem("refreshToken", response.refreshToken);
+        useSessionStore.getState().setRefreshToken(response.refreshToken);
       }
 
       try {
@@ -277,7 +277,7 @@ export default function Login() {
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? "Entrando..." : "Entrar"}
+                  {isSubmitting ? "Entrandos=..." : "Entrar"}
                 </Button>
               </form>
 
