@@ -18,14 +18,15 @@ export const Route = createRootRoute({
 
     const token = localStorage.getItem("token") || useSessionStore.getState().token;
 
-    if (!token) {
-      throw redirect({
-        to: "/auth/login",
-        search: {
-          redirect: pathname,
-        },
-      });
-    }
+    // 👇 COMENTAMOS ESTA PARTE PARA VOCÊ NÃO CAIR NO LOGIN:
+    // if (!token) {
+    //   throw redirect({
+    //     to: "/auth/login",
+    //     search: {
+    //       redirect: pathname,
+    //     },
+    //   });
+    // }
   },
 
   component: RootComponent,

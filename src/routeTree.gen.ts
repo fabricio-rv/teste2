@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SuporteIndexRouteImport } from './routes/suporte/index'
 import { Route as ObrigacaoIndexRouteImport } from './routes/obrigacao/index'
 import { Route as ImpostosIndexRouteImport } from './routes/impostos/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
@@ -44,6 +45,11 @@ import { Route as AppRegisterWebIndexRouteImport } from './routes/app/register-w
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuporteIndexRoute = SuporteIndexRouteImport.update({
+  id: '/suporte/',
+  path: '/suporte/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ObrigacaoIndexRoute = ObrigacaoIndexRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
   '/obrigacao': typeof ObrigacaoIndexRoute
+  '/suporte': typeof SuporteIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/impostos': typeof ImpostosIndexRoute
   '/obrigacao': typeof ObrigacaoIndexRoute
+  '/suporte': typeof SuporteIndexRoute
   '/app/register-web': typeof AppRegisterWebIndexRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso': typeof AuthPrimeiroAcessoIndexRoute
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/impostos/': typeof ImpostosIndexRoute
   '/obrigacao/': typeof ObrigacaoIndexRoute
+  '/suporte/': typeof SuporteIndexRoute
   '/app/register-web/': typeof AppRegisterWebIndexRoute
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/primeiro-acesso/': typeof AuthPrimeiroAcessoIndexRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/impostos'
     | '/obrigacao'
+    | '/suporte'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -356,6 +366,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/impostos'
     | '/obrigacao'
+    | '/suporte'
     | '/app/register-web'
     | '/auth/login'
     | '/auth/primeiro-acesso'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/impostos/'
     | '/obrigacao/'
+    | '/suporte/'
     | '/app/register-web/'
     | '/auth/login/'
     | '/auth/primeiro-acesso/'
@@ -423,6 +435,7 @@ export interface RootRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   ImpostosIndexRoute: typeof ImpostosIndexRoute
   ObrigacaoIndexRoute: typeof ObrigacaoIndexRoute
+  SuporteIndexRoute: typeof SuporteIndexRoute
   AppRegisterWebIndexRoute: typeof AppRegisterWebIndexRoute
   AuthLoginIndexRoute: typeof AuthLoginIndexRoute
   AuthPrimeiroAcessoIndexRoute: typeof AuthPrimeiroAcessoIndexRoute
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suporte/': {
+      id: '/suporte/'
+      path: '/suporte'
+      fullPath: '/suporte'
+      preLoaderRoute: typeof SuporteIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/obrigacao/': {
@@ -679,6 +699,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   ImpostosIndexRoute: ImpostosIndexRoute,
   ObrigacaoIndexRoute: ObrigacaoIndexRoute,
+  SuporteIndexRoute: SuporteIndexRoute,
   AppRegisterWebIndexRoute: AppRegisterWebIndexRoute,
   AuthLoginIndexRoute: AuthLoginIndexRoute,
   AuthPrimeiroAcessoIndexRoute: AuthPrimeiroAcessoIndexRoute,

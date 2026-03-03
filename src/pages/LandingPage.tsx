@@ -396,8 +396,28 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Support CTA Section*/}
+      <section className="bg-background py-20 border-t border-border/40">
+        <div className="container mx-auto flex flex-col items-center text-center space-y-6 max-w-2xl px-6">
+          <div className="bg-primary/10 p-4 rounded-full mb-2">
+            <Headphones className="h-8 w-8 text-primary" />
+          </div>
+          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
+            Ficou com alguma dúvida?
+          </h2>
+          <p className="text-muted-foreground md:text-lg">
+            Nossa equipe de especialistas está pronta para te atender. Fale com a gente e entenda como a Lybber pode simplificar o seu dia a dia.
+          </p>
+          <Button size="lg" className="w-full sm:w-auto mt-4 px-8" asChild>
+            <Link to="/suporte">
+              Falar com o Suporte
+            </Link>
+          </Button>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="border-t py-10 bg-background">
+      <footer className="border-t border-border/40 py-10 bg-muted/30">
         <div className="container mx-auto flex flex-col items-center justify-between gap-4 md:flex-row">
           <p className="text-sm text-muted-foreground text-center md:text-left">
             © 2025 Lybber™ – Sua contabilidade digital, simplificada.
@@ -406,14 +426,12 @@ export default function LandingPage() {
             <div className="flex gap-4">
               <button
                 type="button"
-                //onClick={() => console.log("Termos de Uso")}
                 className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
                 Termos de Uso
               </button>
               <button
                 type="button"
-                //onClick={() => console.log("Privacidade")}
                 className="text-sm text-muted-foreground hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
                 Privacidade
